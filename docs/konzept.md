@@ -1,0 +1,159 @@
+# Konzept Journal & Prayer
+
+_Einzige Stelle für Konzept und Entscheidungen._
+
+## Ziel
+
+Tagebuch und Gebetsliste in Obsidian, am Android-Tablet wie am PC:
+
+- **Tagebuch:** eine Notiz pro Tag mit Abschnitten (Traum, Gedanken, Gebet, Bibelverse, Abend).
+  Vorlagen werden nur angezeigt; in die Datei kommt nur, was wirklich notiert wurde. Vorbild:
+  Diarium (Android), alte Einträge von dort werden importiert.
+- **Gebet:** Personen und Themen mit Gebetsanliegen, die in Zyklen in einer Gebetsübersicht
+  erscheinen; erhörte Anliegen abhaken und in einer Übersicht sehen. Vorbild: Prayer Mate.
+
+Ein Plugin für beides (entschieden 2026-12-03), weil Erhörungen und Gebet ins Tagebuch des Tages
+gehören. Intern getrennte Module (`src/journal/`, `src/prayer/`), damit man es später teilen könnte.
+
+## Zusammenspiel mit anderen Plugins
+
+Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Funktion.
+
+| Plugin | Kopplung |
+|---|---|
+| MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `Gebet/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
+| voice-notes | Sprachnachricht am Abend: zunächst von Hand (Cursor in den Abschnitt, voice-notes → **Einfügen**); später evtl. kleine API `record_into(file, heading)` in voice-notes |
+| bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
+
+## Tagebuch
+
+### Ablage und Format
+
+- `Journal/<Jahr>/<JJJJ-MM-TT>.md`, Ordner als Einstellung `journalFolder` (Standard `Journal`).
+- Frontmatter nur `journal-schema: 1` (später ggf. Felder aus dem Diarium-Import, siehe unten).
+- Abschnitte als `##`-Überschriften in fester Reihenfolge. Die Abschnitte sind eine Einstellung
+  (Liste: interne ID, Überschrift, Hinweistext), Standard:
+
+  | ID | Überschrift | Hinweistext (nur angezeigt) |
+  |---|---|---|
+  | `dream` | Traum | Was hast du geträumt? |
+  | `thoughts` | Gedanken | – (Einträge mit Uhrzeit) |
+  | `prayer` | Gebet | Erhörungen, was Gott dir gesagt hat |
+  | `bible` | Bibel | Verse, die dich angesprochen haben |
+  | `evening` | Abend | Wie war dein Tag? (Sprachnachricht) |
+
+  Überschriften auf Deutsch, weil sie Inhalt der Notiz sind; das Plugin erkennt Abschnitte über
+  die Überschrift aus der Einstellung. Unbekannte Überschriften und freier Text bleiben unberührt.
+- **Gedanken:** Eintrag als Callout mit Uhrzeit, wie die Gedankenablage von voice-notes
+  (`> [!tip] 14:32`), angehängt am Ende des Abschnitts per `vault.process`.
+- **Gebet im Tagebuch:** Beim Abhaken eines erhörten Anliegens hängt das Plugin eine Zeile an den
+  Abschnitt „Gebet“ des Tages an, z. B. `- ✅ Erhört: [[Gebet Anna]] – Neue Arbeitsstelle`.
+- **Bibel:** Knopf „Heutige Bibellese“ fügt die Lesungen des Tages aus dem Leseprotokoll als
+  `` `b:Joh 3` `` ein (nur auf Knopfdruck, nicht automatisch).
+
+### Bedienung
+
+Bearbeitet wird die normale Notiz im Obsidian-Editor (entschieden 2026-12-03, statt eigener
+Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise und voice-notes
+**Einfügen** am Cursor):
+
+- Fehlende Abschnitte erscheinen als Knöpfe in einer Leiste über der Notiz; Tippen fügt die
+  Überschrift an der richtigen Stelle ein und setzt den Cursor darunter.
+- Unter leeren Überschriften steht der Hinweistext grau (nur Anzeige, nicht in der Datei).
+- Die Datei entsteht erst beim ersten Knopf oder Gedanken; vorher zeigt „Heute“ nur die Leiste.
+- Beim Verlassen entfernt das Plugin von ihm eingefügte, leer gebliebene Überschriften.
+
+- Befehl „Heutiger Tagebucheintrag“ (`open-today`), Befehl „Gedanken notieren“ (`add-thought`):
+  kleines Eingabefenster (auf Mobile oben), hängt an den heutigen Eintrag an.
+- Blättern zu gestern/morgen; später Kalender bzw. Übersicht wie in Diarium.
+
+## Gebet
+
+### Gebets-Notizen
+
+Eine Notiz pro Person oder Thema in `Gebet/` (Einstellung `prayerFolder`), vom Plugin angelegt,
+für MOC Tree eine normale verwaltete Notiz:
+
+```markdown
+---
+title: "Gebet: Anna"
+aliases:
+  - "Gebet: Anna"
+prayer-schema: 1
+prayer-subject: "[[2026111113190001]]"
+prayer-list: Familie
+prayer-cycle: 1w
+---
+- [ ] Prüfung im Februar [created:: 2026-12-03]
+- [x] Neue Arbeitsstelle [created:: 2026-10-01] [answered:: 2026-12-03]
+  - Zum 1.1. die Stelle bei … bekommen
+```
+
+- `prayer-subject`: Link zur Personen-Notiz (optional; Themen wie „Gemeinde“ ohne).
+- `prayer-list`: Gruppe in der Übersicht (Familie, Freunde, Gemeinde, Mission …).
+- `prayer-cycle`: Dauer wie in Ripe (`1d`, `3d`, `1w`, `2w`, `1m`) oder Wochentage (`mo, do`).
+- Anliegen als Aufgaben-Zeilen mit Inline-Feldern im Ripe-Stil, Feldnamen englisch
+  (`created`, `answered`); eingerückte Zeilen darunter = Notizen zum Anliegen bzw. zur Erhörung.
+- Text oberhalb/unterhalb der Liste bleibt dem Nutzer; das Plugin ändert nur die betroffenen Zeilen.
+
+**Personen:** Ist die Personen-Notiz eine MOC-Ordnernotiz (`children`), trägt das Plugin die
+Gebets-Notiz dort zusätzlich ein (eine Zeile, zeilenweise geschrieben). Einfache Personen-Notizen
+werden nicht umgewandelt; der Link `prayer-subject` reicht (Backlink). Entschieden 2026-12-03:
+Gebets-Notiz als Mittelpunkt statt Pflicht-Ordner pro Person (bestehende Notizen bleiben
+unverändert, keine Ordner mit nur einem Eintrag, Themen ohne Person passen ins selbe Schema).
+
+### Gebetet-Protokoll
+
+Wann eine Person zuletzt gebetet wurde, steht **nicht** im Frontmatter (jede Änderung wäre ein
+Git-Konflikt-Risiko zwischen Geräten), sondern wie das Leseprotokoll von bible-annotating in einer
+Datei pro Gerät: `Gebet/Gebetet/<Gerät>.md`, `prayer-log-schema: 1`, eine Zeile pro Gebet:
+`2026-12-03 [[Gebet Anna]]` (Link, damit Obsidian beim Umbenennen nachführt). Ausgewertet werden
+alle Dateien zusammen.
+
+### Gebetsübersicht (Ansicht)
+
+- **Heute fällig:** Personen/Themen, deren letztes Gebet + Zyklus ≤ heute, nach Liste gruppiert;
+  offene Anliegen sichtbar. Tippen = „gebetet“ (Protokoll), Gedrückthalten = Menü (Anliegen
+  hinzufügen, erhört abhaken, Notiz öffnen, später erinnern).
+- **Alle:** nach Listen, auch nicht fällige.
+- **Erhört:** alle `answered`-Anliegen nach Datum, mit Notiz zur Erhörung.
+- Später evtl. wie Prayer Mate „n Personen pro Tag“ je Liste statt fester Zyklen.
+
+## Diarium-Import
+
+- Export aus Diarium als **JSON**, eine Datei pro Eintrag, Anhänge als eigene Dateien.
+- Einmaliges Python-Skript (`tools/diarium_import.py`, mit Tests), kein Befehl im Plugin.
+- Ziel: `Journal/<Jahr>/<Datum>.md`; Text in einen Abschnitt (welchen, nach Probe-Export klären);
+  Anhänge nach `media/` (im echten Vault über Google Drive, nicht Git), eingebettet per `![[…]]`.
+- Tags, Bewertung, Ort, Wetter: nach Probe-Export entscheiden (Frontmatter oder weglassen).
+- Mehrere Einträge am selben Tag: in eine Datei, getrennt mit Uhrzeit.
+
+## Einstellungen
+
+| Einstellung | Standard |
+|---|---|
+| `journalFolder` | `Journal` |
+| Abschnitte (ID, Überschrift, Hinweistext) | siehe Tabelle oben |
+| Callout-Typ für Gedanken | `tip` |
+| `prayerFolder` | `Gebet` |
+| Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
+| Standard-Zyklus | `1w` |
+| Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
+| `aiFolder` | `.ai-context` |
+
+## Teilschritte
+
+1. Grundlage Tagebuch: Einstellungen, Pfad des Tages, Abschnitte lesen/schreiben (reine Funktionen
+   mit Tests), Befehl `open-today`, Leiste mit Abschnitts-Knöpfen, Hinweistexte.
+2. Gedanken mit Uhrzeit (Befehl und Knopf).
+3. Bibel: „Heutige Bibellese“ aus dem Leseprotokoll.
+4. Gebet a: Format der Gebets-Notizen (Parser mit Tests), Person/Thema anlegen, MOC-Eintrag.
+5. Gebet b: Gebetet-Protokoll, Übersicht „Heute fällig“ und „Alle“.
+6. Gebet c: Anliegen hinzufügen und erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch.
+7. Diarium-Import (nach Probe-Export).
+8. Formatbeschreibung `.ai-context/journal-prayer/format.md`.
+9. Später: Kalender/Übersicht, API in voice-notes für die Abend-Sprachnachricht.
+
+## Offen
+
+1. Abschnitt für importierte Diarium-Texte (nach Probe-Export).
