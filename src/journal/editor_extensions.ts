@@ -1,0 +1,123 @@
+import type { EditorState, Extension, Range } from '@codemirror/state';
+import {
+	Decoration,
+	type DecorationSet,
+	type EditorView,
+	type Panel,
+	type PanelConstructor,
+	showPanel,
+	ViewPlugin,
+	type ViewUpdate,
+	WidgetType,
+} from '@codemirror/view';
+import { editorInfoField } from 'obsidian';
+import type { Journal } from './journal';
+import { find_sections, plan_insert } from './sections';
+import { render_section_buttons } from './section_buttons';
+
+/** Path of the journal note shown in an editor, or null for other files. */
+function journal_file(state: EditorState, journal: Journal): string | null {
+	const path = state.field(editorInfoField, false)?.file?.path;
+	return path && journal.is_journal(path) ? path : null;
+}
+
+/** Editor extensions of the journal: section bar and hints under empty headings. */
+export function journal_editor_extensions(journal: Journal): Extension[] {
+	return [section_bar(journal), section_hints(journal)];
+}
+
+// ---------------------------------------------------------------- section bar
+
+/** Bar above journal notes with a button per missing section; hidden when none is missing. */
+function section_bar(journal: Journal): Extension {
+	// Stable constructor, so the panel is kept (not rebuilt) while it stays visible.
+	const create: PanelConstructor = (view) => new SectionBar(view, journal);
+	return showPanel.compute(['doc', editorInfoField], (state) =>
+		journal_file(state, journal) !== null && journal.missing(state.doc.toJSON()).length > 0 ? create : null,
+	);
+}
+
+/** Panel with the buttons of the missing sections. */
+class SectionBar implements Panel {
+	readonly dom = createDiv({ cls: 'journal-prayer-bar' });
+	readonly top = true;
+
+	constructor(
+		view: EditorView,
+		private readonly journal: Journal,
+	) {
+		this.render(view);
+	}
+
+	update(update: ViewUpdate): void {
+		if (update.docChanged) this.render(update.view);
+	}
+
+	/** Redraw the buttons from the current document. */
+	private render(view: EditorView): void {
+		const missing = this.journal.missing(view.state.doc.toJSON());
+		render_section_buttons(this.dom, missing, (id) => this.insert(view, id));
+	}
+
+	/** Insert a section heading and put the cursor below it. */
+	private insert(view: EditorView, id: string): void {
+		const path = journal_file(view.state, this.journal);
+		const doc = view.state.doc;
+		const plan = plan_insert(doc.toJSON(), this.journal.sections, id);
+		if (!path || !plan) return;
+		const changes = view.state.changes({ from: doc.line(plan.pos.line + 1).from + plan.pos.ch, insert: plan.text });
+		const anchor = changes.apply(doc).line(plan.cursor.line + 1).from;
+		view.dispatch({ changes, selection: { anchor }, scrollIntoView: true });
+		view.focus();
+		this.journal.track(path, id);
+	}
+}
+
+// ---------------------------------------------------------------- hints
+
+/** Grey hint text in the first line below an empty section heading. */
+class HintWidget extends WidgetType {
+	constructor(private readonly text: string) {
+		super();
+	}
+
+	eq(other: HintWidget): boolean {
+		return other.text === this.text;
+	}
+
+	toDOM(): HTMLElement {
+		return createSpan({ cls: 'journal-prayer-hint', text: this.text });
+	}
+}
+
+/** Hints under empty section headings of journal notes; not part of the file. */
+function section_hints(journal: Journal): Extension {
+	/** Hint decorations for the current document. */
+	const build = (view: EditorView): DecorationSet => {
+		if (journal_file(view.state, journal) === null) return Decoration.none;
+		const doc = view.state.doc;
+		const ranges: Range<Decoration>[] = [];
+		for (const section of find_sections(doc.toJSON(), journal.sections)) {
+			const hint = journal.sections.find((s) => s.id === section.id)?.hint ?? '';
+			// Needs an (empty) line below the heading inside the section.
+			if (!section.empty || hint === '' || section.line + 1 >= section.end) continue;
+			const pos = doc.line(section.line + 2).from;
+			ranges.push(Decoration.widget({ widget: new HintWidget(hint), side: 1 }).range(pos));
+		}
+		return Decoration.set(ranges);
+	};
+	return ViewPlugin.fromClass(
+		class {
+			decorations: DecorationSet;
+
+			constructor(view: EditorView) {
+				this.decorations = build(view);
+			}
+
+			update(update: ViewUpdate): void {
+				if (update.docChanged) this.decorations = build(update.view);
+			}
+		},
+		{ decorations: (plugin) => plugin.decorations },
+	);
+}

@@ -1,1 +1,38 @@
 /* Plugin styles; use Obsidian CSS variables only. */
+
+/* Section buttons above journal notes and in the day view */
+.journal-prayer-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-4);
+	background-color: var(--background-primary);
+	border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.journal-prayer-day .journal-prayer-bar {
+	padding: var(--size-4-2) 0;
+	border-bottom: none;
+}
+
+.journal-prayer-section-button {
+	cursor: var(--cursor);
+}
+
+.is-mobile .journal-prayer-section-button {
+	min-height: var(--input-height);
+	padding: 0 var(--size-4-4);
+}
+
+.journal-prayer-day-empty {
+	color: var(--text-muted);
+	margin-bottom: var(--size-4-2);
+}
+
+/* Hint under an empty section heading; shown only, not part of the note */
+.journal-prayer-hint {
+	color: var(--text-faint);
+	font-style: italic;
+	pointer-events: none;
+	user-select: none;
+}

@@ -10,18 +10,19 @@ function placeholders(text: string): string[] {
 afterEach(() => set_language('en'));
 
 describe('t', () => {
-	it('fills placeholders', () => {
-		expect(t('notice.hello', { plugin: 'X' })).toBe('Hello from X.');
+	// Add a placeholder test here once a key with {placeholders} exists.
+	it('returns the English text by default', () => {
+		expect(t('settings.sections.new_heading')).toBe('New section');
 	});
 
 	it('uses the selected language and matches regional codes', () => {
 		set_language('de-AT');
-		expect(t('command.hello')).toBe('Hallo sagen');
+		expect(t('settings.sections.new_heading')).toBe('Neuer Abschnitt');
 	});
 
 	it('falls back to English for unknown languages', () => {
 		set_language('xx');
-		expect(t('command.hello')).toBe('Say hello');
+		expect(t('settings.sections.new_heading')).toBe('New section');
 	});
 });
 

@@ -1,0 +1,70 @@
+import { getLanguage, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { t } from '../i18n';
+import { DAY_VIEW_TYPE, type Journal } from './journal';
+import { format_date, is_date } from './journal_path';
+import { render_section_buttons } from './section_buttons';
+
+/** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
+function long_date(date: string): string {
+	const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+	const options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+	return new Date(y, m - 1, d).toLocaleDateString(getLanguage(), options);
+}
+
+/** Placeholder for a day without a note: shows the section buttons; the first one creates the note. */
+export class DayView extends ItemView {
+	private date = format_date(new Date());
+
+	constructor(
+		leaf: WorkspaceLeaf,
+		private readonly journal: Journal,
+	) {
+		super(leaf);
+	}
+
+	getViewType(): string {
+		return DAY_VIEW_TYPE;
+	}
+
+	getDisplayText(): string {
+		return this.date;
+	}
+
+	getIcon(): string {
+		return 'book-open';
+	}
+
+	async onOpen(): Promise<void> {
+		// Switch to the note when it appears, e.g. through sync.
+		this.registerEvent(
+			this.app.vault.on('create', (file) => {
+				if (file.path === this.journal.path_of(this.date)) void this.journal.open_day(this.date, this.leaf);
+			}),
+		);
+		this.render();
+	}
+
+	getState(): Record<string, unknown> {
+		return { date: this.date };
+	}
+
+	async setState(state: unknown, result: ViewStateResult): Promise<void> {
+		const date = (state as { date?: unknown } | null)?.date;
+		if (typeof date === 'string' && is_date(date)) this.date = date;
+		this.render();
+		await super.setState(state, result);
+	}
+
+	/** Draw date, hint and section buttons. */
+	private render(): void {
+		const el = this.contentEl;
+		el.empty();
+		el.addClass('journal-prayer-day');
+		el.createEl('h2', { text: long_date(this.date) });
+		el.createDiv({ cls: 'journal-prayer-day-empty', text: t('day.empty') });
+		const bar = el.createDiv({ cls: 'journal-prayer-bar' });
+		render_section_buttons(bar, this.journal.sections, (id) => {
+			void this.journal.create_with_section(this.date, id, this.leaf);
+		});
+	}
+}

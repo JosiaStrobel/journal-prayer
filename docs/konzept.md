@@ -145,6 +145,17 @@ alle Dateien zusammen.
 
 1. Grundlage Tagebuch: Einstellungen, Pfad des Tages, Abschnitte lesen/schreiben (reine Funktionen
    mit Tests), Befehl `open-today`, Leiste mit Abschnitts-Knöpfen, Hinweistexte.
+   Technik (entschieden 2026-12-03):
+   - 1a Einstellungen; 1b reine Funktionen (Pfad, Abschnitte finden, Einfügeposition).
+   - 1c Leiste als CodeMirror-Panel oben im Editor (`showPanel`), nur bei Tagebuch-Notizen; im
+     Reading view keine Leiste.
+   - 1d `open-today`: existiert die Notiz, wird sie geöffnet; sonst eine eigene Tagesansicht mit
+     denselben Knöpfen. Der erste Knopf legt die Datei an und öffnet sie im selben Tab.
+   - 1e Hinweistext als CodeMirror-Decoration in der leeren Zeile unter der Überschrift.
+   - 1f Vom Plugin eingefügte Überschriften (im Speicher gemerkt) werden entfernt, wenn sie leer
+     geblieben sind und die Notiz in keinem Tab mehr offen ist (1 s nach Dateiwechsel oder
+     Schließen des Tabs, damit Obsidian vorher speichert); bleibt nur das Frontmatter des Plugins,
+     kommt die Datei in den Papierkorb.
 2. Gedanken mit Uhrzeit (Befehl und Knopf).
 3. Bibel: „Heutige Bibellese“ aus dem Leseprotokoll.
 4. Gebet a: Format der Gebets-Notizen (Parser mit Tests), Person/Thema anlegen, MOC-Eintrag.
