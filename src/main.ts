@@ -1,9 +1,10 @@
-import { getLanguage, Plugin } from 'obsidian';
+import { getLanguage, Plugin, TFile } from 'obsidian';
 import { set_language, t } from './i18n';
 import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { format_date } from './journal/journal_path';
+import { ask_new_prayer_note, in_prayer_folder } from './prayer/prayer_notes';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
 
@@ -25,6 +26,23 @@ export default class MainPlugin extends Plugin {
 			name: t('command.open_today'),
 			callback: () => void this.journal.open_day(format_date(new Date())),
 		});
+		this.addCommand({
+			id: 'new-prayer-note',
+			name: t('command.new_prayer_note'),
+			callback: () => ask_new_prayer_note(this.app, this.settings),
+		});
+		this.registerEvent(
+			this.app.workspace.on('file-menu', (menu, file) => {
+				if (!(file instanceof TFile) || file.extension !== 'md' || in_prayer_folder(this.settings, file)) return;
+				if (this.journal.is_journal(file.path)) return;
+				menu.addItem((item) =>
+					item
+						.setTitle(t('menu.new_prayer_note'))
+						.setIcon('heart-handshake')
+						.onClick(() => ask_new_prayer_note(this.app, this.settings, file)),
+				);
+			}),
+		);
 	}
 
 	onunload(): void {

@@ -1,6 +1,7 @@
 import { type App, debounce, getLanguage, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings, SectionDef } from '../settings';
+import { ensure_folder } from '../shared/vault';
 import { bible_reading_lines } from './bible_reading';
 import { day_passages, day_reading_notes } from './bible_sources';
 import { display_date, journal_date, journal_path } from './journal_path';
@@ -118,7 +119,7 @@ export class Journal {
 	/** Create a note with its folders; null (with a notice) on failure. */
 	private async create_note(path: string, text: string): Promise<TFile | null> {
 		try {
-			await this.ensure_folder(path.slice(0, path.lastIndexOf('/')));
+			await ensure_folder(this.app, path.slice(0, path.lastIndexOf('/')));
 			return await this.app.vault.create(path, text);
 		} catch (error) {
 			new Notice(t('notice.create_failed'));
@@ -162,15 +163,6 @@ export class Journal {
 			if (result === new_note_text()) await this.app.fileManager.trashFile(file);
 		} catch (error) {
 			console.error('journal-prayer: removing empty headings failed', error);
-		}
-	}
-
-	/** Create a folder and its parents if missing. */
-	private async ensure_folder(folder: string): Promise<void> {
-		let current = '';
-		for (const part of folder.split('/')) {
-			current = current ? `${current}/${part}` : part;
-			if (!this.app.vault.getFolderByPath(current)) await this.app.vault.createFolder(current);
 		}
 	}
 }

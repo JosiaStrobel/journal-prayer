@@ -50,7 +50,97 @@ export class SettingsTab extends PluginSettingTab {
 						),
 				},
 			},
+			...this.prayer_definitions(),
 		];
+	}
+
+	/** Prayer group: folder, cycle, MOC note and the list of prayer lists. */
+	private prayer_definitions(): SettingDefinitionItem[] {
+		const lists = this.plugin.settings.prayerLists;
+		return [
+			{
+				type: 'group',
+				heading: t('settings.group.prayer'),
+				items: [
+					{
+						name: t('settings.prayer_folder.name'),
+						control: {
+							type: 'folder',
+							key: 'prayerFolder',
+							defaultValue: DEFAULT_SETTINGS.prayerFolder,
+							placeholder: DEFAULT_SETTINGS.prayerFolder,
+						},
+					},
+					{
+						name: t('settings.prayer_cycle.name'),
+						desc: t('settings.prayer_cycle.desc'),
+						control: {
+							type: 'text',
+							key: 'prayerCycle',
+							defaultValue: DEFAULT_SETTINGS.prayerCycle,
+							placeholder: DEFAULT_SETTINGS.prayerCycle,
+						},
+					},
+					{
+						name: t('settings.prayer_moc.name'),
+						desc: t('settings.prayer_moc.desc'),
+						control: {
+							type: 'file',
+							key: 'prayerMocNote',
+							defaultValue: '',
+							filter: (file) => this.app.metadataCache.getFileCache(file)?.frontmatter?.children !== undefined,
+						},
+					},
+					{ name: t('settings.prayer_lists.heading'), desc: t('settings.prayer_lists.desc') },
+				],
+			},
+			{
+				type: 'list',
+				emptyState: t('settings.prayer_lists.empty'),
+				items: lists.map((name, index) => ({
+					name,
+					render: (setting: Setting) => this.render_prayer_list(setting, index),
+				})),
+				onReorder: (from, to) => void this.update_lists((list) => list.splice(to, 0, ...list.splice(from, 1))),
+				onDelete: (index) => void this.update_lists((list) => list.splice(index, 1)),
+				addItem: {
+					name: t('settings.prayer_lists.add'),
+					action: () => void this.update_lists((list) => list.push(this.unused_name(list))),
+				},
+			},
+		];
+	}
+
+	/** One prayer list row: its name as a text field; empty or duplicate names are not stored. */
+	private render_prayer_list(setting: Setting, index: number): void {
+		setting.addText((text) =>
+			text.setValue(this.plugin.settings.prayerLists[index] ?? '').onChange(async (value) => {
+				const list = [...this.plugin.settings.prayerLists];
+				list[index] = value;
+				const parsed = parse_settings({ ...this.plugin.settings, prayerLists: list });
+				if (parsed.prayerLists.length !== list.length) return;
+				this.plugin.settings = parsed;
+				await this.plugin.save_settings();
+				setting.setName(parsed.prayerLists[index] ?? '');
+			}),
+		);
+	}
+
+	/** Change the prayer lists, save them and redraw the tab. */
+	private async update_lists(change: (list: string[]) => void): Promise<void> {
+		const list = [...this.plugin.settings.prayerLists];
+		change(list);
+		this.plugin.settings = parse_settings({ ...this.plugin.settings, prayerLists: list });
+		await this.plugin.save_settings();
+		this.update();
+	}
+
+	/** Name for a new prayer list that no other list uses. */
+	private unused_name(list: readonly string[]): string {
+		const base = t('settings.prayer_lists.new_name');
+		let name = base;
+		for (let n = 2; list.includes(name); n++) name = `${base} ${n}`;
+		return name;
 	}
 
 	getControlValue(key: string): unknown {

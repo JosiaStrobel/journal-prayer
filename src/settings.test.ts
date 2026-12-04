@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, new_section_id, parse_sections, parse_settings } from './settings';
+import { DEFAULT_SETTINGS, new_section_id, parse_names, parse_sections, parse_settings } from './settings';
 
 describe('parse_settings', () => {
 	it('returns defaults for missing data', () => {
@@ -45,5 +45,28 @@ describe('parse_sections', () => {
 describe('new_section_id', () => {
 	it('returns the first unused id', () => {
 		expect(new_section_id([{ id: 'section-1', heading: 'A', hint: '' }])).toBe('section-2');
+	});
+});
+
+describe('prayer settings', () => {
+	it('normalizes a valid cycle and keeps the default for an invalid one', () => {
+		expect(parse_settings({ prayerCycle: 'THU mon' }).prayerCycle).toBe('mon, thu');
+		expect(parse_settings({ prayerCycle: 'mo, do' }).prayerCycle).toBe('1w');
+	});
+
+	it('cleans folder and MOC note paths', () => {
+		const settings = parse_settings({ prayerFolder: ' /' , prayerMocNote: ' /prayer/Gebet.md ' });
+		expect(settings.prayerFolder).toBe('prayer');
+		expect(settings.prayerMocNote).toBe('prayer/Gebet.md');
+	});
+
+	it('validates the list names', () => {
+		expect(parse_names([' Familie ', 'Familie', '', 3, 'Mission'], [])).toEqual(['Familie', 'Mission']);
+		expect(parse_names('x', ['A'])).toEqual(['A']);
+	});
+
+	it('does not share the default lists', () => {
+		parse_settings(null).prayerLists.push('X');
+		expect(DEFAULT_SETTINGS.prayerLists).toHaveLength(4);
 	});
 });

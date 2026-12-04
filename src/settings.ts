@@ -1,3 +1,5 @@
+import { format_cycle, parse_cycle } from './prayer/cycle';
+
 /** Current version of the stored settings format. */
 export const SETTINGS_SCHEMA_VERSION = 1;
 
@@ -15,6 +17,14 @@ export interface PluginSettings {
 	journalFolder: string;
 	/** Journal sections in note order. */
 	sections: SectionDef[];
+	/** Folder of the prayer notes. */
+	prayerFolder: string;
+	/** Prayer lists (groups in the overview) in display order. */
+	prayerLists: string[];
+	/** Cycle of new prayer notes, e.g. `1w` or `mon, thu`. */
+	prayerCycle: string;
+	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
+	prayerMocNote: string;
 }
 
 /** Default sections; headings are note content and therefore German. */
@@ -31,6 +41,10 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	schemaVersion: SETTINGS_SCHEMA_VERSION,
 	journalFolder: 'Journal',
 	sections: DEFAULT_SECTIONS.map((s) => ({ ...s })),
+	prayerFolder: 'prayer',
+	prayerLists: ['Familie', 'Freunde', 'Gemeinde', 'Mission'],
+	prayerCycle: '1w',
+	prayerMocNote: '',
 };
 
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -65,15 +79,37 @@ export function parse_sections(raw: unknown): SectionDef[] {
 	return result;
 }
 
+/** Validate a stored list of names: single lines, no empty entries or duplicates. */
+export function parse_names(raw: unknown, fallback: readonly string[]): string[] {
+	if (!Array.isArray(raw)) return [...fallback];
+	const result: string[] = [];
+	for (const item of raw) {
+		const name = typeof item === 'string' ? clean_line(item) : '';
+		if (name !== '' && !result.includes(name)) result.push(name);
+	}
+	return result;
+}
+
 /** Validate raw stored data, migrate old schema versions and fill in defaults. */
 export function parse_settings(raw: unknown): PluginSettings {
-	const settings: PluginSettings = { ...DEFAULT_SETTINGS, sections: parse_sections(undefined) };
+	const settings: PluginSettings = {
+		...DEFAULT_SETTINGS,
+		sections: parse_sections(undefined),
+		prayerLists: [...DEFAULT_SETTINGS.prayerLists],
+	};
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
 	if (typeof raw.journalFolder === 'string' && clean_folder(raw.journalFolder) !== '') {
 		settings.journalFolder = clean_folder(raw.journalFolder);
 	}
 	if (raw.sections !== undefined) settings.sections = parse_sections(raw.sections);
+	if (typeof raw.prayerFolder === 'string' && clean_folder(raw.prayerFolder) !== '') {
+		settings.prayerFolder = clean_folder(raw.prayerFolder);
+	}
+	if (raw.prayerLists !== undefined) settings.prayerLists = parse_names(raw.prayerLists, DEFAULT_SETTINGS.prayerLists);
+	const cycle = parse_cycle(raw.prayerCycle);
+	if (cycle) settings.prayerCycle = format_cycle(cycle);
+	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
 	return settings;
 }
 

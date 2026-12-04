@@ -21,7 +21,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 
 | Plugin | Kopplung |
 |---|---|
-| MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `Gebet/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
+| MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
 | voice-notes | Sprachnachricht am Abend: zunächst von Hand (Cursor in den Abschnitt, voice-notes → **Einfügen**); später evtl. kleine API `record_into(file, heading)` in voice-notes |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
 
@@ -48,7 +48,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
   Befehl `add-thought`) zurückgestellt (2026-12-04): vorerst nicht gebraucht, schnelle Notizen mit
   Zeitstempel kann die Gedankenablage von voice-notes; später nachrüstbar ohne Formatänderung.
 - **Gebet im Tagebuch:** Beim Abhaken eines erhörten Anliegens hängt das Plugin eine Zeile an den
-  Abschnitt „Gebet“ des Tages an, z. B. `- ✅ Erhört: [[Gebet Anna]] – Neue Arbeitsstelle`.
+  Abschnitt „Gebet“ des Tages an, z. B. `- ✅ Erhört: [[prayer_anna]] – Neue Arbeitsstelle`.
 - **Bibel (abgestimmt 2026-12-04):** Knopf „Bibellese“ in der Leiste jeder Tagebuch-Notiz (auch
   früherer Tage) und in der Tagesansicht hängt an den Abschnitt „Bibel“ an (legt ihn bzw. die Datei
   bei Bedarf an), nur auf Knopfdruck:
@@ -86,8 +86,10 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 
 ### Gebets-Notizen
 
-Eine Notiz pro Person oder Thema in `Gebet/` (Einstellung `prayerFolder`), vom Plugin angelegt,
-für MOC Tree eine normale verwaltete Notiz:
+Eine Notiz pro Person oder Thema in `prayer/` (Einstellung `prayerFolder`), vom Plugin angelegt,
+für MOC Tree eine normale verwaltete Notiz. Dateiname `prayer_<name>.md` (entschieden 2026-12-04):
+Name klein, Umlaute umschrieben (`ä` → `ae`, `ß` → `ss`), alles andere außer `a-z0-9` → `_`;
+vergeben → `prayer_anna_2`. Angezeigt wird der `title`.
 
 ```markdown
 ---
@@ -106,7 +108,7 @@ prayer-cycle: 1w
 
 - `prayer-subject`: Link zur Personen-Notiz (optional; Themen wie „Gemeinde“ ohne).
 - `prayer-list`: Gruppe in der Übersicht (Familie, Freunde, Gemeinde, Mission …).
-- `prayer-cycle`: Dauer wie in Ripe (`1d`, `3d`, `1w`, `2w`, `1m`) oder Wochentage (`mo, do`).
+- `prayer-cycle`: Dauer wie in Ripe (`1d`, `3d`, `1w`, `2w`, `1m`) oder Wochentage, englisch abgekürzt (`mon, thu`; `mon tue wed thu fri sat sun`).
 - Anliegen als Aufgaben-Zeilen mit Inline-Feldern im Ripe-Stil, Feldnamen englisch
   (`created`, `answered`); eingerückte Zeilen darunter = Notizen zum Anliegen bzw. zur Erhörung.
 - Text oberhalb/unterhalb der Liste bleibt dem Nutzer; das Plugin ändert nur die betroffenen Zeilen.
@@ -117,12 +119,20 @@ werden nicht umgewandelt; der Link `prayer-subject` reicht (Backlink). Entschied
 Gebets-Notiz als Mittelpunkt statt Pflicht-Ordner pro Person (bestehende Notizen bleiben
 unverändert, keine Ordner mit nur einem Eintrag, Themen ohne Person passen ins selbe Schema).
 
+**Ordnernotiz für Gebet (optional, 2026-12-04):** Einstellung `prayerMocNote` (Pfad einer
+MOC-Ordnernotiz, Standard leer). Ist sie gesetzt, kommt jede neue Gebets-Notiz zusätzlich in deren
+`children` (zeilenweise), damit Themen ohne Person in MOC Tree keine Waisen sind.
+
+**Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
+Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
+Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
+
 ### Gebetet-Protokoll
 
 Wann eine Person zuletzt gebetet wurde, steht **nicht** im Frontmatter (jede Änderung wäre ein
 Git-Konflikt-Risiko zwischen Geräten), sondern wie das Leseprotokoll von bible-annotating in einer
-Datei pro Gerät: `Gebet/Gebetet/<Gerät>.md`, `prayer-log-schema: 1`, eine Zeile pro Gebet:
-`2026-12-03 [[Gebet Anna]]` (Link, damit Obsidian beim Umbenennen nachführt). Ausgewertet werden
+Datei pro Gerät: `prayer/prayed/<Gerät>.md`, `prayer-log-schema: 1`, eine Zeile pro Gebet:
+`2026-12-03 [[prayer_anna]]` (Link, damit Obsidian beim Umbenennen nachführt). Ausgewertet werden
 alle Dateien zusammen.
 
 ### Gebetsübersicht (Ansicht)
@@ -149,7 +159,8 @@ alle Dateien zusammen.
 |---|---|
 | `journalFolder` | `Journal` |
 | Abschnitte (ID, Überschrift, Hinweistext) | siehe Tabelle oben |
-| `prayerFolder` | `Gebet` |
+| `prayerFolder` | `prayer` |
+| `prayerMocNote` | leer |
 | Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
 | Standard-Zyklus | `1w` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
@@ -176,6 +187,9 @@ alle Dateien zusammen.
      am Abschnittsende anhängen); 3b Protokolle und Lese-Notizen im Vault finden; 3c Knopf in Leiste
      und Tagesansicht.
 4. Gebet a: Format der Gebets-Notizen (Parser mit Tests), Person/Thema anlegen, MOC-Eintrag.
+   - 4a reine Funktionen mit Tests (Anliegen-Zeilen, Zyklus, Dateiname); 4b Einstellungen
+     (`prayerFolder`, Listen, Standard-Zyklus, `prayerMocNote`); 4c `frontmatter_lines.ts` /
+     `yaml_scalar.ts` aus MOC Tree; 4d Befehl `new-prayer-note` mit MOC-Eintrag; 4e Dateimenü.
 5. Gebet b: Gebetet-Protokoll, Übersicht „Heute fällig“ und „Alle“.
 6. Gebet c: Anliegen hinzufügen und erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch.
 7. Diarium-Import (nach Probe-Export).

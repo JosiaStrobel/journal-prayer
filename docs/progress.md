@@ -21,10 +21,16 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 3b Quellen im Vault: `src/journal/bible_sources.ts` (Leseprotokolle, Lese-Notizen der Pläne)
   - [x] 3c Knopf „Bibellese“ in Leiste und Tagesansicht – Desktop getestet
   - [ ] Test auf dem Tablet
+- Teilschritt 4 (Gebet a):
+  - [x] 4a Reine Funktionen mit Tests: `src/prayer/requests.ts`, `cycle.ts`, `note_name.ts`, `prayer_note.ts`
+  - [x] 4b Einstellungen `prayerFolder`, `prayerLists`, `prayerCycle`, `prayerMocNote`
+  - [x] 4c `src/shared/frontmatter_lines.ts` / `yaml_scalar.ts` aus MOC Tree (mit Tests)
+  - [x] 4d Befehl `new-prayer-note` (`src/prayer/new_prayer_modal.ts`, `prayer_notes.ts`, `note_suggest.ts`) – Desktop getestet
+  - [x] 4e Dateimenü „Gebets-Notiz anlegen“ – Desktop getestet
 
 ## Notizen zur Sitzung
 
-- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet.
+- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). 94 Tests.
 
 ## Bekannte Probleme
 
@@ -37,4 +43,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritte 1 und 3 auf dem Tablet testen. Danach Teilschritt 4 (Gebet a: Format der Gebets-Notizen, Parser mit Tests).
+Teilschritte 1, 3, 4 auf dem Tablet testen. Danach Teilschritt 5 (Gebetet-Protokoll, Übersicht).
