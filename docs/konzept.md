@@ -153,6 +153,25 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Anliegen hinzufügen, erhört abhaken). „Später erinnern“ zurückgestellt (2026-12-04).
 - **Alle:** nach Listen, auch nicht fällige.
 - **Erhört:** alle `answered`-Anliegen nach Datum, mit Notiz zur Erhörung.
+
+**Anliegen und Erhörungen (abgestimmt 2026-12-04):**
+
+- **Hinzufügen:** Menü der Karte („Heute fällig“, „Alle“) → „Anliegen hinzufügen“, oder Befehl
+  `add-prayer-request` in der offenen Gebets-Notiz; Eingabefenster (auf Mobile oben). Neue Zeile
+  `- [ ] Text [created:: <heute>]` nach dem letzten offenen Anliegen (samt Notizen), sonst vor dem
+  ersten erhörten, sonst am Ende der Notiz.
+- **Erhört abhaken:** im Menü der Karte ein Eintrag je offenem Anliegen („Erhört: <Text>“), dann
+  Fenster mit optionaler Notiz zur Erhörung. `[ ]` → `[x]`, `[answered:: <heute>]` ans Zeilenende,
+  Notiz als eingerückte `- `-Zeile unter die vorhandenen Notizen (deren Einrückung, sonst Tab).
+  Geschrieben wird nur, wenn die Zeile beim Schreiben noch denselben Text hat (sonst Hinweis).
+- **Zeile im Tagebuch:** an den Abschnitt `prayer` der heutigen Tagebuch-Notiz (Abschnitt/Datei bei
+  Bedarf anlegen): `- ✅ Erhört: [[prayer_anna|Gebet: Anna]] – Neue Arbeitsstelle`, Link per
+  `generateMarkdownLink` mit `title` als Anzeigetext; Notiz zur Erhörung eingerückt darunter. Ohne
+  Abschnitt `prayer` in den Einstellungen keine Zeile.
+- **Tab „Erhört“:** neueste zuerst, Anliegen ohne `answered`-Datum (von Hand abgehakt) am Ende.
+  Tippen = Notiz an der Zeile öffnen; Gedrückthalten = Menü „Notiz öffnen“, „Zurücknehmen“
+  (`[x]` → `[ ]`, Feld `answered` entfernt; Notiz zur Erhörung und Tagebuch-Zeile bleiben, Hinweis).
+- Von Hand im Editor abgehakte Anliegen bekommen kein automatisches `answered` (evtl. später).
 - Später evtl. wie Prayer Mate „n Personen pro Tag“ je Liste statt fester Zyklen.
 
 ## Diarium-Import
@@ -165,7 +184,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   `strong`, `u`, `span style="color…"`, `a`; leere `<p></p>` als Absatztrenner.
 - Ziel: `Journal/<Jahr>/<Datum>.md`. Frontmatter `journal-schema: 1` und `journal-source: diarium`
   (bereits importierte Notizen erkennen, nichts überschreiben).
-- **Datum:** Einträge vor 03:00 Uhr gehören zum Vortag (Konstante im Skript).
+- **Datum:** Einträge vor 03:00 Uhr gehören zum Vortag (Konstante im Skript), aber nur, wenn dort
+  noch kein anderer Eintrag liegt (geändert 2026-12-04); sonst bleibt ihr Kalendertag. Frühe
+  Einträge werden in zeitlicher Reihenfolge zugeordnet.
 - **Abschnitte:** Ein Absatz, der nur aus fettem oder unterstrichenem Text besteht (Doppelpunkt
   am Ende optional, Groß-/Kleinschreibung egal), ist eine Vorlagen-Überschrift, wenn er in der
   Zuordnung steht (Tabelle als Konstante im Skript, erweiterbar). Unbekannte fette Absätze bleiben
@@ -185,9 +206,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
 - `heading` (nur `neue` oder leer), `tags`, `people`, `tracker` (immer leer) entfallen.
 - Formatierung: Listen und fett/unterstrichen als Markdown, Links als Markdown-Links, Farbe
   (`span`) entfällt, Entities dekodiert.
-- Anhänge nach `media/journal/<Datum>_<Dateiname>` (im echten Vault über Google Drive, nicht Git),
+- Anhänge nach `media/diary/<Datum>_<Dateiname>` (wie im echten Vault; dort über Google Drive, nicht Git),
   eingebettet per `![[…]]`: Bilder am Ende von „Gedanken“, Sprachnachrichten am Ende von „Abend“.
-- Mehrere Einträge am selben Tag (im Probe-Export nur durch die 03:00-Regel, 2 Tage): in eine
+- Mehrere Einträge am selben Tag (im Probe-Export keine): in eine
   Datei, abschnittsweise nach Uhrzeit zusammengeführt; jeder Beitrag beginnt mit der Uhrzeit
   kursiv (`*07:25*`). Gleichnamige Anhänge eines Tages bekommen ein Suffix (`_2`).
 
@@ -233,6 +254,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
    - 5a reine Funktionen mit Tests (Protokollzeilen, Fälligkeit, Gruppieren); 5b Protokoll-Speicher
      und Gerätename; 5c Ansicht mit Tippen/Gedrückthalten.
 6. Gebet c: Anliegen hinzufügen und erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch.
+   - 6a reine Funktionen mit Tests (Einfügeposition, abhaken, zurücknehmen, Tagebuch-Zeile);
+     6b Anliegen hinzufügen (Fenster, Menü, Befehl); 6c erhört abhaken mit Tagebuch-Zeile;
+     6d Tab „Erhört“ mit Zurücknehmen.
 7. Diarium-Import (Python, `tools/`, siehe „Diarium-Import“).
    - 7a HTML → Markdown und Abschnitte erkennen (reine Funktionen, pytest mit erfundenen Beispielen,
      keine echten Einträge); 7b Datum (03:00-Regel), Zusammenführen pro Tag, Anhänge;

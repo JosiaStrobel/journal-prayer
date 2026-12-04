@@ -17,6 +17,9 @@ import {
 /** Section id that receives the bible reading. */
 export const BIBLE_SECTION = 'bible';
 
+/** Section id that receives answered prayers. */
+export const PRAYER_SECTION = 'prayer';
+
 /** View type of the day view shown while a date has no note yet. */
 export const DAY_VIEW_TYPE = 'journal-prayer-day';
 
@@ -114,6 +117,26 @@ export class Journal {
 		if (lines.length === 0) return;
 		const file = await this.create_note(path, append_to_section(new_note_text(), this.sections, BIBLE_SECTION, lines));
 		if (file) await leaf.openFile(file, { active: true, state: { mode: 'source' } });
+	}
+
+	/**
+	 * Append lines to a section of the note of a date, creating section and note if needed.
+	 * Does nothing if the section is not configured.
+	 */
+	async append_to_day(date: string, id: string, lines: readonly string[]): Promise<void> {
+		if (!this.sections.some((s) => s.id === id) || lines.length === 0) return;
+		const path = this.path_of(date);
+		const file = this.app.vault.getFileByPath(path);
+		if (!file) {
+			await this.create_note(path, append_to_section(new_note_text(), this.sections, id, lines));
+			return;
+		}
+		try {
+			await this.app.vault.process(file, (text) => append_to_section(text, this.sections, id, lines));
+		} catch (error) {
+			new Notice(t('notice.journal_write_failed'));
+			console.error('journal-prayer: appending to journal note failed', error);
+		}
 	}
 
 	/** Create a note with its folders; null (with a notice) on failure. */

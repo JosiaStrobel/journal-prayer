@@ -141,3 +141,30 @@
 .journal-prayer-empty {
 	color: var(--text-muted);
 }
+
+.journal-prayer-card-check.is-answered {
+	color: var(--color-green);
+}
+
+.journal-prayer-card-subject {
+	margin-top: var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-card-notes {
+	margin-top: var(--size-4-2);
+	padding-inline-start: var(--size-4-3);
+	border-inline-start: 2px solid var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.journal-prayer-modal-wide .setting-item-info {
+	display: none;
+}
+
+.journal-prayer-modal-wide .setting-item-control,
+.journal-prayer-modal-wide .journal-prayer-modal-input {
+	flex: 1;
+	width: 100%;
+}

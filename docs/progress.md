@@ -31,16 +31,23 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 5a Reine Funktionen mit Tests: `prayer_log.ts`, `due.ts`, `overview.ts`, `src/shared/dates.ts` (`add_months`, `weekday`)
   - [x] 5b `prayer_log_store.ts`, `device.ts` (Gerätename per `saveLocalStorage`), Einstellung `prayerLogFolder`
   - [x] 5c Ansicht `prayer_view.ts` (+ `subjects.ts`, `src/views/press.ts`), Befehl `open-prayer-overview`, Ribbon – Desktop getestet
+- Teilschritt 6 (Gebet c, abgestimmt 2026-12-04):
+  - [x] 6a Reine Funktionen mit Tests: `src/prayer/request_edit.ts` (hinzufügen, abhaken, zurücknehmen, Tagebuch-Zeile), `sort_answered` in `overview.ts`
+  - [x] 6b Anliegen hinzufügen: `text_modal.ts`, `request_actions.ts`, Menü der Karte, Befehl `add-prayer-request` – Desktop getestet
+  - [x] 6c Erhört abhaken mit Zeile im Tagebuch (`Journal.append_to_day`) – Desktop getestet
+  - [x] 6d Tab „Erhört“ mit Zurücknehmen – Desktop getestet
 - Teilschritt 7 (Diarium-Import, Python in `tools/`, venv `.venv` mit pytest; Tests: `cd tools && ../.venv/bin/python -m pytest`):
   - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
-  - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden (33 Tests); echter Export: 101 Einträge → 99 Tage, 9 Anhänge vollständig
-  - [ ] 7c `tools/diarium_import.py`: Schreiben in den Vault (Trockenlauf)
+  - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
+  - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
   - [ ] 7d Probelauf im Test-Vault
 
 ## Notizen zur Sitzung
 
 - 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). Protokoll in `prayer-log/<Gerät>.md`, Übersicht als Tab. 104 Tests.
 - 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
+
+- 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
 
 ## Bekannte Probleme
 
@@ -49,9 +56,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, besonders Gedrückthalten in der Gebetsübersicht.
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, besonders Gedrückthalten in der Gebetsübersicht.
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt
 
-Teilschritt 6 abstimmen und umsetzen (Anliegen hinzufügen, erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch).
+Teilschritt 7b (Diarium-Import: Datum, Zusammenführen, Anhänge).

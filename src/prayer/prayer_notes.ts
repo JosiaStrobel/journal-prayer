@@ -6,7 +6,7 @@ import { ensure_folder } from '../shared/vault';
 import { type NewPrayerInput, NewPrayerModal } from './new_prayer_modal';
 import { note_title } from './note_suggest';
 import { prayer_file_name, unique_name } from './note_name';
-import { prayer_note_text } from './prayer_note';
+import { PRAYER_SCHEMA_VERSION, prayer_note_text } from './prayer_note';
 
 /** MOC Tree's structure property of folder notes. */
 const CHILDREN = 'children';
@@ -14,6 +14,12 @@ const CHILDREN = 'children';
 /** True if the file lies in the prayer folder. */
 export function in_prayer_folder(settings: PluginSettings, file: TFile): boolean {
 	return file.path.startsWith(`${normalizePath(settings.prayerFolder)}/`);
+}
+
+/** True if the file is a prayer note this plugin version can read. */
+export function is_prayer_note(app: App, settings: PluginSettings, file: TFile): boolean {
+	const schema: unknown = app.metadataCache.getFileCache(file)?.frontmatter?.['prayer-schema'];
+	return in_prayer_folder(settings, file) && typeof schema === 'number' && schema <= PRAYER_SCHEMA_VERSION;
 }
 
 /** True if the note is a MOC Tree folder note. */

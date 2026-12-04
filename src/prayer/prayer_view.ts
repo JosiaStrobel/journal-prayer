@@ -1,10 +1,12 @@
-import { type App, debounce, getIcon, getLanguage, ItemView, Menu, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, getLanguage, ItemView, Menu, setIcon, type TFile, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { display_date, format_date } from '../shared/dates';
 import { on_press, type PressPoint } from '../views/press';
-import { group_by_list } from './overview';
+import { group_by_list, sort_answered } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
+import { type RequestActions, short_text } from './request_actions';
+import type { PrayerRequest } from './requests';
 import { load_subjects, type Subject } from './subjects';
 
 /** View type of the prayer overview. */
@@ -15,9 +17,11 @@ export function prayer_icon(): string {
 	return ['heart-handshake', 'hand-heart', 'heart'].find((name) => getIcon(name) !== null) ?? 'heart';
 }
 
-type Tab = 'due' | 'all';
+type Tab = 'due' | 'all' | 'answered';
 
-/** Prayer overview: due and all subjects by list; tap = prayed, hold = menu. */
+const TABS: readonly Tab[] = ['due', 'all', 'answered'];
+
+/** Prayer overview: due and all subjects by list (tap = prayed, hold = menu) and answered requests. */
 export class PrayerView extends ItemView {
 	private tab: Tab = 'due';
 	private today = format_date(new Date());
@@ -27,6 +31,7 @@ export class PrayerView extends ItemView {
 		leaf: WorkspaceLeaf,
 		private readonly settings: () => PluginSettings,
 		private readonly log: PrayerLogStore,
+		private readonly actions: RequestActions,
 	) {
 		super(leaf);
 	}
@@ -73,7 +78,7 @@ export class PrayerView extends ItemView {
 
 	async setState(state: unknown, result: ViewStateResult): Promise<void> {
 		const tab = (state as { tab?: unknown } | null)?.tab;
-		if (tab === 'due' || tab === 'all') this.tab = tab;
+		if (TABS.includes(tab as Tab)) this.tab = tab as Tab;
 		this.render();
 		await super.setState(state, result);
 	}
@@ -94,6 +99,11 @@ export class PrayerView extends ItemView {
 		const el = this.contentEl;
 		el.empty();
 		el.addClass('journal-prayer-overview');
+		if (this.tab === 'answered') {
+			this.render_tabs(el);
+			this.render_answered(el);
+			return;
+		}
 		const shown = this.tab === 'due' ? this.subjects.filter((s) => s.due || s.prayed_today) : this.subjects;
 		this.render_tabs(el);
 		if (shown.length === 0) {
@@ -114,6 +124,7 @@ export class PrayerView extends ItemView {
 		const tabs: [Tab, string][] = [
 			['due', t('prayer.view.due', { count: open })],
 			['all', t('prayer.view.all')],
+			['answered', t('prayer.view.answered')],
 		];
 		for (const [tab, label] of tabs) {
 			const button = bar.createEl('button', { cls: 'journal-prayer-tab', text: label });
@@ -135,7 +146,7 @@ export class PrayerView extends ItemView {
 		head.createSpan({ cls: 'journal-prayer-card-state', text: this.state_text(subject) });
 		if (subject.open.length > 0) {
 			const list = card.createEl('ul', { cls: 'journal-prayer-card-requests' });
-			for (const text of subject.open) list.createEl('li', { text });
+			for (const request of subject.open) list.createEl('li', { text: request.text });
 		}
 		on_press(
 			card,
@@ -166,7 +177,76 @@ export class PrayerView extends ItemView {
 				.setIcon('file-text')
 				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
 		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.add_request'))
+				.setIcon('plus')
+				.onClick(() => this.actions.ask_add(subject.file)),
+		);
+		if (subject.open.length > 0) menu.addSeparator();
+		for (const request of subject.open) {
+			menu.addItem((item) =>
+				item
+					.setTitle(t('prayer.view.mark_answered', { text: short_text(request.text) }))
+					.setIcon('check')
+					.onClick(() => this.actions.ask_answer(subject.file, request)),
+			);
+		}
 		menu.showAtPosition(at);
+	}
+
+	/** Answered requests of all subjects, newest first. */
+	private render_answered(el: HTMLElement): void {
+		const items = sort_answered(
+			this.subjects.flatMap((subject) => subject.requests.filter((r) => r.answered).map((request) => ({ subject, request }))),
+			(item) => item.request.answered_on,
+		);
+		if (items.length === 0) {
+			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.none_answered') });
+			return;
+		}
+		for (const { subject, request } of items) this.render_answered_card(el, subject, request);
+	}
+
+	/** One answered request: text, date, subject and notes; tap = open at the line, hold = menu. */
+	private render_answered_card(el: HTMLElement, subject: Subject, request: PrayerRequest): void {
+		const card = el.createDiv({ cls: 'journal-prayer-card' });
+		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
+		setIcon(head.createSpan({ cls: 'journal-prayer-card-check is-answered' }), 'check-circle-2');
+		head.createSpan({ cls: 'journal-prayer-card-title', text: request.text });
+		const date = request.answered_on ? display_date(request.answered_on, getLanguage()) : t('prayer.view.no_date');
+		head.createSpan({ cls: 'journal-prayer-card-state', text: date });
+		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
+		const notes = request.notes.filter((n) => n.trim() !== '');
+		if (notes.length > 0) {
+			const box = card.createDiv({ cls: 'journal-prayer-card-notes' });
+			for (const note of notes) box.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
+		}
+		on_press(
+			card,
+			() => void this.open_at(subject.file, request.line),
+			(at) => {
+				const menu = new Menu();
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.open_note'))
+						.setIcon('file-text')
+						.onClick(() => void this.open_at(subject.file, request.line)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.take_back'))
+						.setIcon('undo-2')
+						.onClick(() => void this.actions.unanswer(subject.file, request)),
+				);
+				menu.showAtPosition(at);
+			},
+		);
+	}
+
+	/** Open a note in a new tab at a line. */
+	private async open_at(file: TFile, line: number): Promise<void> {
+		await this.app.workspace.getLeaf('tab').openFile(file, { eState: { line } });
 	}
 }
 

@@ -21,3 +21,15 @@ export function group_by_list<T>(items: readonly T[], list_of: (item: T) => stri
 		.filter((list) => groups.has(list))
 		.map((list) => ({ list, items: groups.get(list)! }));
 }
+
+/** Answered items, newest first; items without a date at the end; ties keep their order. */
+export function sort_answered<T>(items: readonly T[], date_of: (item: T) => string | null): T[] {
+	return [...items].sort((a, b) => {
+		const da = date_of(a);
+		const db = date_of(b);
+		if (da === db) return 0;
+		if (da === null) return 1;
+		if (db === null) return -1;
+		return da < db ? 1 : -1;
+	});
+}

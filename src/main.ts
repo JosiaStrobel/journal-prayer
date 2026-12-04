@@ -5,7 +5,8 @@ import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { format_date } from './journal/journal_path';
 import { PrayerLogStore } from './prayer/prayer_log_store';
-import { ask_new_prayer_note, in_prayer_folder } from './prayer/prayer_notes';
+import { RequestActions } from './prayer/request_actions';
+import { ask_new_prayer_note, in_prayer_folder, is_prayer_note } from './prayer/prayer_notes';
 import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
@@ -15,13 +16,14 @@ export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	journal = new Journal(this.app, () => this.settings);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
+	requests = new RequestActions(this.app, this.journal);
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());
 		await this.load_settings();
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal));
-		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, this.prayer_log));
+		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, this.prayer_log, this.requests));
 		this.addRibbonIcon(prayer_icon(), t('command.open_prayer_overview'), () => void open_prayer_view(this.app));
 		this.registerEditorExtension(journal_editor_extensions(this.journal));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.journal.schedule_clean_up()));
@@ -40,6 +42,16 @@ export default class MainPlugin extends Plugin {
 			id: 'new-prayer-note',
 			name: t('command.new_prayer_note'),
 			callback: () => ask_new_prayer_note(this.app, this.settings),
+		});
+		this.addCommand({
+			id: 'add-prayer-request',
+			name: t('command.add_prayer_request'),
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || !is_prayer_note(this.app, this.settings, file)) return false;
+				if (!checking) this.requests.ask_add(file);
+				return true;
+			},
 		});
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {

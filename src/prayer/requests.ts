@@ -4,6 +4,8 @@ import { body_start } from '../shared/frontmatter';
 export interface PrayerRequest {
 	/** Line of the task. */
 	line: number;
+	/** Task line as written (without `\r`), to check it before writing. */
+	raw: string;
 	/** First line after the request and its notes. */
 	end: number;
 	answered: boolean;
@@ -76,6 +78,7 @@ export function parse_requests(lines: readonly string[]): PrayerRequest[] {
 		const notes = dedent(lines.slice(i + 1, end).map((l) => l.replace(/\r$/, '')));
 		result.push({
 			line: i,
+			raw: line,
 			end,
 			answered: m[1] !== ' ',
 			text,

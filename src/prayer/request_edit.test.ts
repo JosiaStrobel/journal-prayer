@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { add_request, answered_journal_lines, find_request, mark_answered, unmark_answered } from './request_edit';
+
+const FRONT = '---\nprayer-schema: 1\n---\n';
+
+describe('add_request', () => {
+	it('adds after the last open request and its notes', () => {
+		const text = `${FRONT}- [ ] Eins\n- [ ] Zwei\n\t- Notiz\n- [x] Alt [answered:: 2026-01-01]\n`;
+		expect(add_request(text, 'Drei', '2026-12-04')).toBe(
+			`${FRONT}- [ ] Eins\n- [ ] Zwei\n\t- Notiz\n- [ ] Drei [created:: 2026-12-04]\n- [x] Alt [answered:: 2026-01-01]\n`,
+		);
+	});
+
+	it('adds before the first answered request if none is open', () => {
+		const text = `${FRONT}Text\n\n- [x] Alt\n`;
+		expect(add_request(text, 'Neu', '2026-12-04')).toBe(`${FRONT}Text\n\n- [ ] Neu [created:: 2026-12-04]\n- [x] Alt\n`);
+	});
+
+	it('appends to a new note and keeps the final newline', () => {
+		expect(add_request(FRONT, 'Neu', '2026-12-04')).toBe(`${FRONT}- [ ] Neu [created:: 2026-12-04]\n`);
+	});
+
+	it('separates from other text by a blank line and joins line breaks', () => {
+		expect(add_request(`${FRONT}Oben\n\n`, 'a\nb', '2026-12-04')).toBe(
+			`${FRONT}Oben\n\n- [ ] a b [created:: 2026-12-04]\n\n`,
+		);
+		expect(add_request('Oben', 'x', '2026-12-04')).toBe('Oben\n\n- [ ] x [created:: 2026-12-04]\n');
+	});
+
+	it('keeps CRLF line endings', () => {
+		expect(add_request('- [ ] Eins\r\n', 'Zwei', '2026-12-04')).toBe(
+			'- [ ] Eins\r\n- [ ] Zwei [created:: 2026-12-04]\r\n',
+		);
+	});
+});
+
+describe('find_request', () => {
+	const lines = ['- [ ] Eins', 'Text', '- [ ] Zwei', '- [ ] Zwei'];
+
+	it('finds the request at its line or the only moved match', () => {
+		expect(find_request(lines, 0, '- [ ] Eins')?.line).toBe(0);
+		expect(find_request(['neu', ...lines], 0, '- [ ] Eins')?.line).toBe(1);
+	});
+
+	it('refuses changed or ambiguous lines', () => {
+		expect(find_request(lines, 0, '- [ ] Anders')).toBeNull();
+		expect(find_request(lines, 1, '- [ ] Zwei')).toBeNull();
+		expect(find_request(lines, 2, '- [ ] Zwei')?.line).toBe(2);
+	});
+});
+
+describe('mark_answered', () => {
+	it('checks the box and adds the date', () => {
+		const text = '- [ ] Arbeit [created:: 2026-10-01]\n- [ ] Andere\n';
+		expect(mark_answered(text, 0, '- [ ] Arbeit [created:: 2026-10-01]', '2026-12-04')).toBe(
+			'- [x] Arbeit [created:: 2026-10-01] [answered:: 2026-12-04]\n- [ ] Andere\n',
+		);
+	});
+
+	it('adds the note below existing notes with their indentation', () => {
+		const text = '- [ ] Arbeit\n  - alt\n- [ ] Andere\n';
+		expect(mark_answered(text, 0, '- [ ] Arbeit', '2026-12-04', ' Stelle bekommen ')).toBe(
+			'- [x] Arbeit [answered:: 2026-12-04]\n  - alt\n  - Stelle bekommen\n- [ ] Andere\n',
+		);
+		expect(mark_answered('- [ ] A\r\n', 0, '- [ ] A', '2026-12-04', 'n')).toBe(
+			'- [x] A [answered:: 2026-12-04]\r\n\t- n\r\n',
+		);
+	});
+
+	it('replaces an existing answered field and refuses changed lines', () => {
+		expect(mark_answered('- [ ] A [answered:: alt] x\n', 0, '- [ ] A [answered:: alt] x', '2026-12-04')).toBe(
+			'- [x] A x [answered:: 2026-12-04]\n',
+		);
+		expect(mark_answered('- [ ] B\n', 0, '- [ ] A', '2026-12-04')).toBeNull();
+	});
+});
+
+describe('unmark_answered', () => {
+	it('unchecks and removes the date, keeping notes', () => {
+		const raw = '- [x] A [created:: 2026-10-01] [answered:: 2026-12-04]';
+		expect(unmark_answered(`${raw}\n\t- n\n`, 0, raw)).toBe('- [ ] A [created:: 2026-10-01]\n\t- n\n');
+		expect(unmark_answered('- [X] B\n', 0, '- [X] B')).toBe('- [ ] B\n');
+		expect(unmark_answered('- [x] B\n', 0, '- [x] C')).toBeNull();
+	});
+});
+
+describe('answered_journal_lines', () => {
+	it('builds the line and the indented note', () => {
+		expect(answered_journal_lines('Erhört', '[[prayer_anna|Gebet: Anna]]', 'Arbeit')).toEqual([
+			'- ✅ Erhört: [[prayer_anna|Gebet: Anna]] – Arbeit',
+		]);
+		expect(answered_journal_lines('Erhört', 'L', 'A', 'Notiz')).toEqual(['- ✅ Erhört: L – A', '\t- Notiz']);
+	});
+});
