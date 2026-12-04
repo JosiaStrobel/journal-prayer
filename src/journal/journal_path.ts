@@ -38,3 +38,9 @@ export function journal_date(folder: string, path: string): string | null {
 	const date = name.endsWith('.md') ? name.slice(0, -3) : '';
 	return is_date(date) && date.startsWith(`${year}-`) ? date : null;
 }
+
+/** Date `YYYY-MM-DD` as local text in a language, e.g. "4.12.2026" or with `options` longer. */
+export function display_date(date: string, locale: string, options: Intl.DateTimeFormatOptions = {}): string {
+	const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+	return new Date(y, m - 1, d).toLocaleDateString(locale, options);
+}

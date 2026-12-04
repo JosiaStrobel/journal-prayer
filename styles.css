@@ -36,3 +36,18 @@
 	pointer-events: none;
 	user-select: none;
 }
+
+/* Actions after the section buttons, pushed to the right */
+.journal-prayer-action-button {
+	cursor: var(--cursor);
+}
+
+.journal-prayer-section-button + .journal-prayer-action-button,
+.journal-prayer-bar > .journal-prayer-action-button:first-child {
+	margin-inline-start: auto;
+}
+
+.is-mobile .journal-prayer-action-button {
+	min-height: var(--input-height);
+	padding: 0 var(--size-4-4);
+}

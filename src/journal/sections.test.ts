@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../settings';
 import {
+	append_to_section,
 	apply_insert,
 	find_sections,
 	missing_sections,
@@ -116,5 +117,38 @@ describe('remove_empty_section', () => {
 	it('keeps sections with content and ignores missing ones', () => {
 		expect(remove('## Traum\n\nx\n', 'dream')).toBeNull();
 		expect(remove('## Traum\n', 'prayer')).toBeNull();
+	});
+});
+
+describe('append_to_section', () => {
+	const add = ['- a', '- b'];
+
+	it('inserts a missing section with the lines', () => {
+		expect(append_to_section(new_note_text(), DEFS, 'bible', add)).toBe(
+			`${new_note_text()}## Bibel\n\n- a\n- b\n`,
+		);
+	});
+
+	it('replaces the blank lines of an empty section before the next heading', () => {
+		const text = '## Bibel\n\n\n## Abend\nx\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- a\n- b\n\n## Abend\nx\n');
+	});
+
+	it('fills an empty section at the end without a final newline', () => {
+		expect(append_to_section('## Bibel', DEFS, 'bible', add)).toBe('## Bibel\n\n- a\n- b\n');
+	});
+
+	it('continues a list without a blank line, keeps the gap to the next heading', () => {
+		const text = '## Bibel\n\n- x\n\n## Abend\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- x\n- a\n- b\n\n## Abend\n');
+	});
+
+	it('separates other content with a blank line', () => {
+		const text = '## Bibel\nText\n## Abend\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\nText\n\n- a\n- b\n\n## Abend\n');
+	});
+
+	it('appends at the end of the file', () => {
+		expect(append_to_section('## Bibel\nText\n', DEFS, 'bible', add)).toBe('## Bibel\nText\n\n- a\n- b\n');
 	});
 });

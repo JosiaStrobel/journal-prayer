@@ -28,6 +28,7 @@ export interface InsertPlan {
 }
 
 const HEADING = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+const LIST_ITEM = /^[ \t]*[-*+][ \t]/;
 const FENCE = /^[ \t]{0,3}(`{3,}|~{3,})/;
 
 /** First line after the YAML frontmatter, or 0 without frontmatter. */
@@ -157,4 +158,62 @@ export function remove_empty_section(
 	const tail = lines.slice(section.end);
 	const joint_blank = head.length > 0 && head[head.length - 1]!.trim() === '' && tail[0]!.trim() === '';
 	return joint_blank ? [...head, ...tail.slice(1)] : [...head, ...tail];
+}
+
+/** Replace the text between `from` and `to` (both positions in the old text). */
+export interface TextEdit {
+	from: TextPos;
+	to: TextPos;
+	text: string;
+}
+
+/**
+ * Plan appending `new_lines` at the end of section `id`. A list continues without a blank line,
+ * other content gets one; blank lines of an empty section are replaced. Null if the section is
+ * missing or there is nothing to append.
+ */
+export function plan_append(
+	lines: readonly string[],
+	defs: readonly SectionDef[],
+	id: string,
+	new_lines: readonly string[],
+): TextEdit | null {
+	const section = find_sections(lines, defs).find((s) => s.id === id);
+	if (!section || new_lines.length === 0) return null;
+	const body = new_lines.join('\n');
+	const at_end = section.end === lines.length;
+	const end_of = (line: number): TextPos => ({ line, ch: lines[line]!.length });
+	if (section.empty) {
+		return { from: end_of(section.line), to: end_of(section.end - 1), text: `\n\n${body}\n` };
+	}
+	let last = section.end - 1;
+	while (lines[last]!.trim() === '') last--;
+	const gap = LIST_ITEM.test(lines[last]!) && LIST_ITEM.test(new_lines[0]!) ? '' : '\n';
+	// Keep a blank line before the next heading.
+	const tail = last + 1 === section.end && !at_end ? '\n' : '';
+	return { from: end_of(last), to: end_of(last), text: `\n${gap}${body}${tail}` };
+}
+
+/** Apply an edit to a text (for files that are not open in an editor). */
+export function apply_edit(text: string, edit: TextEdit): string {
+	const offset = (pos: TextPos): number => {
+		const lines = text.split('\n');
+		let result = pos.ch;
+		for (let i = 0; i < pos.line; i++) result += lines[i]!.length + 1;
+		return result;
+	};
+	return text.slice(0, offset(edit.from)) + edit.text + text.slice(offset(edit.to));
+}
+
+/** Append `new_lines` to section `id` of a text, inserting the section first if it is missing. */
+export function append_to_section(
+	text: string,
+	defs: readonly SectionDef[],
+	id: string,
+	new_lines: readonly string[],
+): string {
+	const insert = plan_insert(text.split('\n'), defs, id);
+	const base = insert ? apply_insert(text, insert) : text;
+	const edit = plan_append(base.split('\n'), defs, id, new_lines);
+	return edit ? apply_edit(base, edit) : base;
 }

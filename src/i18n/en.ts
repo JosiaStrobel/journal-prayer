@@ -1,5 +1,9 @@
 /** English UI texts; reference for all other languages. Placeholders: {name}. */
 const en = {
+	'bible.button': 'Bible reading',
+	'bible.read_label': 'Read',
+	'bible.note_alias': 'Bible reading · {plan}',
+	'notice.no_new_reading': 'No new bible reading on {date}.',
 	'command.open_today': "Today's journal entry",
 	'day.empty': 'No entry yet. Pick a section to start.',
 	'notice.create_failed': 'Could not create the journal entry.',

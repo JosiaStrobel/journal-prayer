@@ -1,8 +1,20 @@
-import { type App, debounce, MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getLanguage, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings, SectionDef } from '../settings';
-import { journal_date, journal_path } from './journal_path';
-import { apply_insert, missing_sections, new_note_text, plan_insert, remove_empty_section } from './sections';
+import { bible_reading_lines } from './bible_reading';
+import { day_passages, day_reading_notes } from './bible_sources';
+import { display_date, journal_date, journal_path } from './journal_path';
+import {
+	append_to_section,
+	apply_insert,
+	missing_sections,
+	new_note_text,
+	plan_insert,
+	remove_empty_section,
+} from './sections';
+
+/** Section id that receives the bible reading. */
+export const BIBLE_SECTION = 'bible';
 
 /** View type of the day view shown while a date has no note yet. */
 export const DAY_VIEW_TYPE = 'journal-prayer-day';
@@ -29,7 +41,33 @@ export class Journal {
 
 	/** True if the path is a journal note. */
 	is_journal(path: string): boolean {
-		return journal_date(this.settings().journalFolder, path) !== null;
+		return this.date_of(path) !== null;
+	}
+
+	/** Date of a journal note path, or null for other files. */
+	date_of(path: string): string | null {
+		return journal_date(this.settings().journalFolder, path);
+	}
+
+	/** The section for the bible reading, if configured. */
+	get bible_section(): SectionDef | undefined {
+		return this.sections.find((s) => s.id === BIBLE_SECTION);
+	}
+
+	/**
+	 * Lines with the day's bible reading not yet in the note text; shows a notice and returns
+	 * an empty list if there is nothing new.
+	 */
+	async bible_lines(date: string, path: string, note: string): Promise<string[]> {
+		let lines: string[] = [];
+		try {
+			const passages = await day_passages(this.app, date);
+			lines = bible_reading_lines(note, passages, day_reading_notes(this.app, date, path), t('bible.read_label'));
+		} catch (error) {
+			console.error('journal-prayer: reading the bible reading log failed', error);
+		}
+		if (lines.length === 0) new Notice(t('notice.no_new_reading', { date: display_date(date, getLanguage()) }));
+		return lines;
 	}
 
 	/** Sections missing in a note's lines. */
@@ -57,20 +95,35 @@ export class Journal {
 		if (this.app.vault.getFileByPath(path)) return this.open_day(date, leaf);
 		const plan = plan_insert(new_note_text().split('\n'), this.sections, id);
 		if (!plan) return;
-		let file: TFile;
-		try {
-			await this.ensure_folder(path.slice(0, path.lastIndexOf('/')));
-			file = await this.app.vault.create(path, apply_insert(new_note_text(), plan));
-		} catch (error) {
-			new Notice(t('notice.create_failed'));
-			console.error('journal-prayer: creating journal note failed', error);
-			return;
-		}
+		const file = await this.create_note(path, apply_insert(new_note_text(), plan));
+		if (!file) return;
 		this.track(path, id);
 		await leaf.openFile(file, { active: true, state: { mode: 'source' } });
 		if (leaf.view instanceof MarkdownView) {
 			leaf.view.editor.setCursor(plan.cursor);
 			leaf.view.editor.focus();
+		}
+	}
+
+	/** Create the note of a date with the day's bible reading and open it; no note if nothing was read. */
+	async create_with_bible_reading(date: string, leaf: WorkspaceLeaf): Promise<void> {
+		const path = this.path_of(date);
+		if (this.app.vault.getFileByPath(path)) return this.open_day(date, leaf);
+		const lines = await this.bible_lines(date, path, new_note_text());
+		if (lines.length === 0) return;
+		const file = await this.create_note(path, append_to_section(new_note_text(), this.sections, BIBLE_SECTION, lines));
+		if (file) await leaf.openFile(file, { active: true, state: { mode: 'source' } });
+	}
+
+	/** Create a note with its folders; null (with a notice) on failure. */
+	private async create_note(path: string, text: string): Promise<TFile | null> {
+		try {
+			await this.ensure_folder(path.slice(0, path.lastIndexOf('/')));
+			return await this.app.vault.create(path, text);
+		} catch (error) {
+			new Notice(t('notice.create_failed'));
+			console.error('journal-prayer: creating journal note failed', error);
+			return null;
 		}
 	}
 

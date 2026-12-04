@@ -1,14 +1,13 @@
 import { getLanguage, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
-import { format_date, is_date } from './journal_path';
+import { display_date, format_date, is_date } from './journal_path';
 import { render_section_buttons } from './section_buttons';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
 function long_date(date: string): string {
-	const [y, m, d] = date.split('-').map(Number) as [number, number, number];
 	const options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-	return new Date(y, m - 1, d).toLocaleDateString(getLanguage(), options);
+	return display_date(date, getLanguage(), options);
 }
 
 /** Placeholder for a day without a note: shows the section buttons; the first one creates the note. */
@@ -63,8 +62,14 @@ export class DayView extends ItemView {
 		el.createEl('h2', { text: long_date(this.date) });
 		el.createDiv({ cls: 'journal-prayer-day-empty', text: t('day.empty') });
 		const bar = el.createDiv({ cls: 'journal-prayer-bar' });
-		render_section_buttons(bar, this.journal.sections, (id) => {
-			void this.journal.create_with_section(this.date, id, this.leaf);
-		});
+		const actions = this.journal.bible_section
+			? [{ label: t('bible.button'), on_click: () => void this.journal.create_with_bible_reading(this.date, this.leaf) }]
+			: [];
+		render_section_buttons(
+			bar,
+			this.journal.sections,
+			(id) => void this.journal.create_with_section(this.date, id, this.leaf),
+			actions,
+		);
 	}
 }

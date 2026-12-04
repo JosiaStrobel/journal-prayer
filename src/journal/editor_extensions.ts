@@ -11,8 +11,9 @@ import {
 	WidgetType,
 } from '@codemirror/view';
 import { editorInfoField } from 'obsidian';
-import type { Journal } from './journal';
-import { find_sections, plan_insert } from './sections';
+import { t } from '../i18n';
+import { BIBLE_SECTION, type Journal } from './journal';
+import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
 import { render_section_buttons } from './section_buttons';
 
 /** Path of the journal note shown in an editor, or null for other files. */
@@ -28,16 +29,22 @@ export function journal_editor_extensions(journal: Journal): Extension[] {
 
 // ---------------------------------------------------------------- section bar
 
-/** Bar above journal notes with a button per missing section; hidden when none is missing. */
+/** Offset of a line/column position in a document. */
+function offset(doc: EditorState['doc'], pos: TextPos): number {
+	return doc.line(pos.line + 1).from + pos.ch;
+}
+
+/** Bar above journal notes with a button per missing section and the bible reading button. */
 function section_bar(journal: Journal): Extension {
 	// Stable constructor, so the panel is kept (not rebuilt) while it stays visible.
 	const create: PanelConstructor = (view) => new SectionBar(view, journal);
-	return showPanel.compute(['doc', editorInfoField], (state) =>
-		journal_file(state, journal) !== null && journal.missing(state.doc.toJSON()).length > 0 ? create : null,
-	);
+	const shown = (state: EditorState): boolean =>
+		journal_file(state, journal) !== null &&
+		(journal.bible_section !== undefined || journal.missing(state.doc.toJSON()).length > 0);
+	return showPanel.compute(['doc', editorInfoField], (state) => (shown(state) ? create : null));
 }
 
-/** Panel with the buttons of the missing sections. */
+/** Panel with the buttons of the missing sections and the bible reading. */
 class SectionBar implements Panel {
 	readonly dom = createDiv({ cls: 'journal-prayer-bar' });
 	readonly top = true;
@@ -56,7 +63,30 @@ class SectionBar implements Panel {
 	/** Redraw the buttons from the current document. */
 	private render(view: EditorView): void {
 		const missing = this.journal.missing(view.state.doc.toJSON());
-		render_section_buttons(this.dom, missing, (id) => this.insert(view, id));
+		const actions = this.journal.bible_section
+			? [{ label: t('bible.button'), on_click: () => void this.add_bible_reading(view) }]
+			: [];
+		render_section_buttons(this.dom, missing, (id) => this.insert(view, id), actions);
+	}
+
+	/** Append the day's bible reading to the bible section (inserted first if missing). */
+	private async add_bible_reading(view: EditorView): Promise<void> {
+		const path = journal_file(view.state, this.journal);
+		const date = path ? this.journal.date_of(path) : null;
+		if (!path || !date) return;
+		const lines = await this.journal.bible_lines(date, path, view.state.doc.toString());
+		// The editor may show another file after the wait.
+		if (lines.length === 0 || journal_file(view.state, this.journal) !== path) return;
+		const sections = this.journal.sections;
+		const insert = plan_insert(view.state.doc.toJSON(), sections, BIBLE_SECTION);
+		if (insert) view.dispatch({ changes: { from: offset(view.state.doc, insert.pos), insert: insert.text } });
+		const doc = view.state.doc;
+		const edit = plan_append(doc.toJSON(), sections, BIBLE_SECTION, lines);
+		if (!edit) return;
+		const from = offset(doc, edit.from);
+		const changes = { from, to: offset(doc, edit.to), insert: edit.text };
+		view.dispatch({ changes, selection: { anchor: from + edit.text.trimEnd().length }, scrollIntoView: true });
+		view.focus();
 	}
 
 	/** Insert a section heading and put the cursor below it. */
@@ -65,7 +95,7 @@ class SectionBar implements Panel {
 		const doc = view.state.doc;
 		const plan = plan_insert(doc.toJSON(), this.journal.sections, id);
 		if (!path || !plan) return;
-		const changes = view.state.changes({ from: doc.line(plan.pos.line + 1).from + plan.pos.ch, insert: plan.text });
+		const changes = view.state.changes({ from: offset(doc, plan.pos), insert: plan.text });
 		const anchor = changes.apply(doc).line(plan.cursor.line + 1).from;
 		view.dispatch({ changes, selection: { anchor }, scrollIntoView: true });
 		view.focus();

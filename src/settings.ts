@@ -20,7 +20,7 @@ export interface PluginSettings {
 /** Default sections; headings are note content and therefore German. */
 export const DEFAULT_SECTIONS: readonly Readonly<SectionDef>[] = [
 	{ id: 'dream', heading: 'Traum', hint: 'Was hast du geträumt?' },
-	{ id: 'thoughts', heading: 'Gedanken', hint: '' },
+	{ id: 'thoughts', heading: 'Gedanken', hint: 'Was beschäftigt dich?' },
 	{ id: 'prayer', heading: 'Gebet', hint: 'Erhörungen, was Gott dir gesagt hat' },
 	{ id: 'bible', heading: 'Bibel', hint: 'Verse, die dich angesprochen haben' },
 	{ id: 'evening', heading: 'Abend', hint: 'Wie war dein Tag? (Sprachnachricht)' },

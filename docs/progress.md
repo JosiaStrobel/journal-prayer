@@ -15,6 +15,16 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 1e Hinweistexte (Decoration, `editor_extensions.ts`) – Desktop getestet
   - [x] 1f Leere eingefügte Überschriften entfernen (`journal.ts`, `remove_empty_section`) – Desktop getestet
   - [ ] Test auf dem Tablet
+- [x] Teilschritt 2 (Gedanken mit Uhrzeit) zurückgestellt (2026-12-04); Standard-Hinweis „Gedanken“: „Was beschäftigt dich?“
+- Teilschritt 3 (Bibellese):
+  - [x] 3a Reine Funktionen mit Tests: `src/journal/bible_reading.ts`, `plan_append`/`append_to_section` in `sections.ts`
+  - [x] 3b Quellen im Vault: `src/journal/bible_sources.ts` (Leseprotokolle, Lese-Notizen der Pläne)
+  - [x] 3c Knopf „Bibellese“ in Leiste und Tagesansicht – Desktop getestet
+  - [ ] Test auf dem Tablet
+
+## Notizen zur Sitzung
+
+- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet.
 
 ## Bekannte Probleme
 
@@ -23,8 +33,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Probe-Export aus Diarium (JSON, Anhänge als Dateien) für den Import.
+- Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A; Auswertung für Teilschritt 7.
 
 ## Nächster Schritt
 
-Teilschritt 1 auf dem Tablet testen. Danach Teilschritt 2 (Gedanken mit Uhrzeit).
+Teilschritte 1 und 3 auf dem Tablet testen. Danach Teilschritt 4 (Gebet a: Format der Gebets-Notizen, Parser mit Tests).

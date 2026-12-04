@@ -2,6 +2,10 @@ import type { Messages } from './en';
 
 /** German UI texts. */
 const de: Messages = {
+	'bible.button': 'Bibellese',
+	'bible.read_label': 'Gelesen',
+	'bible.note_alias': 'Bibellese · {plan}',
+	'notice.no_new_reading': 'Keine neue Bibellese am {date}.',
 	'command.open_today': 'Heutiger Tagebucheintrag',
 	'day.empty': 'Noch kein Eintrag. Wähle einen Abschnitt, um zu beginnen.',
 	'notice.create_failed': 'Tagebucheintrag konnte nicht angelegt werden.',

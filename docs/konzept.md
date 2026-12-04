@@ -37,19 +37,35 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
   | ID | Überschrift | Hinweistext (nur angezeigt) |
   |---|---|---|
   | `dream` | Traum | Was hast du geträumt? |
-  | `thoughts` | Gedanken | – (Einträge mit Uhrzeit) |
+  | `thoughts` | Gedanken | Was beschäftigt dich? |
   | `prayer` | Gebet | Erhörungen, was Gott dir gesagt hat |
   | `bible` | Bibel | Verse, die dich angesprochen haben |
   | `evening` | Abend | Wie war dein Tag? (Sprachnachricht) |
 
   Überschriften auf Deutsch, weil sie Inhalt der Notiz sind; das Plugin erkennt Abschnitte über
   die Überschrift aus der Einstellung. Unbekannte Überschriften und freier Text bleiben unberührt.
-- **Gedanken:** Eintrag als Callout mit Uhrzeit, wie die Gedankenablage von voice-notes
-  (`> [!tip] 14:32`), angehängt am Ende des Abschnitts per `vault.process`.
+- **Gedanken:** normaler Abschnitt mit freiem Text. Einträge mit Uhrzeit (Callout `> [!tip] 14:32`,
+  Befehl `add-thought`) zurückgestellt (2026-12-04): vorerst nicht gebraucht, schnelle Notizen mit
+  Zeitstempel kann die Gedankenablage von voice-notes; später nachrüstbar ohne Formatänderung.
 - **Gebet im Tagebuch:** Beim Abhaken eines erhörten Anliegens hängt das Plugin eine Zeile an den
   Abschnitt „Gebet“ des Tages an, z. B. `- ✅ Erhört: [[Gebet Anna]] – Neue Arbeitsstelle`.
-- **Bibel:** Knopf „Heutige Bibellese“ fügt die Lesungen des Tages aus dem Leseprotokoll als
-  `` `b:Joh 3` `` ein (nur auf Knopfdruck, nicht automatisch).
+- **Bibel (abgestimmt 2026-12-04):** Knopf „Bibellese“ in der Leiste jeder Tagebuch-Notiz (auch
+  früherer Tage) und in der Tagesansicht hängt an den Abschnitt „Bibel“ an (legt ihn bzw. die Datei
+  bei Bedarf an), nur auf Knopfdruck:
+
+  ```markdown
+  - Gelesen: `b:Hebr 2`, `b:Ps 114`
+  - [[Bibelstudium/Lesepläne/Reading_plan_2/2026-11-30|Bibellese · Reading plan]]
+  ```
+
+  - Lesungen nur als Link (`b:`), nicht eingebettet (`!b:`). Quelle: alle Notizen mit
+    `reading-log-schema` (≤ 1), Zeilen mit dem Datum der Tagebuch-Notiz, ohne doppelte.
+  - Dazu je Leseplan ein Link zur Lese-Notiz des Tages, falls vorhanden: `<Datum>.md` im Ordner
+    einer Plan-Notiz (`reading-plan-schema`, Ordner heißt wie die Plan-Notiz), bei älteren Plänen
+    `Tage/<Plan>/` neben der Plan-Notiz. Link per `generateMarkdownLink` (voller Pfad, da der
+    Dateiname dem der Tagebuch-Notiz gleicht), Anzeigetext mit `title` des Plans.
+  - Erneutes Drücken fügt nur Neues hinzu (Stelle bzw. Link schon irgendwo in der Notiz → nicht
+    nochmal); nichts Neues → Hinweis.
 
 ### Bedienung
 
@@ -63,8 +79,7 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 - Die Datei entsteht erst beim ersten Knopf oder Gedanken; vorher zeigt „Heute“ nur die Leiste.
 - Beim Verlassen entfernt das Plugin von ihm eingefügte, leer gebliebene Überschriften.
 
-- Befehl „Heutiger Tagebucheintrag“ (`open-today`), Befehl „Gedanken notieren“ (`add-thought`):
-  kleines Eingabefenster (auf Mobile oben), hängt an den heutigen Eintrag an.
+- Befehl „Heutiger Tagebucheintrag“ (`open-today`).
 - Blättern zu gestern/morgen; später Kalender bzw. Übersicht wie in Diarium.
 
 ## Gebet
@@ -134,7 +149,6 @@ alle Dateien zusammen.
 |---|---|
 | `journalFolder` | `Journal` |
 | Abschnitte (ID, Überschrift, Hinweistext) | siehe Tabelle oben |
-| Callout-Typ für Gedanken | `tip` |
 | `prayerFolder` | `Gebet` |
 | Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
 | Standard-Zyklus | `1w` |
@@ -156,8 +170,11 @@ alle Dateien zusammen.
      geblieben sind und die Notiz in keinem Tab mehr offen ist (1 s nach Dateiwechsel oder
      Schließen des Tabs, damit Obsidian vorher speichert); bleibt nur das Frontmatter des Plugins,
      kommt die Datei in den Papierkorb.
-2. Gedanken mit Uhrzeit (Befehl und Knopf).
-3. Bibel: „Heutige Bibellese“ aus dem Leseprotokoll.
+2. ~~Gedanken mit Uhrzeit (Befehl und Knopf)~~ – zurückgestellt (2026-12-04), siehe „Gedanken“.
+3. Bibel: „Bibellese“ aus dem Leseprotokoll und Link zur Lese-Notiz.
+   - 3a reine Funktionen mit Tests (Protokollzeilen eines Datums, Vorhandenes erkennen, Zeilen bauen,
+     am Abschnittsende anhängen); 3b Protokolle und Lese-Notizen im Vault finden; 3c Knopf in Leiste
+     und Tagesansicht.
 4. Gebet a: Format der Gebets-Notizen (Parser mit Tests), Person/Thema anlegen, MOC-Eintrag.
 5. Gebet b: Gebetet-Protokoll, Übersicht „Heute fällig“ und „Alle“.
 6. Gebet c: Anliegen hinzufügen und erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch.
