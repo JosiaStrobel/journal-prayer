@@ -40,7 +40,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
   - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
   - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
-  - [ ] 7d Probelauf im Test-Vault
+  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault: Import erst nach Plugin-Einrichtung dort. Achtung: PluginDev hat ein GitHub-Remote, `Journal/` und `media/` dort nicht committen
 
 ## Notizen zur Sitzung
 
