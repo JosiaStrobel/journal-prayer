@@ -14,13 +14,19 @@ LABELS: dict[str, tuple[str, bool]] = {
     "träume": ("dream", False),
     "gedanken": ("thoughts", False),
     "gedanken im gebet": ("prayer", True),
+    "gedanken beim gebet": ("prayer", True),
     "losung": ("bible", True),
     "bibellesplan": ("bible", True),
     "reflexion der lesung": ("bible", True),
     "gedanken beim bibellesen": ("bible", True),
+    "leseplan": ("bible", True),
     "tagesgeschehen": ("evening", True),
+    "tagesgeschen": ("evening", True),  # typo in an old Diarium template
 }
 DEFAULT_SECTION = "thoughts"
+
+# Invisible formatting characters (bidi controls, zero width space, BOM); ZWJ stays for emoji.
+_INVISIBLE = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 
 #endregion
 
@@ -90,7 +96,7 @@ class _DiariumHtmlParser(HTMLParser):
             self._href = None
 
     def handle_data(self, data: str) -> None:
-        self._add_text(data)
+        self._add_text(_INVISIBLE.sub("", data))
 
     def close(self) -> None:
         super().close()
@@ -244,27 +250,26 @@ def split_sections(blocks: list[Block]) -> dict[str, list[str]]:
     """Distribute blocks into section ids by Diarium template headings.
 
     Returns section id -> Markdown lines, in order of first appearance. Content before the first
-    heading and entries without headings go to DEFAULT_SECTION.
+    heading and entries without headings go to DEFAULT_SECTION. A heading without content below
+    it is dropped, and so is a section left empty.
     """
-    chunks: list[tuple[str, list[str]]] = [(DEFAULT_SECTION, [])]
+    chunks: list[tuple[str, list[str], list[str]]] = [(DEFAULT_SECTION, [], [])]
     for block in blocks:
         found = _split_label(block)
         if found is None:
-            chunks[-1][1].extend(_block_lines(block))
+            chunks[-1][2].extend(_block_lines(block))
             continue
         heading, rest = found
         section, keep = LABELS[normalize_label(heading)]
-        lines = [f"**{heading}**"] if keep else []
         remainder = segments_to_markdown(rest)
-        if remainder:
-            lines.extend(remainder.split("\n"))
-        chunks.append((section, lines))
+        body = remainder.split("\n") if remainder else []
+        chunks.append((section, [f"**{heading}**"] if keep else [], body))
 
     sections: dict[str, list[str]] = {}
-    for section, lines in chunks:
-        lines = _tidy(lines)
-        if not lines:
+    for section, head, body in chunks:
+        if not _tidy(body):
             continue
+        lines = _tidy([*head, *body])
         if section in sections:
             sections[section].extend(["", *lines])
         else:

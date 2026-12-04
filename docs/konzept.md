@@ -197,12 +197,14 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   |---|---|---|
   | Traum, Träume | Traum | nein |
   | Gedanken | Gedanken | nein |
-  | Gedanken im Gebet | Gebet | ja |
-  | Losung, Bibellesplan, Reflexion der Lesung, Gedanken beim Bibellesen | Bibel | ja |
-  | Tagesgeschehen | Abend | ja |
+  | Gedanken im Gebet, Gedanken beim Gebet | Gebet | ja |
+  | Losung, Bibellesplan, Leseplan, Reflexion der Lesung, Gedanken beim Bibellesen | Bibel | ja |
+  | Tagesgeschehen, Tagesgeschen (Tippfehler alter Vorlage) | Abend | ja |
 
   Die fette Zeile bleibt dort, wo mehrere Vorlagen in einen Abschnitt fallen oder die Überschrift
-  mehr sagt als der Abschnittsname.
+  mehr sagt als der Abschnittsname. Eine Überschrift ohne Inhalt darunter entfällt, ebenso ein
+  dadurch leerer Abschnitt (2026-12-05). Unsichtbare Steuerzeichen (Bidi, U+200B, BOM) werden
+  entfernt, ZWJ bleibt (Emoji).
 - `heading` (nur `neue` oder leer), `tags`, `people`, `tracker` (immer leer) entfallen.
 - Formatierung: Listen und fett/unterstrichen als Markdown, Links als Markdown-Links, Farbe
   (`span`) entfällt, Entities dekodiert.

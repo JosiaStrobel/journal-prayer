@@ -136,4 +136,36 @@ def test_empty_heading_section_is_dropped() -> None:
     assert sections(html) == {"thoughts": ["a"]}
 
 
+def test_empty_kept_headings_are_dropped() -> None:
+    html = (
+        "<p><strong>Gedanken</strong></p><p>a</p>"
+        "<p><strong>Losung:</strong></p><p></p><p><strong>Bibellesplan:</strong></p>"
+        "<p>\u202d\u202d</p>"
+    )
+    assert sections(html) == {"thoughts": ["a"]}
+
+
+def test_empty_kept_heading_dropped_next_to_filled_one() -> None:
+    html = "<p><strong>Losung:</strong></p><p></p><p><strong>Bibellesplan</strong></p><p>Joh 3</p>"
+    assert sections(html) == {"bible": ["**Bibellesplan**", "Joh 3"]}
+
+
+def test_invisible_characters_are_removed() -> None:
+    html = "<p>\u202dJoh 3\u202c</p><p>\U0001F468\u200d\U0001F469</p>"
+    assert sections(html) == {"thoughts": ["Joh 3", "\U0001F468\u200d\U0001F469"]}
+
+
+def test_old_template_variants() -> None:
+    html = (
+        "<p><strong>Gedanken beim Gebet:</strong></p><p>Dank.</p>"
+        "<p><strong>Tagesgeschen:</strong></p><p>Arbeit.</p>"
+        "<p><strong>Leseplan:</strong></p><p>Joh 3</p>"
+    )
+    assert sections(html) == {
+        "prayer": ["**Gedanken beim Gebet:**", "Dank."],
+        "evening": ["**Tagesgeschen:**", "Arbeit."],
+        "bible": ["**Leseplan:**", "Joh 3"],
+    }
+
+
 #endregion

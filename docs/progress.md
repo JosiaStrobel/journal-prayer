@@ -40,7 +40,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
   - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
   - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
-  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault: Import erst nach Plugin-Einrichtung dort.
+  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault `josias_notes` (2026-12-05): 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; vorhandene `2026-12-04.md` unberührt. Danach Gesamtexport 2020–2026: 407 Notizen, 65 Anhänge; leere Vorlagen-Überschriften entfallen, Zuordnung um alte Varianten ergänzt (49 Tests).
 - Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
   - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
   - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
@@ -50,6 +50,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
 
 - 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
+
+- 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort noch nicht committet.
 
 - 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
 
@@ -65,4 +67,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Vor der Installation im echten Vault: Tablet-Test in PluginDev (Teilschritte 1, 3–6, 8). Danach Installation im echten Vault und Diarium-Import (Trockenlauf, dann `--write`).
+Tablet-Test (Teilschritte 1, 3–6, 8). Plugin ist im echten Vault installiert, Diarium-Import erledigt.
