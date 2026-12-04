@@ -1,4 +1,5 @@
-import { getLanguage, Plugin, TFile } from 'obsidian';
+import { getLanguage, Notice, Plugin, TFile } from 'obsidian';
+import { FormatWriter } from './ai/format_writer';
 import { set_language, t } from './i18n';
 import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
@@ -17,6 +18,7 @@ export default class MainPlugin extends Plugin {
 	journal = new Journal(this.app, () => this.settings);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 	requests = new RequestActions(this.app, this.journal);
+	readonly ai_format = new FormatWriter(this.app, () => this.settings);
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());
@@ -53,6 +55,12 @@ export default class MainPlugin extends Plugin {
 				return true;
 			},
 		});
+		this.addCommand({
+			id: 'write-ai-format-file',
+			name: t('command.write_ai_format_file'),
+			callback: () => void this.write_ai_format(),
+		});
+		this.ai_format.attach(this);
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md' || in_prayer_folder(this.settings, file)) return;
@@ -71,6 +79,16 @@ export default class MainPlugin extends Plugin {
 		this.journal.schedule_clean_up.cancel();
 	}
 
+	/** Command: write the AI format file now and report the path. */
+	private async write_ai_format(): Promise<void> {
+		try {
+			new Notice(t('notice.ai_format_file_written', { path: await this.ai_format.write() }));
+		} catch (error) {
+			console.error('Journal & Prayer: writing the AI format file failed', error);
+			new Notice(t('notice.ai_format_file_failed'));
+		}
+	}
+
 	/** Load and validate settings from data.json. */
 	async load_settings(): Promise<void> {
 		this.settings = parse_settings(await this.loadData());
@@ -80,5 +98,6 @@ export default class MainPlugin extends Plugin {
 	async save_settings(): Promise<void> {
 		await this.saveData(this.settings);
 		this.app.workspace.updateOptions();
+		this.ai_format.schedule();
 	}
 }

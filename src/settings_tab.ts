@@ -2,7 +2,7 @@ import { type App, PluginSettingTab, type Setting, type SettingDefinitionItem } 
 import { t } from './i18n';
 import type MainPlugin from './main';
 import { load_device_name, save_device_name } from './prayer/device';
-import { DEFAULT_SETTINGS, new_section_id, parse_settings, type SectionDef } from './settings';
+import { clean_folder, DEFAULT_SETTINGS, new_section_id, parse_settings, type SectionDef } from './settings';
 
 /** Control key of the device name; stored on the device, not in data.json. */
 const DEVICE_KEY = 'deviceName';
@@ -55,7 +55,35 @@ export class SettingsTab extends PluginSettingTab {
 				},
 			},
 			...this.prayer_definitions(),
+			this.ai_definition(),
 		];
+	}
+
+	/** AI group: folder and format file toggle. */
+	private ai_definition(): SettingDefinitionItem {
+		return {
+			type: 'group',
+			heading: t('settings.group.ai'),
+			items: [
+				{
+					name: t('settings.ai_folder.name'),
+					desc: t('settings.ai_folder.desc'),
+					control: {
+						type: 'text',
+						key: 'aiFolder',
+						defaultValue: DEFAULT_SETTINGS.aiFolder,
+						placeholder: DEFAULT_SETTINGS.aiFolder,
+						validate: (value) =>
+							clean_folder(value) === '' ? t('settings.ai_folder.invalid_empty') : undefined,
+					},
+				},
+				{
+					name: t('settings.ai_format_file.name'),
+					desc: t('settings.ai_format_file.desc'),
+					control: { type: 'toggle', key: 'aiFormatFile' },
+				},
+			],
+		};
 	}
 
 	/** Prayer group: folder, cycle, MOC note and the list of prayer lists. */

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { find_sections } from '../journal/sections';
+import { parse_cycle } from '../prayer/cycle';
+import { parse_log } from '../prayer/prayer_log';
+import { parse_requests } from '../prayer/requests';
+import { DEFAULT_SETTINGS, parse_settings } from '../settings';
+import { render_format } from './format';
+
+/** Body lines of the first fenced block (```markdown) whose body contains `marker`. */
+function example(text: string, marker: string): string[] {
+	const blocks = [...text.matchAll(/^( *)```markdown\n([\s\S]*?)^\1```$/gm)];
+	const block = blocks.find((m) => m[2]!.includes(marker));
+	if (!block) throw new Error(`no example with ${marker}`);
+	const indent = block[1]!.length;
+	return block[2]!.split('\n').slice(0, -1).map((l) => l.slice(indent));
+}
+
+describe('render_format', () => {
+	const text = render_format(DEFAULT_SETTINGS);
+
+	it('is stable and ends with a newline', () => {
+		expect(render_format(DEFAULT_SETTINGS)).toBe(text);
+		expect(text.endsWith('\n')).toBe(true);
+	});
+
+	it('lists every configured section with id and heading', () => {
+		for (const s of DEFAULT_SETTINGS.sections) expect(text).toContain(`| \`${s.id}\` | \`${s.heading}\` |`);
+	});
+
+	it('has examples that the parsers accept', () => {
+		const journal = example(text, 'journal-schema');
+		expect(find_sections(journal, DEFAULT_SETTINGS.sections).map((s) => s.id)).toEqual(['dream', 'thoughts']);
+		const note = example(text, 'prayer-schema');
+		const requests = parse_requests(note);
+		expect(requests.map((r) => [r.answered, r.created, r.answered_on])).toEqual([
+			[false, '2026-12-03', null],
+			[true, '2026-10-01', '2026-12-03'],
+		]);
+		expect(requests[1]!.notes).toEqual(['- Starts on 1 January']);
+		expect(parse_cycle(note.find((l) => l.startsWith('prayer-cycle:'))!.slice(13))).not.toBeNull();
+		const log = parse_log(example(text, 'prayer-log-schema').join('\n'));
+		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);
+	});
+
+	it('follows folders, sections, lists and cycle from the settings', () => {
+		const settings = parse_settings({
+			journalFolder: 'Tagebuch',
+			prayerFolder: 'Gebet',
+			prayerLogFolder: 'Gebet-Log',
+			prayerLists: ['A|B'],
+			prayerCycle: 'mon, thu',
+			sections: [{ id: 'notes', heading: 'Notizen', hint: 'x | y' }],
+		});
+		const custom = render_format(settings);
+		expect(custom).toContain('`Tagebuch/YYYY/YYYY-MM-DD.md`');
+		expect(custom).toContain('`Gebet/prayer_<name>.md`');
+		expect(custom).toContain('`Gebet-Log/<device>.md`');
+		expect(custom).toContain('`A\\|B`');
+		expect(custom).toContain('default `mon, thu`');
+		expect(custom).toContain('| `notes` | `Notizen` | x \\| y |');
+		// Without `bible` and `prayer` sections the plugin writes no such lines.
+		expect(custom).not.toContain('Gelesen');
+		expect(custom).not.toContain('✅');
+	});
+});

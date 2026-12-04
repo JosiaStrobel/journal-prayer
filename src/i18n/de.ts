@@ -84,6 +84,15 @@ const de: Messages = {
 	'notice.request_changed': 'Das Anliegen wurde inzwischen geändert; nichts geschrieben.',
 	'notice.request_write_failed': 'Die Gebets-Notiz konnte nicht geändert werden.',
 	'notice.journal_write_failed': 'Konnte nicht in den Tagebucheintrag schreiben.',
+	'settings.group.ai': 'KI-Werkzeuge',
+	'settings.ai_folder.name': 'KI-Ordner',
+	'settings.ai_folder.desc': 'Ordner für erzeugte Hilfsdateien für KI-Werkzeuge, gemeinsam mit anderen Plugins.',
+	'settings.ai_folder.invalid_empty': 'Bitte einen Ordner angeben.',
+	'settings.ai_format_file.name': 'Formatbeschreibung für KI',
+	'settings.ai_format_file.desc': 'journal-prayer/format.md im KI-Ordner aktuell halten: beschreibt, wie Tagebuch- und Gebets-Notizen aufgebaut sind.',
+	'command.write_ai_format_file': 'KI-Formatbeschreibung schreiben',
+	'notice.ai_format_file_written': 'Formatbeschreibung geschrieben: {path}',
+	'notice.ai_format_file_failed': 'Konnte die Formatbeschreibung nicht schreiben.',
 };
 
 export default de;

@@ -40,14 +40,18 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
   - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
   - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
-  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault: Import erst nach Plugin-Einrichtung dort. Achtung: PluginDev hat ein GitHub-Remote, `Journal/` und `media/` dort nicht committen
+  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault: Import erst nach Plugin-Einrichtung dort.
+- Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
+  - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
+  - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
 
 ## Notizen zur Sitzung
 
-- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). Protokoll in `prayer-log/<Gerät>.md`, Übersicht als Tab. 104 Tests.
 - 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
 
 - 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
+
+- 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
 
 ## Bekannte Probleme
 
@@ -56,9 +60,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, besonders Gedrückthalten in der Gebetsübersicht.
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, besonders Gedrückthalten in der Gebetsübersicht.
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt
 
-Teilschritt 7b (Diarium-Import: Datum, Zusammenführen, Anhänge).
+Vor der Installation im echten Vault: Tablet-Test in PluginDev (Teilschritte 1, 3–6, 8). Danach Installation im echten Vault und Diarium-Import (Trockenlauf, dann `--write`).

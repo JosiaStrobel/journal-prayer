@@ -12,6 +12,11 @@ describe('parse_settings', () => {
 		expect(parse_settings({ journalFolder: 3 }).journalFolder).toBe('Journal');
 	});
 
+	it('validates the AI settings', () => {
+		expect(parse_settings({ aiFolder: ' /ki/ ', aiFormatFile: true })).toMatchObject({ aiFolder: 'ki', aiFormatFile: true });
+		expect(parse_settings({ aiFolder: ' ', aiFormatFile: 'yes' })).toMatchObject({ aiFolder: '.ai-context', aiFormatFile: false });
+	});
+
 	it('does not share the default section objects', () => {
 		const settings = parse_settings(null);
 		settings.sections[0]!.heading = 'X';

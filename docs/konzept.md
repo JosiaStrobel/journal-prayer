@@ -225,6 +225,7 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
 | `prayerLogFolder` | `prayer-log` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
 | `aiFolder` | `.ai-context` |
+| `aiFormatFile` | aus |
 
 ## Teilschritte
 
@@ -262,7 +263,15 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
      keine echten Einträge); 7b Datum (03:00-Regel), Zusammenführen pro Tag, Anhänge;
      7c Schreiben in den Vault (Trockenlauf mit Bericht, vorhandene Notizen ohne
      `journal-source: diarium` nie überschreiben); 7d Probelauf im Test-Vault, `git diff` prüfen.
-8. Formatbeschreibung `.ai-context/journal-prayer/format.md`.
+8. Formatbeschreibung `.ai-context/journal-prayer/format.md` (abgestimmt 2026-12-04, Muster
+   drum-notes): Englisch; feste Beschreibung der Formate plus aktuelle Einstellungen (Ordner,
+   Abschnitte, Gebets-Listen, Standard-Zyklus), kein Stand aus dem Vault. Einstellungen `aiFolder`
+   und `aiFormatFile` (Standard aus), Befehl `write-ai-format-file` schreibt sofort. Geschrieben
+   5 s nach Start bzw. Änderung der Einstellungen über `vault.adapter`, nur bei geändertem Inhalt.
+   Sprachabhängige Beschriftungen (`Gelesen`/`Read`, `Erhört`/`Answered`) werden beide genannt,
+   damit die Datei nicht je Gerätesprache wechselt.
+   - 8a reine Funktion `render_format` (`src/ai/format.ts`) mit Tests, Beispiele gegen die Parser
+     geprüft; 8b Schreiber, Einstellungen, Befehl, i18n.
 9. Später: Kalender/Übersicht, API in voice-notes für die Abend-Sprachnachricht.
 
 ## Offen

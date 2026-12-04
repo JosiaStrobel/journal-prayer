@@ -27,6 +27,10 @@ export interface PluginSettings {
 	prayerLogFolder: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
 	prayerMocNote: string;
+	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
+	aiFolder: string;
+	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
+	aiFormatFile: boolean;
 }
 
 /** Default sections; headings are note content and therefore German. */
@@ -48,6 +52,8 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerCycle: '1w',
 	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
+	aiFolder: '.ai-context',
+	aiFormatFile: false,
 };
 
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -116,6 +122,10 @@ export function parse_settings(raw: unknown): PluginSettings {
 	const cycle = parse_cycle(raw.prayerCycle);
 	if (cycle) settings.prayerCycle = format_cycle(cycle);
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
+	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
+		settings.aiFolder = clean_folder(raw.aiFolder);
+	}
+	if (typeof raw.aiFormatFile === 'boolean') settings.aiFormatFile = raw.aiFormatFile;
 	return settings;
 }
 

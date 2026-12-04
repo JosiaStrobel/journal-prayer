@@ -82,6 +82,15 @@ const en = {
 	'notice.request_changed': 'The request was changed in the meantime; nothing was written.',
 	'notice.request_write_failed': 'Could not change the prayer note.',
 	'notice.journal_write_failed': 'Could not write to the journal entry.',
+	'settings.group.ai': 'AI tools',
+	'settings.ai_folder.name': 'AI folder',
+	'settings.ai_folder.desc': 'Folder for generated helper files for AI tools, shared with other plugins.',
+	'settings.ai_folder.invalid_empty': 'Please enter a folder.',
+	'settings.ai_format_file.name': 'Format description for AI',
+	'settings.ai_format_file.desc': 'Keep journal-prayer/format.md in the AI folder up to date: describes how journal and prayer notes are written.',
+	'command.write_ai_format_file': 'Write AI format file',
+	'notice.ai_format_file_written': 'Format description written: {path}',
+	'notice.ai_format_file_failed': 'Could not write the format description.',
 } as const;
 
 export type MessageKey = keyof typeof en;

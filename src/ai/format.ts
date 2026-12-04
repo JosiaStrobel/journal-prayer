@@ -1,0 +1,206 @@
+/**
+ * Format description of Journal & Prayer for AI tools (pure, written to the AI folder). Static
+ * except for folders, sections, prayer lists and the default cycle, which follow the settings.
+ */
+import { JOURNAL_SCHEMA_VERSION } from '../journal/sections';
+import { PRAYER_LOG_SCHEMA_VERSION } from '../prayer/prayer_log';
+import { PRAYER_SCHEMA_VERSION } from '../prayer/prayer_note';
+import type { PluginSettings } from '../settings';
+
+/** Path of the generated file inside the AI folder; one subfolder per plugin. */
+export const FORMAT_FILE_NAME = 'journal-prayer/format.md';
+
+/** Settings the description depends on. */
+export type FormatSettings = Pick<
+	PluginSettings,
+	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists' | 'prayerCycle'
+>;
+
+/** Text safe for one table cell. */
+function cell(text: string): string {
+	return text.replace(/\|/g, '\\|');
+}
+
+/** Inline code (empty shown as a dash). */
+function code(text: string): string {
+	return text === '' ? '–' : `\`${text}\``;
+}
+
+/** Markdown table from a header and rows. */
+function table(header: readonly string[], rows: readonly string[][]): string[] {
+	return [
+		`| ${header.join(' | ')} |`,
+		`|${header.map(() => '---').join('|')}|`,
+		...rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
+	];
+}
+
+/** Heading of a section id, or null if the section is not configured. */
+function heading_of(settings: FormatSettings, id: string): string | null {
+	return settings.sections.find((s) => s.id === id)?.heading ?? null;
+}
+
+/** Section about the plugin's files and the editing rules. */
+function render_overview(settings: FormatSettings): string[] {
+	return [
+		'## Files',
+		'',
+		...table(
+			['File', 'Content'],
+			[
+				[`\`${settings.journalFolder}/YYYY/YYYY-MM-DD.md\``, 'one journal note per day'],
+				[`\`${settings.prayerFolder}/prayer_<name>.md\``, 'one prayer note per person or topic'],
+				[`\`${settings.prayerLogFolder}/<device>.md\``, 'prayer log, one file per device'],
+			],
+		),
+		'',
+		'Editing rules:',
+		'',
+		'- Change only the lines concerned; keep everything else (other frontmatter properties, also',
+		'  those of other plugins, unknown headings, free text, indentation, line endings) unchanged.',
+		'- Notes with a higher `*-schema` number than described here are a newer format: read only.',
+		'- Prayer logs are append-only; never rewrite or reorder them.',
+	];
+}
+
+/** Section about journal notes. */
+function render_journal(settings: FormatSettings): string[] {
+	const rows = settings.sections.map((s) => [code(s.id), code(s.heading), s.hint || '–']);
+	const prayer = heading_of(settings, 'prayer');
+	const bible = heading_of(settings, 'bible');
+	const lines = [
+		'## Journal notes',
+		'',
+		'```markdown',
+		'---',
+		`journal-schema: ${JOURNAL_SCHEMA_VERSION}`,
+		'---',
+		...settings.sections.slice(0, 2).flatMap((s, i) => [...(i > 0 ? [''] : []), `## ${s.heading}`, '…']),
+		'```',
+		'',
+		`- Path \`${settings.journalFolder}/<year>/<YYYY-MM-DD>.md\`; the file name is the date.`,
+		`- Frontmatter: \`journal-schema: ${JOURNAL_SCHEMA_VERSION}\`; imported notes also have`,
+		'  `journal-source: diarium` (imported once from the Android app Diarium).',
+		'- Sections are `##` headings in this order (from the settings). The plugin finds a section by',
+		'  its heading text; only sections with content exist in the file. The hint is only shown in',
+		'  the editor, never written. Other headings and free text belong to the user.',
+		'',
+		...table(['Id', 'Heading', 'Hint (display only)'], rows),
+		'',
+		'- Content of a section: free Markdown up to the next heading of level 1 or 2.',
+		'- Attachments of imported notes are embedded (`![[media/diary/YYYY-MM-DD_<file>]]`): images',
+		'  at the end of the `thoughts` section, voice messages at the end of `evening`. Several',
+		'  imported entries of one day start with their time in italics (`*07:25*`).',
+	];
+	if (bible !== null) {
+		lines.push(
+			`- Bible reading (button, appended to \`## ${bible}\`): passages as \`b:\` references of the`,
+			'  plugin bible-annotating, then one link per reading plan to its reading note of the day.',
+			'  Label `Gelesen` (German app) or `Read`:',
+			'',
+			'  ```markdown',
+			'  - Gelesen: `b:Hebr 2`, `b:Ps 114`',
+			'  - [[Bibelstudium/Lesepläne/Plan/2026-11-30|Bibellese · Plan]]',
+			'  ```',
+			'',
+		);
+	}
+	if (prayer !== null) {
+		lines.push(
+			`- Answered prayer (appended to \`## ${prayer}\` of the day it was marked answered), with`,
+			'  the optional note on the answer indented below. Label `Erhört` (German app) or `Answered`:',
+			'',
+			'  ```markdown',
+			'  - ✅ Erhört: [[prayer_anna|Gebet: Anna]] – New job',
+			'  \t- Starts on 1 January',
+			'  ```',
+		);
+	}
+	return lines;
+}
+
+/** Section about prayer notes. */
+function render_prayer_notes(settings: FormatSettings): string[] {
+	const lists = settings.prayerLists.map((l) => `\`${l}\``).join(', ') || 'none configured';
+	return [
+		'## Prayer notes',
+		'',
+		'```markdown',
+		'---',
+		'title: "Gebet: Anna"',
+		'aliases:',
+		'  - "Gebet: Anna"',
+		`prayer-schema: ${PRAYER_SCHEMA_VERSION}`,
+		'prayer-subject: "[[Anna Muster]]"',
+		'prayer-list: Familie',
+		'prayer-cycle: 1w',
+		'---',
+		'- [ ] Exam in February [created:: 2026-12-03]',
+		'- [x] New job [created:: 2026-10-01] [answered:: 2026-12-03]',
+		'\t- Starts on 1 January',
+		'```',
+		'',
+		`- Folder \`${settings.prayerFolder}/\`. File name \`prayer_<name>.md\`: name in lower case,`,
+		'  umlauts transcribed (`ä` → `ae`, `ß` → `ss`), every other character outside `a-z0-9`',
+		'  becomes `_`; taken names get `_2`, `_3` … The display name is `title` (also an alias).',
+		'',
+		...table(
+			['Property', 'Meaning'],
+			[
+				['`prayer-schema`', `format version, currently ${PRAYER_SCHEMA_VERSION}; marks the note as a prayer note`],
+				['`prayer-subject`', 'optional link to the note of the person; topics have none'],
+				['`prayer-list`', `group in the overview, optional; configured order: ${lists}`],
+				['`prayer-cycle`', `how often it is due; missing or invalid → default \`${settings.prayerCycle}\``],
+			],
+		),
+		'',
+		'- Cycle: an interval `<n>d`, `<n>w` or `<n>m` (days, weeks, calendar months), or weekdays',
+		'  `mon tue wed thu fri sat sun`, separated by commas or spaces (`mon, thu`).',
+		'- Requests: top-level task lines `- [ ] text` with inline fields `[created:: YYYY-MM-DD]` and',
+		'  after answering `- [x] … [answered:: YYYY-MM-DD]`. Indented lines below a request are notes',
+		'  on it or on the answer. New requests go after the last open one, else before the first',
+		'  answered one, else at the end. Text above and below the requests belongs to the user.',
+		'- If the person note is a MOC Tree folder note (`children`), the prayer note is listed there.',
+	];
+}
+
+/** Section about the prayer log and when a note is due. */
+function render_prayer_log(settings: FormatSettings): string[] {
+	return [
+		'## Prayer log',
+		'',
+		'```markdown',
+		'---',
+		`prayer-log-schema: ${PRAYER_LOG_SCHEMA_VERSION}`,
+		'---',
+		'2026-12-03 [[prayer_anna]]',
+		'2026-12-04 [[prayer_gemeinde]]',
+		'```',
+		'',
+		`- \`${settings.prayerLogFolder}/<device>.md\`, one file per device (avoids sync conflicts);`,
+		'  one line `YYYY-MM-DD [[link]]` per prayer, link to the prayer note (shortest unique link',
+		'  text). All files are read together; unreadable lines are skipped.',
+		'- Due: never prayed → due. Interval: last prayer + cycle ≤ today (month end clamps:',
+		'  31 Jan + 1m = 28 Feb). Weekdays: due if one of the days was after the last prayer, up to',
+		'  and including today; missed days do not pile up.',
+	];
+}
+
+/** Whole file content; changes only with a plugin update or the settings above. */
+export function render_format(settings: FormatSettings): string {
+	return [
+		'# Journal & Prayer formats',
+		'',
+		'Generated by the Obsidian plugin Journal & Prayer. Do not edit this file; it describes the',
+		'formats only. The data are the notes themselves. Headings and list names are German content.',
+		'',
+		...render_overview(settings),
+		'',
+		...render_journal(settings),
+		'',
+		...render_prayer_notes(settings),
+		'',
+		...render_prayer_log(settings),
+		'',
+	].join('\n');
+}
