@@ -44,6 +44,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
   - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
   - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
+- Teilschritt 10 (Prayer-Mate-Import, abgestimmt 2026-12-05):
+  - [x] 10a `tools/prayermate_backup.py` (Backup lesen, Notiz-/Protokolltext), pytest
+  - [x] 10b `tools/prayermate_import.py` (Trockenlauf, Suffixe, Bericht), pytest
+  - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import in `josias_notes` (39 Notizen + `prayer-log/prayer-mate.md`, dort noch nicht committet)
 
 ## Notizen zur Sitzung
 
@@ -54,6 +58,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort noch nicht committet.
 
 - 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
+
+- 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt in `~/Downloads/Backup_05-12-26_00-17.json` (persönliche Daten, nicht ins Repo).
 
 ## Bekannte Probleme
 
@@ -67,4 +73,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Tablet-Test (Teilschritte 1, 3–6, 8). Plugin ist im echten Vault installiert, Diarium-Import erledigt.
+In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).

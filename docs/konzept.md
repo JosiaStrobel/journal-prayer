@@ -214,6 +214,38 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Datei, abschnittsweise nach Uhrzeit zusammengeführt; jeder Beitrag beginnt mit der Uhrzeit
   kursiv (`*07:25*`). Gleichnamige Anhänge eines Tages bekommen ein Suffix (`_2`).
 
+## Prayer-Mate-Import
+
+Abgestimmt 2026-12-05. Einmaliges Python-Skript `tools/prayermate_import.py` (mit Tests), wie der
+Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellungen aus `data.json`.
+
+- **Backup:** eine JSON-Datei mit `Categories` (Listen) → `subjects` (Person/Thema, `lastPrayed`)
+  → `cards` (Anliegen: `text`, `createdDate`, `archived`, `archivedDate`), dazu `Feeds` und
+  `Metadata`. Zeitstempel in UTC, Datum wird nach Europe/Berlin umgerechnet.
+- **Subject → Gebets-Notiz** in `prayerFolder`, Dateiname nach den Regeln oben, `title`/`aliases`
+  „Gebet: <Name>“ (Leerzeichen am Rand entfernt), `prayer-list` = Kategoriename unverändert
+  (`prayerLists` in den Einstellungen von Hand auf die Reihenfolge aus Prayer Mate setzen),
+  `prayer-source: prayer-mate` (bereits importierte Notizen erkennen, fremde nie überschreiben).
+  `prayer-cycle` entfällt (Standard-Zyklus), außer `priorityLevel` ≥ 10000 („immer dran“) → `1d`.
+- **Gleiche Namen** (mehrere „Lydia“): Dateiname mit Suffix (`prayer_lydia_2`), Titel mit Liste
+  („Gebet: Lydia (SOBS Leute)“). Vom Nutzer angelegte Dateien gleichen Namens bekommen ebenfalls
+  ein Suffix statt überschrieben zu werden. Reihenfolge fest (Kategorie, dann Subject nach
+  `ordering`), damit ein zweiter Lauf dieselben Dateien trifft.
+- **Card → Anliegen:** erste Zeile `- [ ] Text [created:: <Datum>]`, weitere Zeilen als
+  eingerückte Notizen (`\t- …`, führendes `- ` entfernt, Leerzeilen entfallen). Archivierte Cards
+  → `[x]` mit `[answered:: <archivedDate>]`. Offene zuerst (nach `createdDate`), dann archivierte
+  (nach `archivedDate`).
+- **Gebetstexte:** In den Kategorien „Biblical Prayers“ und „Meine Beziehung zu Gott“ (Konstante im
+  Skript) sind Cards Gebetstexte, keine Anliegen: als normaler Text in die Notiz (Absätze durch
+  Leerzeile getrennt). Cards aus Prayer Packs (`prayerPackID`) entfallen; Subjects, die dadurch
+  leer bleiben, ebenso.
+- **Zuletzt gebetet:** `lastPrayed` jedes importierten Subjects als Zeile in
+  `prayerLogFolder/prayer-mate.md` (eigenes Protokoll wie ein Gerät, wird nur vom Import geschrieben).
+- Entfallen: `Feeds`, `Metadata`, Inbox/Archive-Kategorie, leere Kategorien, `seenCount`,
+  `ordering`, `stackGroup`, `threadId`, `labels`, `eventReminder`, `isMarkdown`,
+  `schedulingTimestamp`. Personen-Notizen werden nicht verknüpft (Namen passen selten genau),
+  `prayer-subject` von Hand nachtragen. `prayerMocNote` wird nicht befüllt (Bericht weist darauf hin).
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -275,6 +307,10 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
    - 8a reine Funktion `render_format` (`src/ai/format.ts`) mit Tests, Beispiele gegen die Parser
      geprüft; 8b Schreiber, Einstellungen, Befehl, i18n.
 9. Später: Kalender/Übersicht, API in voice-notes für die Abend-Sprachnachricht.
+10. Prayer-Mate-Import (Python, `tools/`, siehe „Prayer-Mate-Import“).
+    - 10a Backup lesen und Notiz-/Protokolltext bauen (reine Funktionen, pytest mit erfundenen
+      Beispielen); 10b Schreiben in den Vault (Trockenlauf, Bericht, Suffixe); 10c Probelauf im
+      Test-Vault, `git diff` prüfen.
 
 ## Offen
 
