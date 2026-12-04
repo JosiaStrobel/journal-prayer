@@ -13,8 +13,8 @@ from diarium_html import parse_html, split_sections
 
 #region ---constants---
 
-DAY_START_HOUR = 3  # entries before 03:00 belong to the previous day
-MEDIA_FOLDER = "media/journal"
+DAY_START_HOUR = 3  # entries before 03:00 belong to the previous day, if it has no entry
+MEDIA_FOLDER = "media/diary"
 IMAGE_SECTION = "thoughts"
 AUDIO_SECTION = "evening"
 AUDIO_EXTENSIONS = {".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac", ".webm", ".3gp", ".amr"}
@@ -26,11 +26,11 @@ AUDIO_EXTENSIONS = {".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac", ".webm", ".
 
 @dataclass
 class Attachment:
-    """An attachment file of an entry: path inside the export and target path in the vault."""
+    """An attachment file of an entry: path inside the export, section and target in the vault."""
 
     source: str
-    target: str
     section: str
+    target: str = ""  # set by group_by_day, depends on the journal day
 
 
 @dataclass
@@ -55,31 +55,30 @@ def parse_timestamp(text: str) -> datetime:
     return stamp
 
 
-def journal_day(stamp: datetime, day_start_hour: int = DAY_START_HOUR) -> date:
-    """Journal day of a timestamp; the day starts at day_start_hour."""
-    return (stamp - timedelta(hours=day_start_hour)).date()
+def is_early(stamp: datetime, day_start_hour: int = DAY_START_HOUR) -> bool:
+    """True for timestamps after midnight but before the journal day starts."""
+    return stamp.hour < day_start_hour
 
 
-def attachment_for(source: str, day: date) -> Attachment:
-    """Target path and section for an attachment; audio goes to the evening section."""
-    name = PurePosixPath(source).name
-    is_audio = PurePosixPath(name).suffix.lower() in AUDIO_EXTENSIONS
-    return Attachment(
-        source=source,
-        target=f"{MEDIA_FOLDER}/{day.isoformat()}_{name}",
-        section=AUDIO_SECTION if is_audio else IMAGE_SECTION,
-    )
+def attachment_for(source: str) -> Attachment:
+    """Section for an attachment: audio goes to the evening section, everything else to thoughts."""
+    is_audio = PurePosixPath(source).suffix.lower() in AUDIO_EXTENSIONS
+    return Attachment(source=source, section=AUDIO_SECTION if is_audio else IMAGE_SECTION)
+
+
+def media_target(source: str, day: date) -> str:
+    """Vault path of an attachment: media folder, journal day and original file name."""
+    return f"{MEDIA_FOLDER}/{day.isoformat()}_{PurePosixPath(source).name}"
 
 
 def entry_from_json(obj: dict[str, Any]) -> Entry:
     """Convert one Diarium JSON object (date, html, attachments, ...) into an Entry."""
     stamp = parse_timestamp(obj["date"])
-    day = journal_day(stamp)
     return Entry(
         timestamp=stamp,
-        day=day,
+        day=stamp.date(),
         sections=split_sections(parse_html(obj.get("html") or "")),
-        attachments=[attachment_for(a, day) for a in obj.get("attachments") or []],
+        attachments=[attachment_for(a) for a in obj.get("attachments") or []],
     )
 
 
@@ -103,12 +102,30 @@ def embed_line(attachment: Attachment) -> str:
     return f"![[{attachment.target}]]"
 
 
-def _dedupe_targets(entries: list[Entry]) -> None:
-    """Give attachments with the same target name on one day a numeric suffix."""
+def assign_days(entries: list[Entry]) -> None:
+    """Set the journal day of each entry in place.
+
+    An entry before DAY_START_HOUR moves to the previous day unless another entry already lives
+    there; then it keeps its calendar day, so entries do not collide through this rule. Early
+    entries are handled in time order.
+    """
+    occupied = {e.timestamp.date() for e in entries if not is_early(e.timestamp)}
+    for entry in sorted(entries, key=lambda e: e.timestamp):
+        entry.day = entry.timestamp.date()
+        if not is_early(entry.timestamp):
+            continue
+        previous = entry.day - timedelta(days=1)
+        if previous not in occupied:
+            entry.day = previous
+        occupied.add(entry.day)
+
+
+def _set_targets(entries: list[Entry]) -> None:
+    """Set attachment targets of one day; equal names get a numeric suffix."""
     seen: set[str] = set()
     for entry in entries:
         for att in entry.attachments:
-            target, n = att.target, 2
+            target, n = media_target(att.source, entry.day), 2
             stem, suffix = target.rsplit(".", 1) if "." in target else (target, "")
             while target in seen:
                 target = f"{stem}_{n}.{suffix}" if suffix else f"{stem}_{n}"
@@ -132,10 +149,9 @@ def merge_day(entries: list[Entry]) -> dict[str, list[str]]:
     """Merge the entries of one day into sections, ordered by time.
 
     With several entries each contribution starts with its time in italics (``*07:25*``).
-    Attachment targets are made unique in place.
+    Expects attachment targets from group_by_day.
     """
     ordered = sorted(entries, key=lambda e: e.timestamp)
-    _dedupe_targets(ordered)
     with_time = len(ordered) > 1
     merged: dict[str, list[str]] = {}
     for entry in ordered:
@@ -147,11 +163,14 @@ def merge_day(entries: list[Entry]) -> dict[str, list[str]]:
 
 
 def group_by_day(entries: list[Entry]) -> dict[date, list[Entry]]:
-    """Group entries by journal day, days in ascending order."""
+    """Assign journal days and attachment targets, then group entries by day (ascending)."""
+    assign_days(entries)
     days: dict[date, list[Entry]] = {}
     for entry in sorted(entries, key=lambda e: e.timestamp):
         days.setdefault(entry.day, []).append(entry)
-    return days
+    for day_entries in days.values():
+        _set_targets(day_entries)
+    return dict(sorted(days.items()))
 
 
 #endregion
