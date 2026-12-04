@@ -23,6 +23,8 @@ export interface PluginSettings {
 	prayerLists: string[];
 	/** Cycle of new prayer notes, e.g. `1w` or `mon, thu`. */
 	prayerCycle: string;
+	/** Folder of the prayer logs (one file per device). */
+	prayerLogFolder: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
 	prayerMocNote: string;
 }
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerFolder: 'prayer',
 	prayerLists: ['Familie', 'Freunde', 'Gemeinde', 'Mission'],
 	prayerCycle: '1w',
+	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
 };
 
@@ -107,6 +110,9 @@ export function parse_settings(raw: unknown): PluginSettings {
 		settings.prayerFolder = clean_folder(raw.prayerFolder);
 	}
 	if (raw.prayerLists !== undefined) settings.prayerLists = parse_names(raw.prayerLists, DEFAULT_SETTINGS.prayerLists);
+	if (typeof raw.prayerLogFolder === 'string' && clean_folder(raw.prayerLogFolder) !== '') {
+		settings.prayerLogFolder = clean_folder(raw.prayerLogFolder);
+	}
 	const cycle = parse_cycle(raw.prayerCycle);
 	if (cycle) settings.prayerCycle = format_cycle(cycle);
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);

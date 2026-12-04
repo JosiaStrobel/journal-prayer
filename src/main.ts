@@ -4,7 +4,9 @@ import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { format_date } from './journal/journal_path';
+import { PrayerLogStore } from './prayer/prayer_log_store';
 import { ask_new_prayer_note, in_prayer_folder } from './prayer/prayer_notes';
+import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
 
@@ -12,12 +14,15 @@ import { SettingsTab } from './settings_tab';
 export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	journal = new Journal(this.app, () => this.settings);
+	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());
 		await this.load_settings();
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal));
+		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, this.prayer_log));
+		this.addRibbonIcon(prayer_icon(), t('command.open_prayer_overview'), () => void open_prayer_view(this.app));
 		this.registerEditorExtension(journal_editor_extensions(this.journal));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.journal.schedule_clean_up()));
 		this.registerEvent(this.app.workspace.on('layout-change', () => this.journal.schedule_clean_up()));
@@ -25,6 +30,11 @@ export default class MainPlugin extends Plugin {
 			id: 'open-today',
 			name: t('command.open_today'),
 			callback: () => void this.journal.open_day(format_date(new Date())),
+		});
+		this.addCommand({
+			id: 'open-prayer-overview',
+			name: t('command.open_prayer_overview'),
+			callback: () => void open_prayer_view(this.app),
 		});
 		this.addCommand({
 			id: 'new-prayer-note',

@@ -131,15 +131,26 @@ Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Noti
 
 Wann eine Person zuletzt gebetet wurde, steht **nicht** im Frontmatter (jede Änderung wäre ein
 Git-Konflikt-Risiko zwischen Geräten), sondern wie das Leseprotokoll von bible-annotating in einer
-Datei pro Gerät: `prayer/prayed/<Gerät>.md`, `prayer-log-schema: 1`, eine Zeile pro Gebet:
-`2026-12-03 [[prayer_anna]]` (Link, damit Obsidian beim Umbenennen nachführt). Ausgewertet werden
-alle Dateien zusammen.
+Datei pro Gerät: `prayer-log/<Gerät>.md` (Einstellung `prayerLogFolder`; außerhalb von `prayer/`,
+damit MOC Tree die Protokolle nicht als Notizen verwaltet, entschieden 2026-12-04),
+`prayer-log-schema: 1`, eine Zeile pro Gebet: `2026-12-03 [[prayer_anna]]` (Link, damit Obsidian
+beim Umbenennen nachführt; kürzester eindeutiger Linktext). Ausgewertet werden alle Dateien
+zusammen; unlesbare Zeilen werden übersprungen, nicht gelöscht. Gerätename nur auf dem Gerät
+(`saveLocalStorage`), Vorschlag nach `Platform` (Tablet, Handy, PC).
+
+**Fälligkeit:** noch nie gebetet → fällig. Intervall: letztes Gebet + Zyklus ≤ heute (Monate nach
+Kalender, 31.1. + 1m = 28.2.). Wochentage: fällig, wenn seit dem letzten Gebet einer der Tage war
+(bis einschließlich heute); Verpasstes staut sich nicht auf. Ungültiger Zyklus → Standard-Zyklus.
 
 ### Gebetsübersicht (Ansicht)
 
-- **Heute fällig:** Personen/Themen, deren letztes Gebet + Zyklus ≤ heute, nach Liste gruppiert;
-  offene Anliegen sichtbar. Tippen = „gebetet“ (Protokoll), Gedrückthalten = Menü (Anliegen
-  hinzufügen, erhört abhaken, Notiz öffnen, später erinnern).
+Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und Ribbon-Symbol.
+
+- **Heute fällig:** fällige und heute schon gebetete Personen/Themen (abgehakt dargestellt), nach
+  Liste gruppiert (Reihenfolge der Einstellung, dann übrige Listen, dann ohne Liste); offene
+  Anliegen sichtbar. Tippen = „gebetet“ (Zeile ins Protokoll des Geräts), nochmal Tippen am selben
+  Tag nimmt es zurück. Gedrückthalten bzw. Rechtsklick = Menü (Notiz öffnen; ab Teilschritt 6
+  Anliegen hinzufügen, erhört abhaken). „Später erinnern“ zurückgestellt (2026-12-04).
 - **Alle:** nach Listen, auch nicht fällige.
 - **Erhört:** alle `answered`-Anliegen nach Datum, mit Notiz zur Erhörung.
 - Später evtl. wie Prayer Mate „n Personen pro Tag“ je Liste statt fester Zyklen.
@@ -148,10 +159,36 @@ alle Dateien zusammen.
 
 - Export aus Diarium als **JSON**, eine Datei pro Eintrag, Anhänge als eigene Dateien.
 - Einmaliges Python-Skript (`tools/diarium_import.py`, mit Tests), kein Befehl im Plugin.
-- Ziel: `Journal/<Jahr>/<Datum>.md`; Text in einen Abschnitt (welchen, nach Probe-Export klären);
-  Anhänge nach `media/` (im echten Vault über Google Drive, nicht Git), eingebettet per `![[…]]`.
-- Tags, Bewertung, Ort, Wetter: nach Probe-Export entscheiden (Frontmatter oder weglassen).
-- Mehrere Einträge am selben Tag: in eine Datei, getrennt mit Uhrzeit.
+- **Probe-Export (2026-12-03, abgestimmt 2026-12-04):** JSON-Liste mit einem Objekt `date`
+  (lokal, ohne Zeitzone, z. B. `2025-12-11T07:25:06.1323482`), `heading`, `html`, `tags`, `people`,
+  `tracker`, `attachments` (Pfade `media/<Eintrag>/<Datei>`, JPG und M4A). HTML nur `p`, `ul/li`,
+  `strong`, `u`, `span style="color…"`, `a`; leere `<p></p>` als Absatztrenner.
+- Ziel: `Journal/<Jahr>/<Datum>.md`. Frontmatter `journal-schema: 1` und `journal-source: diarium`
+  (bereits importierte Notizen erkennen, nichts überschreiben).
+- **Datum:** Einträge vor 03:00 Uhr gehören zum Vortag (Konstante im Skript).
+- **Abschnitte:** Ein Absatz, der nur aus fettem oder unterstrichenem Text besteht (Doppelpunkt
+  am Ende optional, Groß-/Kleinschreibung egal), ist eine Vorlagen-Überschrift, wenn er in der
+  Zuordnung steht (Tabelle als Konstante im Skript, erweiterbar). Unbekannte fette Absätze bleiben
+  Inhalt. Text vor der ersten erkannten Überschrift und Einträge ohne Überschriften kommen nach
+  „Gedanken“.
+
+  | Diarium-Überschrift | Abschnitt | Überschrift als fette Zeile behalten |
+  |---|---|---|
+  | Traum, Träume | Traum | nein |
+  | Gedanken | Gedanken | nein |
+  | Gedanken im Gebet | Gebet | ja |
+  | Losung, Bibellesplan, Reflexion der Lesung, Gedanken beim Bibellesen | Bibel | ja |
+  | Tagesgeschehen | Abend | ja |
+
+  Die fette Zeile bleibt dort, wo mehrere Vorlagen in einen Abschnitt fallen oder die Überschrift
+  mehr sagt als der Abschnittsname.
+- `heading` (nur `neue` oder leer), `tags`, `people`, `tracker` (immer leer) entfallen.
+- Formatierung: Listen und fett/unterstrichen als Markdown, Links als Markdown-Links, Farbe
+  (`span`) entfällt, Entities dekodiert.
+- Anhänge nach `media/journal/<Datum>_<Dateiname>` (im echten Vault über Google Drive, nicht Git),
+  eingebettet per `![[…]]`: Bilder am Ende von „Gedanken“, Sprachnachrichten am Ende von „Abend“.
+- Mehrere Einträge am selben Tag (im Probe-Export keine; auch durch die 03:00-Regel möglich):
+  in eine Datei, abschnittsweise zusammengeführt, getrennt mit Uhrzeit.
 
 ## Einstellungen
 
@@ -163,6 +200,7 @@ alle Dateien zusammen.
 | `prayerMocNote` | leer |
 | Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
 | Standard-Zyklus | `1w` |
+| `prayerLogFolder` | `prayer-log` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
 | `aiFolder` | `.ai-context` |
 
@@ -191,11 +229,18 @@ alle Dateien zusammen.
      (`prayerFolder`, Listen, Standard-Zyklus, `prayerMocNote`); 4c `frontmatter_lines.ts` /
      `yaml_scalar.ts` aus MOC Tree; 4d Befehl `new-prayer-note` mit MOC-Eintrag; 4e Dateimenü.
 5. Gebet b: Gebetet-Protokoll, Übersicht „Heute fällig“ und „Alle“.
+   - 5a reine Funktionen mit Tests (Protokollzeilen, Fälligkeit, Gruppieren); 5b Protokoll-Speicher
+     und Gerätename; 5c Ansicht mit Tippen/Gedrückthalten.
 6. Gebet c: Anliegen hinzufügen und erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch.
-7. Diarium-Import (nach Probe-Export).
+7. Diarium-Import (Python, `tools/`, siehe „Diarium-Import“).
+   - 7a HTML → Markdown und Abschnitte erkennen (reine Funktionen, pytest mit erfundenen Beispielen,
+     keine echten Einträge); 7b Datum (03:00-Regel), Zusammenführen pro Tag, Anhänge;
+     7c Schreiben in den Vault (Trockenlauf mit Bericht, vorhandene Notizen ohne
+     `journal-source: diarium` nie überschreiben); 7d Probelauf im Test-Vault, `git diff` prüfen.
 8. Formatbeschreibung `.ai-context/journal-prayer/format.md`.
 9. Später: Kalender/Übersicht, API in voice-notes für die Abend-Sprachnachricht.
 
 ## Offen
 
-1. Abschnitt für importierte Diarium-Texte (nach Probe-Export).
+- keine
+

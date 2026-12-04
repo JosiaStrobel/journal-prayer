@@ -1,7 +1,11 @@
 import { type App, PluginSettingTab, type Setting, type SettingDefinitionItem } from 'obsidian';
 import { t } from './i18n';
 import type MainPlugin from './main';
+import { load_device_name, save_device_name } from './prayer/device';
 import { DEFAULT_SETTINGS, new_section_id, parse_settings, type SectionDef } from './settings';
+
+/** Control key of the device name; stored on the device, not in data.json. */
+const DEVICE_KEY = 'deviceName';
 
 /** Settings tab of the plugin, built with the declarative settings API. */
 export class SettingsTab extends PluginSettingTab {
@@ -70,6 +74,21 @@ export class SettingsTab extends PluginSettingTab {
 							defaultValue: DEFAULT_SETTINGS.prayerFolder,
 							placeholder: DEFAULT_SETTINGS.prayerFolder,
 						},
+					},
+					{
+						name: t('settings.prayer_log_folder.name'),
+						desc: t('settings.prayer_log_folder.desc'),
+						control: {
+							type: 'folder',
+							key: 'prayerLogFolder',
+							defaultValue: DEFAULT_SETTINGS.prayerLogFolder,
+							placeholder: DEFAULT_SETTINGS.prayerLogFolder,
+						},
+					},
+					{
+						name: t('settings.device_name.name'),
+						desc: t('settings.device_name.desc'),
+						control: { type: 'text', key: DEVICE_KEY, defaultValue: '' },
 					},
 					{
 						name: t('settings.prayer_cycle.name'),
@@ -144,11 +163,13 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	getControlValue(key: string): unknown {
+		if (key === DEVICE_KEY) return load_device_name(this.app);
 		return (this.plugin.settings as unknown as Record<string, unknown>)[key];
 	}
 
 	/** Store a changed value through the settings parser, so invalid input never persists. */
 	async setControlValue(key: string, value: unknown): Promise<void> {
+		if (key === DEVICE_KEY) return save_device_name(this.app, typeof value === 'string' ? value : '');
 		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.save_settings();
 	}

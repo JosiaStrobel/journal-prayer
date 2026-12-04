@@ -70,3 +70,74 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 }
+
+/* Prayer overview */
+.journal-prayer-overview {
+	padding-bottom: 40vh;
+}
+
+.journal-prayer-tabs {
+	display: flex;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+
+.journal-prayer-tab.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.journal-prayer-list-heading {
+	margin: var(--size-4-4) 0 var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.journal-prayer-card {
+	padding: var(--size-4-3);
+	margin-bottom: var(--size-4-2);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	cursor: var(--cursor);
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.journal-prayer-card.is-done {
+	opacity: 0.6;
+}
+
+.journal-prayer-card-head {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-card-check {
+	display: flex;
+	color: var(--text-muted);
+}
+
+.journal-prayer-card.is-done .journal-prayer-card-check {
+	color: var(--color-green);
+}
+
+.journal-prayer-card-title {
+	flex: 1;
+	font-weight: var(--font-semibold);
+}
+
+.journal-prayer-card-state {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-card-requests {
+	margin: var(--size-4-2) 0 0;
+	padding-inline-start: var(--size-4-8);
+	color: var(--text-muted);
+}
+
+.journal-prayer-empty {
+	color: var(--text-muted);
+}

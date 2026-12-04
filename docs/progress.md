@@ -27,10 +27,14 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 4c `src/shared/frontmatter_lines.ts` / `yaml_scalar.ts` aus MOC Tree (mit Tests)
   - [x] 4d Befehl `new-prayer-note` (`src/prayer/new_prayer_modal.ts`, `prayer_notes.ts`, `note_suggest.ts`) – Desktop getestet
   - [x] 4e Dateimenü „Gebets-Notiz anlegen“ – Desktop getestet
+- Teilschritt 5 (Gebet b):
+  - [x] 5a Reine Funktionen mit Tests: `prayer_log.ts`, `due.ts`, `overview.ts`, `src/shared/dates.ts` (`add_months`, `weekday`)
+  - [x] 5b `prayer_log_store.ts`, `device.ts` (Gerätename per `saveLocalStorage`), Einstellung `prayerLogFolder`
+  - [x] 5c Ansicht `prayer_view.ts` (+ `subjects.ts`, `src/views/press.ts`), Befehl `open-prayer-overview`, Ribbon – Desktop getestet
 
 ## Notizen zur Sitzung
 
-- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). 94 Tests.
+- 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). Protokoll in `prayer-log/<Gerät>.md`, Übersicht als Tab. 104 Tests.
 
 ## Bekannte Probleme
 
@@ -39,8 +43,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, besonders Gedrückthalten in der Gebetsübersicht.
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A; Auswertung für Teilschritt 7.
 
 ## Nächster Schritt
 
-Teilschritte 1, 3, 4 auf dem Tablet testen. Danach Teilschritt 5 (Gebetet-Protokoll, Übersicht).
+Teilschritt 6 abstimmen und umsetzen (Anliegen hinzufügen, erhört abhaken, Übersicht „Erhört“, Zeile im Tagebuch).
