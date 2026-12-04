@@ -187,8 +187,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   (`span`) entfällt, Entities dekodiert.
 - Anhänge nach `media/journal/<Datum>_<Dateiname>` (im echten Vault über Google Drive, nicht Git),
   eingebettet per `![[…]]`: Bilder am Ende von „Gedanken“, Sprachnachrichten am Ende von „Abend“.
-- Mehrere Einträge am selben Tag (im Probe-Export keine; auch durch die 03:00-Regel möglich):
-  in eine Datei, abschnittsweise zusammengeführt, getrennt mit Uhrzeit.
+- Mehrere Einträge am selben Tag (im Probe-Export nur durch die 03:00-Regel, 2 Tage): in eine
+  Datei, abschnittsweise nach Uhrzeit zusammengeführt; jeder Beitrag beginnt mit der Uhrzeit
+  kursiv (`*07:25*`). Gleichnamige Anhänge eines Tages bekommen ein Suffix (`_2`).
 
 ## Einstellungen
 

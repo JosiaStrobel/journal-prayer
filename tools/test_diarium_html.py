@@ -1,6 +1,6 @@
-"""Tests for the Diarium import (invented example texts only, no real entries)."""
+"""Tests for Diarium HTML conversion (invented example texts only, no real entries)."""
 
-from diarium_import import parse_html, segments_to_markdown, split_sections
+from diarium_html import parse_html, segments_to_markdown, split_sections
 
 
 def sections(html: str) -> dict[str, list[str]]:

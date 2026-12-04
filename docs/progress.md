@@ -32,9 +32,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 5b `prayer_log_store.ts`, `device.ts` (Gerätename per `saveLocalStorage`), Einstellung `prayerLogFolder`
   - [x] 5c Ansicht `prayer_view.ts` (+ `subjects.ts`, `src/views/press.ts`), Befehl `open-prayer-overview`, Ribbon – Desktop getestet
 - Teilschritt 7 (Diarium-Import, Python in `tools/`, venv `.venv` mit pytest; Tests: `cd tools && ../.venv/bin/python -m pytest`):
-  - [x] 7a `tools/diarium_import.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
-  - [ ] 7b Datum (03:00-Regel), Zusammenführen pro Tag, Anhänge
-  - [ ] 7c Schreiben in den Vault (Trockenlauf)
+  - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
+  - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden (33 Tests); echter Export: 101 Einträge → 99 Tage, 9 Anhänge vollständig
+  - [ ] 7c `tools/diarium_import.py`: Schreiben in den Vault (Trockenlauf)
   - [ ] 7d Probelauf im Test-Vault
 
 ## Notizen zur Sitzung

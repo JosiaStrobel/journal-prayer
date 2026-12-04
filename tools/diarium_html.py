@@ -1,4 +1,4 @@
-"""One-time import of a Diarium JSON export into journal notes (see docs/konzept.md)."""
+"""Diarium HTML to Markdown and template headings to journal sections."""
 
 from __future__ import annotations
 
