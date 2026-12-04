@@ -22,3 +22,8 @@ data.json
 .DS_Store
 
 export_diarium/
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/

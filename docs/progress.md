@@ -31,10 +31,16 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 5a Reine Funktionen mit Tests: `prayer_log.ts`, `due.ts`, `overview.ts`, `src/shared/dates.ts` (`add_months`, `weekday`)
   - [x] 5b `prayer_log_store.ts`, `device.ts` (Gerätename per `saveLocalStorage`), Einstellung `prayerLogFolder`
   - [x] 5c Ansicht `prayer_view.ts` (+ `subjects.ts`, `src/views/press.ts`), Befehl `open-prayer-overview`, Ribbon – Desktop getestet
+- Teilschritt 7 (Diarium-Import, Python in `tools/`, venv `.venv` mit pytest; Tests: `cd tools && ../.venv/bin/python -m pytest`):
+  - [x] 7a `tools/diarium_import.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
+  - [ ] 7b Datum (03:00-Regel), Zusammenführen pro Tag, Anhänge
+  - [ ] 7c Schreiben in den Vault (Trockenlauf)
+  - [ ] 7d Probelauf im Test-Vault
 
 ## Notizen zur Sitzung
 
 - 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). Protokoll in `prayer-log/<Gerät>.md`, Übersicht als Tab. 104 Tests.
+- 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
 
 ## Bekannte Probleme
 
@@ -44,7 +50,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
 - Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, besonders Gedrückthalten in der Gebetsübersicht.
-- Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A; Auswertung für Teilschritt 7.
+- Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt
 
