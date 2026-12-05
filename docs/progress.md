@@ -52,6 +52,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] Menüeintrag der Karte (kein Befehl), Auswahlfenster (`src/prayer/subject_link.ts`); Suche als `find_notes`, Link mit `title` als Anzeigetext (auch beim Anlegen) – Desktop getestet
 - Teilschritt 12 (Tag für Personen, abgestimmt 2026-12-05):
   - [x] `src/prayer/note_search.ts` (Sortierung, Tests), Einstellung `personTag` – Desktop getestet
+- [x] Tab „All“ zeigt die verknüpfte Person (`prayer-subject`) unter dem Titel (Link-Symbol, Tippen öffnet die Personennotiz; nicht auflösbar: blass, `unlink`) – Desktop getestet
 
 ## Notizen zur Sitzung
 
@@ -72,7 +73,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, besonders Gedrückthalten in der Gebetsübersicht (auch „Link person“).
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Link person“).
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt

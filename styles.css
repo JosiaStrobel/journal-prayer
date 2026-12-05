@@ -132,6 +132,39 @@
 	font-size: var(--font-ui-smaller);
 }
 
+.journal-prayer-card-person {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	margin-top: var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-card-person-name {
+	color: var(--link-color);
+	cursor: var(--cursor-link);
+}
+
+.journal-prayer-card-person-name:hover {
+	text-decoration: underline;
+}
+
+.journal-prayer-card-person.is-unresolved .journal-prayer-card-person-name {
+	color: inherit;
+	cursor: inherit;
+	text-decoration: none;
+}
+
+.journal-prayer-card-person.is-unresolved {
+	color: var(--text-faint);
+}
+
+.journal-prayer-card-person-icon {
+	display: flex;
+	--icon-size: var(--icon-xs);
+}
+
 .journal-prayer-card-requests {
 	margin: var(--size-4-2) 0 0;
 	padding-inline-start: var(--size-4-8);

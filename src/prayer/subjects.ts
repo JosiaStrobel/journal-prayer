@@ -25,6 +25,27 @@ export interface Subject {
 	due: boolean;
 	/** Next due date after the last prayer (today counts if prayed today); null = due now. */
 	next: string | null;
+	/** Linked person (`prayer-subject`), or null for topics. */
+	person: LinkedPerson | null;
+}
+
+/** The person a prayer note links to. */
+export interface LinkedPerson {
+	name: string;
+	/** Linked note, or null if the link points to no existing note. */
+	target: TFile | null;
+}
+
+/** Person from `prayer-subject`: title of the linked note, else the link or plain text. */
+function linked_person(app: App, file: TFile, front: Record<string, unknown> | undefined): LinkedPerson | null {
+	const link = app.metadataCache.getFileCache(file)?.frontmatterLinks?.find((l) => l.key === 'prayer-subject');
+	if (link) {
+		const target = app.metadataCache.getFirstLinkpathDest(link.link, file.path);
+		if (target) return { name: note_title(app, target), target };
+		return { name: link.displayText ?? link.link, target: null };
+	}
+	const raw = front?.['prayer-subject'];
+	return typeof raw === 'string' && raw.trim() !== '' ? { name: raw.trim(), target: null } : null;
 }
 
 /** Prayer notes with their state for `today`, sorted by title. */
@@ -61,6 +82,7 @@ export async function load_subjects(
 			prayed_today,
 			due: is_due(cycle, last, today),
 			next: next_due(cycle, prayed_today ? today : last),
+			person: linked_person(app, file, front),
 		});
 	}
 	return result.sort((a, b) => a.title.localeCompare(b.title));

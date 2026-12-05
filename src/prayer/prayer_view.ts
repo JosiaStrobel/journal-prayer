@@ -8,7 +8,7 @@ import type { PrayerLogStore } from './prayer_log_store';
 import { type RequestActions, short_text } from './request_actions';
 import type { PrayerRequest } from './requests';
 import { ask_link_person } from './subject_link';
-import { load_subjects, type Subject } from './subjects';
+import { type LinkedPerson, load_subjects, type Subject } from './subjects';
 
 /** View type of the prayer overview. */
 export const PRAYER_VIEW_TYPE = 'journal-prayer-overview';
@@ -137,7 +137,7 @@ export class PrayerView extends ItemView {
 		}
 	}
 
-	/** One subject: title, state and open requests. */
+	/** One subject: title, state, linked person (tab "all") and open requests. */
 	private render_card(el: HTMLElement, subject: Subject): void {
 		const card = el.createDiv({ cls: 'journal-prayer-card' });
 		card.toggleClass('is-done', subject.prayed_today);
@@ -145,6 +145,7 @@ export class PrayerView extends ItemView {
 		setIcon(head.createSpan({ cls: 'journal-prayer-card-check' }), subject.prayed_today ? 'check-circle-2' : 'circle');
 		head.createSpan({ cls: 'journal-prayer-card-title', text: subject.title });
 		head.createSpan({ cls: 'journal-prayer-card-state', text: this.state_text(subject) });
+		if (this.tab === 'all' && subject.person) this.render_person(card, subject, subject.person);
 		if (subject.open.length > 0) {
 			const list = card.createEl('ul', { cls: 'journal-prayer-card-requests' });
 			for (const request of subject.open) list.createEl('li', { text: request.text });
@@ -152,6 +153,24 @@ export class PrayerView extends ItemView {
 		on_press(
 			card,
 			() => void this.toggle(subject),
+			(at) => this.show_menu(subject, at),
+		);
+	}
+
+	/** Linked person below the title; tap opens the person's note, hold shows the card menu. */
+	private render_person(card: HTMLElement, subject: Subject, person: LinkedPerson): void {
+		const row = card.createDiv({ cls: 'journal-prayer-card-person' });
+		row.toggleClass('is-unresolved', person.target === null);
+		setIcon(row.createSpan({ cls: 'journal-prayer-card-person-icon' }), person.target ? 'link' : 'unlink');
+		const name = row.createSpan({ cls: 'journal-prayer-card-person-name', text: person.name });
+		const target = person.target;
+		if (!target) return;
+		// Keep presses on the name away from the card (tap there = prayed).
+		for (const type of ['pointerdown', 'click', 'contextmenu'] as const)
+			name.addEventListener(type, (evt) => evt.stopPropagation());
+		on_press(
+			name,
+			() => void this.app.workspace.getLeaf('tab').openFile(target),
 			(at) => this.show_menu(subject, at),
 		);
 	}
