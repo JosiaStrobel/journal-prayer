@@ -5,7 +5,7 @@ import { is_due, next_due } from './due';
 import { note_title } from './note_suggest';
 import { PRAYER_SCHEMA_VERSION } from './prayer_note';
 import type { PrayerLogStore } from './prayer_log_store';
-import { parse_requests, type PrayerRequest } from './requests';
+import { is_active, needs_ask, parse_requests, type PrayerRequest } from './requests';
 
 /** A person or topic in the prayer overview. */
 export interface Subject {
@@ -16,8 +16,10 @@ export interface Subject {
 	cycle: Cycle;
 	/** All requests of the note. */
 	requests: PrayerRequest[];
-	/** Open requests with text. */
+	/** Requests prayed for: open, with text, deadline not passed. */
 	open: PrayerRequest[];
+	/** Requests to ask about: `[?]` or deadline passed. */
+	asks: PrayerRequest[];
 	/** Last prayer before today, or null. */
 	last: string | null;
 	prayed_today: boolean;
@@ -77,7 +79,8 @@ export async function load_subjects(
 			list,
 			cycle,
 			requests,
-			open: requests.filter((r) => !r.answered && r.text !== ''),
+			open: requests.filter((r) => is_active(r, today)),
+			asks: requests.filter((r) => needs_ask(r, today)),
 			last,
 			prayed_today,
 			due: is_due(cycle, last, today),

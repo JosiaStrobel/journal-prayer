@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { add_request, answered_journal_lines, find_request, mark_answered, unmark_answered } from './request_edit';
+import {
+	add_request,
+	answered_journal_lines,
+	close_request,
+	find_request,
+	mark_ask,
+	reopen_request,
+	set_deadline,
+	switch_closed,
+} from './request_edit';
 
 const FRONT = '---\nprayer-schema: 1\n---\n';
 
@@ -49,38 +58,60 @@ describe('find_request', () => {
 	});
 });
 
-describe('mark_answered', () => {
+describe('close_request', () => {
 	it('checks the box and adds the date', () => {
 		const text = '- [ ] Arbeit [created:: 2026-10-01]\n- [ ] Andere\n';
-		expect(mark_answered(text, 0, '- [ ] Arbeit [created:: 2026-10-01]', '2026-12-04')).toBe(
+		expect(close_request(text, 0, '- [ ] Arbeit [created:: 2026-10-01]', 'answered', '2026-12-04')).toBe(
 			'- [x] Arbeit [created:: 2026-10-01] [answered:: 2026-12-04]\n- [ ] Andere\n',
 		);
 	});
 
 	it('adds the note below existing notes with their indentation', () => {
 		const text = '- [ ] Arbeit\n  - alt\n- [ ] Andere\n';
-		expect(mark_answered(text, 0, '- [ ] Arbeit', '2026-12-04', ' Stelle bekommen ')).toBe(
+		expect(close_request(text, 0, '- [ ] Arbeit', 'answered', '2026-12-04', ' Stelle bekommen ')).toBe(
 			'- [x] Arbeit [answered:: 2026-12-04]\n  - alt\n  - Stelle bekommen\n- [ ] Andere\n',
 		);
-		expect(mark_answered('- [ ] A\r\n', 0, '- [ ] A', '2026-12-04', 'n')).toBe(
+		expect(close_request('- [ ] A\r\n', 0, '- [ ] A', 'answered', '2026-12-04', 'n')).toBe(
 			'- [x] A [answered:: 2026-12-04]\r\n\t- n\r\n',
 		);
 	});
 
 	it('replaces an existing answered field and refuses changed lines', () => {
-		expect(mark_answered('- [ ] A [answered:: alt] x\n', 0, '- [ ] A [answered:: alt] x', '2026-12-04')).toBe(
+		expect(close_request('- [ ] A [answered:: alt] x\n', 0, '- [ ] A [answered:: alt] x', 'answered', '2026-12-04')).toBe(
 			'- [x] A x [answered:: 2026-12-04]\n',
 		);
-		expect(mark_answered('- [ ] B\n', 0, '- [ ] A', '2026-12-04')).toBeNull();
+		expect(close_request('- [ ] B\n', 0, '- [ ] A', 'answered', '2026-12-04')).toBeNull();
+	});
+
+	it('archives with [-] and the archived field', () => {
+		expect(close_request('- [ ] A [created:: 2026-10-01]\n', 0, '- [ ] A [created:: 2026-10-01]', 'archived', '2026-12-05', 'zu allgemein')).toBe(
+			'- [-] A [created:: 2026-10-01] [archived:: 2026-12-05]\n\t- zu allgemein\n',
+		);
 	});
 });
 
-describe('unmark_answered', () => {
+describe('switch_closed', () => {
+	it('swaps marker and field, keeping the date and notes', () => {
+		const raw = '- [x] A [created:: 2026-10-01] [answered:: 2026-12-04]';
+		const archived = '- [-] A [created:: 2026-10-01] [archived:: 2026-12-04]';
+		expect(switch_closed(`${raw}\n\t- n\n`, 0, raw, '2026-12-05')).toBe(`${archived}\n\t- n\n`);
+		expect(switch_closed(`${archived}\r\n`, 0, archived, '2026-12-05')).toBe(`${raw}\r\n`);
+	});
+
+	it('uses today without a date and refuses open or changed requests', () => {
+		expect(switch_closed('- [X] B\n', 0, '- [X] B', '2026-12-05')).toBe('- [-] B [archived:: 2026-12-05]\n');
+		expect(switch_closed('- [ ] B\n', 0, '- [ ] B', '2026-12-05')).toBeNull();
+		expect(switch_closed('- [x] B\n', 0, '- [x] C', '2026-12-05')).toBeNull();
+	});
+});
+
+describe('reopen_request', () => {
 	it('unchecks and removes the date, keeping notes', () => {
 		const raw = '- [x] A [created:: 2026-10-01] [answered:: 2026-12-04]';
-		expect(unmark_answered(`${raw}\n\t- n\n`, 0, raw)).toBe('- [ ] A [created:: 2026-10-01]\n\t- n\n');
-		expect(unmark_answered('- [X] B\n', 0, '- [X] B')).toBe('- [ ] B\n');
-		expect(unmark_answered('- [x] B\n', 0, '- [x] C')).toBeNull();
+		expect(reopen_request(`${raw}\n\t- n\n`, 0, raw)).toBe('- [ ] A [created:: 2026-10-01]\n\t- n\n');
+		expect(reopen_request('- [X] B\n', 0, '- [X] B')).toBe('- [ ] B\n');
+		expect(reopen_request('- [x] B\n', 0, '- [x] C')).toBeNull();
+		expect(reopen_request('- [-] D [archived:: 2026-12-05]\n', 0, '- [-] D [archived:: 2026-12-05]')).toBe('- [ ] D\n');
 	});
 });
 
@@ -90,5 +121,35 @@ describe('answered_journal_lines', () => {
 			'- ✅ Erhört: [[prayer_anna|Gebet: Anna]] – Arbeit',
 		]);
 		expect(answered_journal_lines('Erhört', 'L', 'A', 'Notiz')).toEqual(['- ✅ Erhört: L – A', '\t- Notiz']);
+	});
+});
+
+describe('deadline and ask', () => {
+	it('adds a request with a deadline', () => {
+		expect(add_request('', 'Prüfung', '2026-12-05', '2026-12-12')).toBe(
+			'- [ ] Prüfung [created:: 2026-12-05] [deadline:: 2026-12-12]\n',
+		);
+	});
+
+	it('sets, replaces and removes a deadline', () => {
+		const raw = '- [ ] A [deadline:: 2026-12-01] [created:: 2026-11-01]';
+		expect(set_deadline(`${raw}\n`, 0, raw, '2026-12-12')).toBe('- [ ] A [created:: 2026-11-01] [deadline:: 2026-12-12]\n');
+		expect(set_deadline(`${raw}\r\n`, 0, raw, null)).toBe('- [ ] A [created:: 2026-11-01]\r\n');
+	});
+
+	it('moves to ask and closes from there', () => {
+		const raw = '- [ ] A [created:: 2026-11-01]';
+		const asked = '- [?] A [created:: 2026-11-01] [ask:: 2026-12-05]';
+		expect(mark_ask(`${raw}\n`, 0, raw, '2026-12-05')).toBe(`${asked}\n`);
+		expect(close_request(`${asked}\n`, 0, asked, 'answered', '2026-12-06')).toBe(
+			'- [x] A [created:: 2026-11-01] [answered:: 2026-12-06]\n',
+		);
+	});
+
+	it('reopens, dropping only a passed deadline', () => {
+		const asked = '- [?] A [deadline:: 2026-12-10] [ask:: 2026-12-05]';
+		expect(reopen_request(`${asked}\n`, 0, asked, '2026-12-06')).toBe('- [ ] A [deadline:: 2026-12-10]\n');
+		const passed = '- [ ] B [deadline:: 2026-12-01]';
+		expect(reopen_request(`${passed}\n`, 0, passed, '2026-12-06')).toBe('- [ ] B\n');
 	});
 });

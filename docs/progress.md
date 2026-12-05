@@ -53,6 +53,15 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Teilschritt 12 (Tag für Personen, abgestimmt 2026-12-05):
   - [x] `src/prayer/note_search.ts` (Sortierung, Tests), Einstellung `personTag` – Desktop getestet
 - [x] Tab „All“ zeigt die verknüpfte Person (`prayer-subject`) unter dem Titel (Link-Symbol, Tippen öffnet die Personennotiz; nicht auflösbar: blass, `unlink`) – Desktop getestet
+- Teilschritt 13 (Anliegen ablegen, abgestimmt 2026-12-05):
+  - [x] 13a `requests.ts` (`state`, `[-]`, `archived_on`), `request_edit.ts` (`close_request`, `switch_closed`, `reopen_request`) mit Tests
+  - [x] 13b Ablegen, Tab „Answered“ mit zwei aufklappbaren Bereichen (`src/prayer/answered_tab.ts`, Zustand pro Gerät), Wechseln, `format.md` – Desktop getestet
+- Teilschritt 14 (Nachfragen und Deadline, abgestimmt 2026-12-05):
+  - [x] 14a `requests.ts` (`[?]`, `ask_on`, `deadline`, `needs_ask`, `is_active`, `ask_since`), `request_edit.ts` (`mark_ask`, `set_deadline`, `reopen_request` mit abgelaufener Deadline) mit Tests
+  - [x] 14b zweites Menü je Anliegen (`show_request_menu`), `date_modal.ts`, Datumsfeld beim Anlegen
+  - [x] 14c Tab „Ask“ (`src/prayer/ask_tab.ts`), Hinweis in „All“, „bis <Datum>“ auf Karten, `format.md` – Desktop getestet (mit 13)
+  - [x] 14d Kartenmenü bleibt hinter dem Anliegen-Menü offen, nur ein Anliegen-Menü (`open_request_menu`) – Desktop getestet
+- [x] `add-prayer-request` mit Auswahl der Gebets-Notiz (`src/prayer/prayer_note_pick.ts`), Knöpfe „New prayer note“/„Add request“ in der Übersicht – Desktop getestet
 
 ## Notizen zur Sitzung
 
@@ -68,7 +77,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Bekannte Probleme
 
-- keine
+- `keep_menus_below` (Anliegen-Menü über dem Kartenmenü) nutzt das interne `Menu.dom`; fehlt es nach einem Obsidian-Update, schließt das Kartenmenü beim Tippen ins Anliegen-Menü wieder wie früher.
 
 ## Offen
 

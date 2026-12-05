@@ -171,7 +171,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
 **Anliegen und Erhörungen (abgestimmt 2026-12-04):**
 
 - **Hinzufügen:** Menü der Karte („Heute fällig“, „Alle“) → „Anliegen hinzufügen“, oder Befehl
-  `add-prayer-request` in der offenen Gebets-Notiz; Eingabefenster (auf Mobile oben). Neue Zeile
+  `add-prayer-request` bzw. Knopf „Add request“ oben in der Übersicht: erst Auswahl der Gebets-Notiz
+  (alle, nach Titel/Aliassen; die offene Gebets-Notiz oben, geändert 2026-12-05). Daneben Knopf
+  „New prayer note“ (wie der Befehl `new-prayer-note`); Eingabefenster (auf Mobile oben). Neue Zeile
   `- [ ] Text [created:: <heute>]` nach dem letzten offenen Anliegen (samt Notizen), sonst vor dem
   ersten erhörten, sonst am Ende der Notiz.
 - **Erhört abhaken:** im Menü der Karte ein Eintrag je offenem Anliegen („Erhört: <Text>“), dann
@@ -186,7 +188,44 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Tippen = Notiz an der Zeile öffnen; Gedrückthalten = Menü „Notiz öffnen“, „Zurücknehmen“
   (`[x]` → `[ ]`, Feld `answered` entfernt; Notiz zur Erhörung und Tagebuch-Zeile bleiben, Hinweis).
 - Von Hand im Editor abgehakte Anliegen bekommen kein automatisches `answered` (evtl. später).
+
+**Anliegen ablegen (abgestimmt 2026-12-05):** Anliegen, die nicht erhört, aber erledigt sind (zu
+allgemein, überholt), werden abgelegt: `- [-] Text [created:: …] [archived:: <heute>]` (`[-]` wie
+„abgebrochen“ im Tasks-Plugin, damit im Editor von „erhört“ unterscheidbar).
+
+- **Abschließen:** Der Menüeintrag je offenem Anliegen heißt „Close: <Text>“ und öffnet das Fenster
+  mit optionaler Notiz und zwei Knöpfen „Answered“ / „Archive“. Die Notiz kommt bei beiden als
+  eingerückte Zeile unter das Anliegen. Nur „Answered“ schreibt die Zeile ins Tagebuch.
+- **Tab „Answered“** bleibt, mit zwei aufklappbaren Bereichen: oben erhörte, unten abgelegte, jeweils
+  neueste zuerst (ohne Datum am Ende). Auf- und Zuklappen gilt pro Gerät (`saveLocalStorage`).
+- **Wechseln:** Menü der Karte „Mark as archived“ bzw. „Mark as answered“ (neben „Take back“):
+  `[x]` ↔ `[-]`, `answered` ↔ `archived`, Datum bleibt (ohne Datum: heute). Notizen und eine schon
+  geschriebene Tagebuch-Zeile bleiben; beim Wechsel nach „erhört“ keine neue Tagebuch-Zeile.
+- **Zurücknehmen** entfernt `answered` und `archived`.
+- Von Hand gesetztes `[-]` ohne Datum gilt als abgelegt. Der Prayer-Mate-Import bleibt bei `[x]`
+  (Prayer Mate kennt nur „archiviert“); umstellen per Wechseln.
 - Später evtl. wie Prayer Mate „n Personen pro Tag“ je Liste statt fester Zyklen.
+
+**Nachfragen (abgestimmt 2026-12-05):** Anliegen, deren Termin vorbei ist: nicht mehr im aktiven
+Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
+
+- **Format:** `- [?] Text [created:: …] [ask:: <Datum des Verschiebens>]`.
+- **Deadline:** optionales Feld `[deadline:: YYYY-MM-DD]` an offenen Anliegen. Am Tag selbst noch im
+  Gebet, ab dem Folgetag gilt das Anliegen als „Nachfragen“ – nur in der Anzeige, das Plugin schreibt
+  dafür nichts (keine Hintergrund-Schreibvorgänge, keine Sync-Konflikte). Auf den Karten blass
+  „bis <Datum>“ hinter dem Anliegen.
+- **Menü der Karte:** Eintrag je offenem Anliegen „<Text> …“ öffnet ein zweites Menü an derselben
+  Stelle: „Answered …“ / „Archive …“ (Fenster mit optionaler Notiz; ersetzt das Fenster mit zwei
+  Knöpfen), „Ask later“ (schreibt sofort), „Set deadline …“ (Datumsfenster mit „Remove“). Das
+  Kartenmenü bleibt dahinter offen (sofort neu geöffnet) und schließt erst, wenn im Anliegen-Menü
+  etwas gewählt wird; es ist immer nur ein Anliegen-Menü offen (Muster bible-annotating).
+- **Anlegen:** Fenster „Add request“ mit optionalem Datumsfeld für die Deadline.
+- **Tab „Ask“** (DE „Nachfragen“), Reihenfolge Due · All · Ask · Answered, Zahl im Tab. Älteste
+  zuerst (nach `ask` bzw. abgelaufener Deadline). Karte: Text, Person/Thema, Datum. Tippen = Notiz
+  an der Zeile; Gedrückthalten = „Open note“, „Answered …“, „Archive …“ (Ausgang als Notiz),
+  „Back to active“ (`[?]` → `[ ]` ohne `ask`; abgelaufene Deadline wird entfernt).
+- **Hinweis im Tab „All“** (nicht in „Due“): blasse Zeile „Ask: <Text>“ je Anliegen zum Nachfragen.
+- Abschließen entfernt `ask`; Zurücknehmen aus „Answered“ entfernt `answered`/`archived`/`ask`.
 
 ## Diarium-Import
 
@@ -329,6 +368,13 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 11. Person nachträglich verknüpfen (siehe „Person nachträglich verknüpfen“): Suche als Funktion aus
     `note_suggest.ts`, Auswahlfenster, Menüeintrag, i18n.
 12. Tag für Personen: reine Such-/Sortierfunktion `note_search.ts` mit Tests, Einstellung `personTag`.
+13. Anliegen ablegen (siehe „Anliegen ablegen“).
+    - 13a reine Funktionen mit Tests (Zustand beim Lesen, ablegen, wechseln, zurücknehmen);
+      13b Fenster mit zwei Knöpfen, Tab „Answered“ mit zwei Bereichen, Wechseln, `format.md`, i18n.
+14. Nachfragen und Deadline (siehe „Nachfragen“).
+    - 14a reine Funktionen mit Tests (`[?]`, `ask`, `deadline`, zum Nachfragen fällig, verschieben,
+      Deadline setzen/entfernen, zurück ins Gebet); 14b zweites Menü, Fenster (Notiz, Datum),
+      Datumsfeld beim Anlegen; 14c Tab „Ask“, Hinweis in „All“, Deadline auf Karten, `format.md`.
 
 ## Offen
 

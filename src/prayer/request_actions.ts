@@ -1,9 +1,21 @@
-import { type App, Notice, type TFile } from 'obsidian';
+import { type App, Menu, Notice, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { type Journal, PRAYER_SECTION } from '../journal/journal';
 import { format_date } from '../shared/dates';
+import { ask_icon } from '../views/icons';
+import { keep_menus_below } from '../views/menu_tooltips';
 import { note_title } from './note_suggest';
-import { add_request, answered_journal_lines, mark_answered, unmark_answered } from './request_edit';
+import { DateModal } from './date_modal';
+import {
+	add_request,
+	answered_journal_lines,
+	type ClosedState,
+	close_request,
+	mark_ask,
+	reopen_request,
+	set_deadline,
+	switch_closed,
+} from './request_edit';
 import type { PrayerRequest } from './requests';
 import { TextModal } from './text_modal';
 
@@ -15,7 +27,7 @@ export function short_text(text: string): string {
 	return text.length > SHORT_TEXT_CHARS ? `${text.slice(0, SHORT_TEXT_CHARS - 1)}…` : text;
 }
 
-/** Adding, answering and taking back prayer requests in prayer notes. */
+/** Adding, closing, moving to "ask", deadlines and reopening of prayer requests in prayer notes. */
 export class RequestActions {
 	constructor(
 		private readonly app: App,
@@ -31,38 +43,126 @@ export class RequestActions {
 				label: '',
 				placeholder: t('prayer.request.add_placeholder'),
 				button: t('prayer.request.add_button'),
+				date_label: t('prayer.request.deadline_label'),
 				optional: false,
 			},
-			(text) => void this.write(file, (current) => add_request(current, text, format_date(new Date()))),
+			(text, deadline) => void this.write(file, (current) => add_request(current, text, format_date(new Date()), deadline)),
 		).open();
 	}
 
-	/** Ask for an optional note, mark the request answered and add a line to today's journal. */
-	ask_answer(file: TFile, request: PrayerRequest): void {
+	/**
+	 * Menu of one request at `at`, above the card menu: answered, archive, ask later and deadline
+	 * (open only). `after` runs when it closes, with false if an item was chosen.
+	 */
+	show_request_menu(file: TFile, request: PrayerRequest, at: { x: number; y: number }, after: (keep: boolean) => void): Menu {
+		const menu = new Menu();
+		let keep = true;
+		menu.onHide(() => after(keep));
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.answer_item'))
+				.setIcon('check-circle-2')
+				.onClick(() => {
+					keep = false;
+					this.ask_close(file, request, 'answered');
+				}),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.archive_item'))
+				.setIcon('archive')
+				.onClick(() => {
+					keep = false;
+					this.ask_close(file, request, 'archived');
+				}),
+		);
+		if (request.state === 'open') {
+			menu.addItem((item) =>
+				item
+					.setTitle(t('prayer.view.ask_later'))
+					.setIcon(ask_icon())
+					.onClick(() => {
+						keep = false;
+						void this.ask_later(file, request);
+					}),
+			);
+			menu.addItem((item) =>
+				item
+					.setTitle(t('prayer.view.set_deadline'))
+					.setIcon('calendar-clock')
+					.onClick(() => {
+						keep = false;
+						this.ask_deadline(file, request);
+					}),
+			);
+		}
+		menu.showAtPosition(at);
+		keep_menus_below(menu);
+		return menu;
+	}
+
+	/** Ask for an optional note, then close the request as answered or archived. */
+	ask_close(file: TFile, request: PrayerRequest, state: ClosedState): void {
+		const answered = state === 'answered';
 		new TextModal(
 			this.app,
 			{
-				title: t('prayer.request.answer_title', { text: short_text(request.text) }),
+				title: t(answered ? 'prayer.request.answer_title' : 'prayer.request.archive_title', { text: short_text(request.text) }),
 				label: '',
-				placeholder: t('prayer.request.answer_placeholder'),
-				button: t('prayer.request.answer_button'),
+				placeholder: t(answered ? 'prayer.request.answer_placeholder' : 'prayer.request.archive_placeholder'),
+				button: t(answered ? 'prayer.request.answer_button' : 'prayer.request.archive_button'),
 				optional: true,
 			},
-			(note) => void this.answer(file, request, note),
+			(note) => void this.close(file, request, state, note),
 		).open();
 	}
 
-	/** Take back an answer; notes and the journal line stay. */
-	async unanswer(file: TFile, request: PrayerRequest): Promise<void> {
-		if (await this.write(file, (current) => unmark_answered(current, request.line, request.raw))) {
+	/** Move a request to "ask". */
+	async ask_later(file: TFile, request: PrayerRequest): Promise<void> {
+		const today = format_date(new Date());
+		if (await this.write(file, (current) => mark_ask(current, request.line, request.raw, today))) {
+			new Notice(t('notice.request_asked'));
+		}
+	}
+
+	/** Ask for a deadline and set or remove it. */
+	ask_deadline(file: TFile, request: PrayerRequest): void {
+		new DateModal(
+			this.app,
+			t('prayer.request.deadline_title', { text: short_text(request.text) }),
+			request.deadline,
+			(date) => void this.write(file, (current) => set_deadline(current, request.line, request.raw, date)),
+		).open();
+	}
+
+	/** Back from "ask" into prayer: `[ ]`, a passed deadline is removed. */
+	async back_to_active(file: TFile, request: PrayerRequest): Promise<void> {
+		const today = format_date(new Date());
+		if (await this.write(file, (current) => reopen_request(current, request.line, request.raw, today))) {
+			new Notice(t('notice.request_active'));
+		}
+	}
+
+	/** Switch a closed request between answered and archived; notes and the journal line stay. */
+	async switch(file: TFile, request: PrayerRequest): Promise<void> {
+		const today = format_date(new Date());
+		if (await this.write(file, (current) => switch_closed(current, request.line, request.raw, today))) {
+			new Notice(t('notice.request_switched'));
+		}
+	}
+
+	/** Reopen a closed request; notes and the journal line stay. */
+	async reopen(file: TFile, request: PrayerRequest): Promise<void> {
+		if (await this.write(file, (current) => reopen_request(current, request.line, request.raw))) {
 			new Notice(t('notice.answer_taken_back'));
 		}
 	}
 
-	/** Mark answered, then append to the journal. */
-	private async answer(file: TFile, request: PrayerRequest, note: string): Promise<void> {
+	/** Close the request; if answered, append a line to today's journal. */
+	private async close(file: TFile, request: PrayerRequest, state: ClosedState, note: string): Promise<void> {
 		const today = format_date(new Date());
-		if (!(await this.write(file, (current) => mark_answered(current, request.line, request.raw, today, note)))) return;
+		const closed = await this.write(file, (current) => close_request(current, request.line, request.raw, state, today, note));
+		if (!closed || state !== 'answered') return;
 		const day_path = this.journal.path_of(today);
 		const link = this.app.fileManager.generateMarkdownLink(file, day_path, undefined, note_title(this.app, file));
 		await this.journal.append_to_day(today, PRAYER_SECTION, answered_journal_lines(t('prayer.request.answered_label'), link, request.text, note));

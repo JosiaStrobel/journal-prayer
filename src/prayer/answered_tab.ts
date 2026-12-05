@@ -1,0 +1,128 @@
+import { type App, getLanguage, Menu, setIcon, type TFile } from 'obsidian';
+import { t } from '../i18n';
+import { display_date } from '../shared/dates';
+import { on_press } from '../views/press';
+import { sort_answered } from './overview';
+import type { ClosedState } from './request_edit';
+import type { RequestActions } from './request_actions';
+import type { PrayerRequest } from './requests';
+import type { Subject } from './subjects';
+
+/** Local-storage key of the collapsed sections; per device, not in the synced data.json. */
+const KEY = 'journal-prayer-answered-sections';
+const SCHEMA_VERSION = 1;
+const SECTIONS: readonly ClosedState[] = ['answered', 'archived'];
+/** Collapsed until the user opens it on this device. */
+const DEFAULT_COLLAPSED: readonly ClosedState[] = ['archived'];
+
+/** Collapsed sections stored on this device, else the default. */
+function load_collapsed(app: App): Set<ClosedState> {
+	const stored: unknown = app.loadLocalStorage(KEY);
+	if (typeof stored === 'object' && stored !== null && 'collapsed' in stored && Array.isArray(stored.collapsed)) {
+		return new Set(SECTIONS.filter((s) => (stored.collapsed as unknown[]).includes(s)));
+	}
+	return new Set(DEFAULT_COLLAPSED);
+}
+
+/** Tab "Answered": collapsible sections of answered and archived requests, newest first. */
+export class AnsweredTab {
+	private collapsed: Set<ClosedState> | null = null;
+
+	constructor(
+		private readonly app: App,
+		private readonly actions: RequestActions,
+	) {}
+
+	/** Draw both sections; empty sections are left out. */
+	render(el: HTMLElement, subjects: readonly Subject[]): void {
+		const all = subjects.flatMap((subject) => subject.requests.map((request) => ({ subject, request })));
+		if (!all.some((item) => item.request.state !== 'open')) {
+			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.none_answered') });
+			return;
+		}
+		for (const state of SECTIONS) {
+			const items = sort_answered(
+				all.filter((item) => item.request.state === state),
+				(item) => (state === 'answered' ? item.request.answered_on : item.request.archived_on),
+			);
+			if (items.length > 0) this.render_section(el, state, items);
+		}
+	}
+
+	/** Heading (tap = expand or collapse) and the cards of one state. */
+	private render_section(
+		el: HTMLElement,
+		state: ClosedState,
+		items: readonly { subject: Subject; request: PrayerRequest }[],
+	): void {
+		this.collapsed ??= load_collapsed(this.app);
+		const section = el.createDiv({ cls: 'journal-prayer-section' });
+		section.toggleClass('is-collapsed', this.collapsed.has(state));
+		const heading = section.createEl('button', { cls: 'journal-prayer-section-heading' });
+		setIcon(heading.createSpan({ cls: 'journal-prayer-section-chevron' }), 'chevron-down');
+		heading.createSpan({ text: t(`prayer.view.section_${state}`, { count: items.length }) });
+		heading.addEventListener('click', () => this.toggle(section, state));
+		const body = section.createDiv({ cls: 'journal-prayer-section-body' });
+		for (const { subject, request } of items) this.render_card(body, subject, request, state);
+	}
+
+	/** Expand or collapse a section and remember it on this device. */
+	private toggle(section: HTMLElement, state: ClosedState): void {
+		const collapsed = (this.collapsed ??= load_collapsed(this.app));
+		if (collapsed.has(state)) collapsed.delete(state);
+		else collapsed.add(state);
+		section.toggleClass('is-collapsed', collapsed.has(state));
+		this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, collapsed: [...collapsed] });
+	}
+
+	/** One closed request: text, date, subject and notes; tap = open at the line, hold = menu. */
+	private render_card(el: HTMLElement, subject: Subject, request: PrayerRequest, state: ClosedState): void {
+		const card = el.createDiv({ cls: 'journal-prayer-card' });
+		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
+		const icon = head.createSpan({ cls: `journal-prayer-card-check is-${state}` });
+		setIcon(icon, state === 'answered' ? 'check-circle-2' : 'archive');
+		head.createSpan({ cls: 'journal-prayer-card-title', text: request.text });
+		const on = state === 'answered' ? request.answered_on : request.archived_on;
+		head.createSpan({
+			cls: 'journal-prayer-card-state',
+			text: on ? display_date(on, getLanguage()) : t('prayer.view.no_date'),
+		});
+		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
+		const notes = request.notes.filter((n) => n.trim() !== '');
+		if (notes.length > 0) {
+			const box = card.createDiv({ cls: 'journal-prayer-card-notes' });
+			for (const note of notes) box.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
+		}
+		on_press(
+			card,
+			() => void this.open_at(subject.file, request.line),
+			(at) => {
+				const menu = new Menu();
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.open_note'))
+						.setIcon('file-text')
+						.onClick(() => void this.open_at(subject.file, request.line)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(t(state === 'answered' ? 'prayer.view.switch_to_archived' : 'prayer.view.switch_to_answered'))
+						.setIcon(state === 'answered' ? 'archive' : 'check-circle-2')
+						.onClick(() => void this.actions.switch(subject.file, request)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.take_back'))
+						.setIcon('undo-2')
+						.onClick(() => void this.actions.reopen(subject.file, request)),
+				);
+				menu.showAtPosition(at);
+			},
+		);
+	}
+
+	/** Open a note in a new tab at a line. */
+	private async open_at(file: TFile, line: number): Promise<void> {
+		await this.app.workspace.getLeaf('tab').openFile(file, { eState: { line } });
+	}
+}

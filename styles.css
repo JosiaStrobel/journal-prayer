@@ -76,6 +76,24 @@
 	padding-bottom: 40vh;
 }
 
+.journal-prayer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+}
+
+.journal-prayer-action {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+.journal-prayer-action-icon {
+	display: flex;
+}
+
 .journal-prayer-tabs {
 	display: flex;
 	gap: var(--size-4-2);
@@ -177,6 +195,55 @@
 
 .journal-prayer-card-check.is-answered {
 	color: var(--color-green);
+}
+
+.journal-prayer-card-check.is-archived {
+	color: var(--text-faint);
+}
+
+.journal-prayer-card-check.is-ask {
+	color: var(--color-orange);
+}
+
+.journal-prayer-card-deadline {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-card-ask {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	margin-top: var(--size-4-1);
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-section-heading {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	width: 100%;
+	margin: var(--size-4-3) 0 var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-1);
+	background: none;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-weight: var(--font-semibold);
+	justify-content: flex-start;
+}
+
+.journal-prayer-section-chevron {
+	display: flex;
+	transition: transform 120ms ease;
+}
+
+.journal-prayer-section.is-collapsed .journal-prayer-section-chevron {
+	transform: rotate(-90deg);
+}
+
+.journal-prayer-section.is-collapsed .journal-prayer-section-body {
+	display: none;
 }
 
 .journal-prayer-card-subject {

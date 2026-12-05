@@ -32,11 +32,14 @@ describe('render_format', () => {
 		expect(find_sections(journal, DEFAULT_SETTINGS.sections).map((s) => s.id)).toEqual(['dream', 'thoughts']);
 		const note = example(text, 'prayer-schema');
 		const requests = parse_requests(note);
-		expect(requests.map((r) => [r.answered, r.created, r.answered_on])).toEqual([
-			[false, '2026-12-03', null],
-			[true, '2026-10-01', '2026-12-03'],
+		expect(requests.map((r) => [r.state, r.created, r.answered_on ?? r.archived_on ?? r.ask_on])).toEqual([
+			['open', '2026-12-03', null],
+			['ask', '2026-11-20', '2026-12-02'],
+			['answered', '2026-10-01', '2026-12-03'],
+			['archived', '2026-09-01', '2026-12-05'],
 		]);
-		expect(requests[1]!.notes).toEqual(['- Starts on 1 January']);
+		expect(requests[0]!.deadline).toBe('2027-02-15');
+		expect(requests[2]!.notes).toEqual(['- Starts on 1 January']);
 		expect(parse_cycle(note.find((l) => l.startsWith('prayer-cycle:'))!.slice(13))).not.toBeNull();
 		const log = parse_log(example(text, 'prayer-log-schema').join('\n'));
 		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);

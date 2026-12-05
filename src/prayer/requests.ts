@@ -1,5 +1,8 @@
 import { body_start } from '../shared/frontmatter';
 
+/** Open, to ask about (`[?]`), answered (`[x]`) or archived (`[-]`, closed without an answer). */
+export type RequestState = 'open' | 'ask' | 'answered' | 'archived';
+
 /** A prayer request: a top-level task line with inline fields, plus indented note lines below. */
 export interface PrayerRequest {
 	/** Line of the task. */
@@ -8,18 +11,25 @@ export interface PrayerRequest {
 	raw: string;
 	/** First line after the request and its notes. */
 	end: number;
-	answered: boolean;
+	state: RequestState;
 	/** Text without inline fields. */
 	text: string;
 	/** Date `YYYY-MM-DD` from `[created:: …]`, or null. */
 	created: string | null;
 	/** Date `YYYY-MM-DD` from `[answered:: …]`, or null. */
 	answered_on: string | null;
+	/** Date `YYYY-MM-DD` from `[archived:: …]`, or null. */
+	archived_on: string | null;
+	/** Date `YYYY-MM-DD` from `[ask:: …]` (moved to "ask"), or null. */
+	ask_on: string | null;
+	/** Date `YYYY-MM-DD` from `[deadline:: …]`, or null. */
+	deadline: string | null;
 	/** Indented lines below the task, without the common indentation. */
 	notes: string[];
 }
 
-const TASK = /^[-*+][ \t]+\[([ xX])\][ \t]?(.*)$/;
+const TASK = /^[-*+][ \t]+\[([ xX?-])\][ \t]?(.*)$/;
+const STATES: Record<string, RequestState> = { ' ': 'open', '?': 'ask', '-': 'archived', x: 'answered', X: 'answered' };
 const FIELD = /\[([a-z][a-z0-9-]*)::[ \t]*([^\]]*?)[ \t]*\]/g;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FENCE = /^[ \t]{0,3}(`{3,}|~{3,})/;
@@ -80,13 +90,36 @@ export function parse_requests(lines: readonly string[]): PrayerRequest[] {
 			line: i,
 			raw: line,
 			end,
-			answered: m[1] !== ' ',
+			state: STATES[m[1]!]!,
 			text,
 			created: date_field(fields, 'created'),
 			answered_on: date_field(fields, 'answered'),
+			archived_on: date_field(fields, 'archived'),
+			ask_on: date_field(fields, 'ask'),
+			deadline: date_field(fields, 'deadline'),
 			notes,
 		});
 		i = end - 1;
 	}
 	return result;
+}
+
+/** True if an open request's deadline is before `today`. */
+export function deadline_passed(request: PrayerRequest, today: string): boolean {
+	return request.state === 'open' && request.deadline !== null && request.deadline < today;
+}
+
+/** True if the request belongs to "ask": marked `[?]` or open with a passed deadline. */
+export function needs_ask(request: PrayerRequest, today: string): boolean {
+	return request.state === 'ask' || deadline_passed(request, today);
+}
+
+/** True if the request is prayed for: open with text and no passed deadline. */
+export function is_active(request: PrayerRequest, today: string): boolean {
+	return request.state === 'open' && request.text !== '' && !deadline_passed(request, today);
+}
+
+/** Since when a request is to ask about: the `ask` date, else the deadline. */
+export function ask_since(request: PrayerRequest): string | null {
+	return request.state === 'ask' ? request.ask_on : request.deadline;
 }

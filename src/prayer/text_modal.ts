@@ -8,6 +8,8 @@ export interface TextModalOptions {
 	label: string;
 	placeholder: string;
 	button: string;
+	/** Name of an optional date row (`YYYY-MM-DD` or null to `on_done`); omitted = no row. */
+	date_label?: string;
 	/** True if the input may be empty. */
 	optional: boolean;
 }
@@ -15,12 +17,13 @@ export interface TextModalOptions {
 /** One-line input dialog, shown at the top on mobile; `on_done` runs once on submit. */
 export class TextModal extends Modal {
 	private value = '';
+	private date = '';
 	private submitted = false;
 
 	constructor(
 		app: App,
 		private readonly options: TextModalOptions,
-		private readonly on_done: (value: string) => void,
+		private readonly on_done: (value: string, date: string | null) => void,
 	) {
 		super(app);
 	}
@@ -35,6 +38,12 @@ export class TextModal extends Modal {
 		});
 		if (this.options.label !== '') row.setName(this.options.label);
 		else row.settingEl.addClass('journal-prayer-modal-wide');
+		if (this.options.date_label !== undefined) {
+			new Setting(this.contentEl).setName(this.options.date_label).addText((text) => {
+				text.inputEl.type = 'date';
+				text.onChange((value) => (this.date = value));
+			});
+		}
 		new Setting(this.contentEl).addButton((button) =>
 			button
 				.setButtonText(this.options.button)
@@ -62,6 +71,6 @@ export class TextModal extends Modal {
 		}
 		this.submitted = true;
 		this.close();
-		this.on_done(value);
+		this.on_done(value, /^\d{4}-\d{2}-\d{2}$/.test(this.date) ? this.date : null);
 	}
 }

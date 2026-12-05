@@ -6,6 +6,7 @@ import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { format_date } from './journal/journal_path';
 import { PrayerLogStore } from './prayer/prayer_log_store';
+import { ask_add_request } from './prayer/prayer_note_pick';
 import { RequestActions } from './prayer/request_actions';
 import { ask_new_prayer_note, in_prayer_folder, is_prayer_note } from './prayer/prayer_notes';
 import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
@@ -48,11 +49,10 @@ export default class MainPlugin extends Plugin {
 		this.addCommand({
 			id: 'add-prayer-request',
 			name: t('command.add_prayer_request'),
-			checkCallback: (checking) => {
+			callback: () => {
 				const file = this.app.workspace.getActiveFile();
-				if (!file || !is_prayer_note(this.app, this.settings, file)) return false;
-				if (!checking) this.requests.ask_add(file);
-				return true;
+				const active = file && is_prayer_note(this.app, this.settings, file) ? file : null;
+				ask_add_request(this.app, this.settings, this.requests, active);
 			},
 		});
 		this.addCommand({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inline_fields, parse_requests } from './requests';
+import { ask_since, inline_fields, is_active, needs_ask, parse_requests } from './requests';
 
 describe('inline_fields', () => {
 	it('extracts fields and cleans the text', () => {
@@ -29,23 +29,48 @@ describe('parse_requests', () => {
 		'```',
 		'- [X] Ohne Felder [created:: bald]\r',
 		'  - [ ] Unteraufgabe ist Notiz',
+		'- [-] Zu allgemein [archived:: 2026-12-05]',
+		'- [/] Kein Anliegen',
+		'- [?] Wie war die Prüfung? [ask:: 2026-12-04] [deadline:: 2026-12-01]',
 		'Text unten',
 	];
 	const requests = parse_requests(note);
 
 	it('finds top-level tasks outside frontmatter and code', () => {
-		expect(requests.map((r) => r.text)).toEqual(['Prüfung im Februar', 'Neue Arbeitsstelle', 'Ohne Felder']);
+		expect(requests.map((r) => r.text)).toEqual(['Prüfung im Februar', 'Neue Arbeitsstelle', 'Ohne Felder', 'Zu allgemein', 'Wie war die Prüfung?']);
 	});
 
 	it('reads state and date fields', () => {
-		expect(requests[0]).toMatchObject({ line: 4, end: 5, answered: false, created: '2026-12-03', answered_on: null });
-		expect(requests[1]).toMatchObject({ answered: true, created: '2026-10-01', answered_on: '2026-12-03' });
-		expect(requests[2]).toMatchObject({ answered: true, created: null });
+		expect(requests[0]).toMatchObject({ line: 4, end: 5, state: 'open', created: '2026-12-03', answered_on: null });
+		expect(requests[1]).toMatchObject({ state: 'answered', created: '2026-10-01', answered_on: '2026-12-03' });
+		expect(requests[2]).toMatchObject({ state: 'answered', created: null });
+		expect(requests[3]).toMatchObject({ state: 'archived', answered_on: null, archived_on: '2026-12-05' });
+		expect(requests[4]).toMatchObject({ state: 'ask', ask_on: '2026-12-04', deadline: '2026-12-01' });
 	});
 
 	it('collects indented notes, keeping inner blank lines but not trailing ones', () => {
 		expect(requests[1]).toMatchObject({ line: 5, end: 9 });
 		expect(requests[1]!.notes).toEqual(['- Zum 1.1. die Stelle', '', '  weiter eingerückt']);
 		expect(requests[2]!.notes).toEqual(['- [ ] Unteraufgabe ist Notiz']);
+	});
+});
+
+describe('needs_ask / is_active', () => {
+	const [open, due, ask, done] = parse_requests([
+		'- [ ] Ohne Termin',
+		'- [ ] Prüfung [deadline:: 2026-12-04]',
+		'- [?] Gespräch [ask:: 2026-12-02]',
+		'- [x] Erledigt [deadline:: 2026-12-01]',
+	]);
+
+	it('keeps a request active up to and including its deadline', () => {
+		expect([open, due, ask, done].map((r) => is_active(r!, '2026-12-04'))).toEqual([true, true, false, false]);
+		expect([open, due, ask, done].map((r) => needs_ask(r!, '2026-12-04'))).toEqual([false, false, true, false]);
+	});
+
+	it('moves it to ask the day after', () => {
+		expect(is_active(due!, '2026-12-05')).toBe(false);
+		expect(needs_ask(due!, '2026-12-05')).toBe(true);
+		expect([due, ask].map((r) => ask_since(r!))).toEqual(['2026-12-04', '2026-12-02']);
 	});
 });
