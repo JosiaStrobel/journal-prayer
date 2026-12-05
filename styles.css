@@ -268,3 +268,7 @@
 	flex: 1;
 	width: 100%;
 }
+
+.journal-prayer-is-hidden {
+	display: none;
+}

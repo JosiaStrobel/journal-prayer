@@ -1,7 +1,8 @@
 import { type App, Modal, Setting, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { format_cycle, parse_cycle } from './cycle';
-import { note_title, NoteSuggest, type PersonFilter } from './note_suggest';
+import { note_title, type PersonFilter } from './note_suggest';
+import { add_cycle_field, add_list_field, PersonField } from './prayer_fields';
 
 /** Values entered in the new-prayer-note dialog. */
 export interface NewPrayerInput {
@@ -15,7 +16,8 @@ export interface NewPrayerInput {
 /** Dialog for a new prayer note: name, optional person, list and cycle. */
 export class NewPrayerModal extends Modal {
 	private name = '';
-	private person: TFile | null;
+	private readonly person: TFile | null;
+	private person_field: PersonField | null = null;
 	private list: string;
 	private cycle: string;
 	private submitted = false;
@@ -47,35 +49,21 @@ export class NewPrayerModal extends Modal {
 			window.setTimeout(() => text.inputEl.focus(), 0);
 		});
 
-		new Setting(this.contentEl)
-			.setName(t('prayer.new.person'))
-			.setDesc(t('prayer.new.person_desc'))
-			.addSearch((search) => {
-				search.setValue(this.person ? note_title(this.app, this.person) : '');
-				search.onChange((value) => {
-					// Typing after a pick drops the person unless the title still matches.
-					if (this.person && value !== note_title(this.app, this.person)) this.person = null;
-				});
-				new NoteSuggest(this.app, search.inputEl, this.person_filter, (file) => {
-					this.person = file;
-					if (name_input && this.name.trim() === '') {
-						this.name = note_title(this.app, file);
-						name_input.value = this.name;
-					}
-				});
-			});
-
-		if (this.lists.length > 0) {
-			new Setting(this.contentEl).setName(t('prayer.new.list')).addDropdown((dropdown) => {
-				for (const list of this.lists) dropdown.addOption(list, list);
-				dropdown.setValue(this.list).onChange((value) => (this.list = value));
-			});
-		}
-
-		new Setting(this.contentEl)
-			.setName(t('prayer.new.cycle'))
-			.setDesc(t('settings.prayer_cycle.desc'))
-			.addText((text) => text.setValue(this.cycle).onChange((value) => (this.cycle = value)));
+		this.person_field = new PersonField(
+			this.app,
+			this.contentEl,
+			this.person_filter,
+			this.person,
+			this.person ? note_title(this.app, this.person) : '',
+			(file) => {
+				if (name_input && this.name.trim() === '') {
+					this.name = note_title(this.app, file);
+					name_input.value = this.name;
+				}
+			},
+		);
+		add_list_field(this.contentEl, this.lists, this.list, (value) => (this.list = value));
+		add_cycle_field(this.contentEl, this.cycle, null, (value) => (this.cycle = value));
 
 		new Setting(this.contentEl).addButton((button) =>
 			button
@@ -102,7 +90,7 @@ export class NewPrayerModal extends Modal {
 		if (!cycle) return this.show_error(t('prayer.new.cycle_invalid'));
 		this.submitted = true;
 		this.close();
-		this.on_done({ name, person: this.person, list: this.list, cycle: format_cycle(cycle) });
+		this.on_done({ name, person: this.person_field?.file ?? null, list: this.list, cycle: format_cycle(cycle) });
 	}
 
 	/** Show a validation message below the inputs. */

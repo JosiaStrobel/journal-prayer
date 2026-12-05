@@ -61,6 +61,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 14b zweites Menü je Anliegen (`show_request_menu`), `date_modal.ts`, Datumsfeld beim Anlegen
   - [x] 14c Tab „Ask“ (`src/prayer/ask_tab.ts`), Hinweis in „All“, „bis <Datum>“ auf Karten, `format.md` – Desktop getestet (mit 13)
   - [x] 14d Kartenmenü bleibt hinter dem Anliegen-Menü offen, nur ein Anliegen-Menü (`open_request_menu`) – Desktop getestet
+- Teilschritt 15 (Eigenschaften bearbeiten, abgestimmt 2026-12-05):
+  - [x] `src/prayer/note_edit.ts` (`edit_prayer_note`, Tests), `prayer_fields.ts` (Person, Liste, Zyklus-Auswahl, auch beim Anlegen), `edit_prayer_modal.ts`; Menüeintrag „Edit prayer note …“ ersetzt „Link person“ (`subject_link.ts` entfernt) – Desktop getestet
 - [x] `add-prayer-request` mit Auswahl der Gebets-Notiz (`src/prayer/prayer_note_pick.ts`), Knöpfe „New prayer note“/„Add request“ in der Übersicht – Desktop getestet
 
 ## Notizen zur Sitzung
@@ -82,7 +84,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Link person“).
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Edit prayer note …“).
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt

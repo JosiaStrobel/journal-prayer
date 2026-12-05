@@ -10,8 +10,8 @@ import { group_by_list } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
 import { type RequestActions, short_text } from './request_actions';
 import { ask_add_request } from './prayer_note_pick';
+import { ask_edit_prayer_note } from './edit_prayer_modal';
 import { ask_new_prayer_note } from './prayer_notes';
-import { ask_link_person } from './subject_link';
 import type { PrayerRequest } from './requests';
 import { type LinkedPerson, load_subjects, type Subject } from './subjects';
 
@@ -241,9 +241,9 @@ export class PrayerView extends ItemView {
 		);
 		menu.addItem((item) =>
 			item
-				.setTitle(t('prayer.view.link_person'))
-				.setIcon('user')
-				.onClick(() => ask_link_person(this.app, this.settings(), subject.file)),
+				.setTitle(t('prayer.view.edit_note'))
+				.setIcon('pencil')
+				.onClick(() => ask_edit_prayer_note(this.app, this.settings(), subject.file, subject.person)),
 		);
 		if (subject.open.length > 0) menu.addSeparator();
 		for (const request of subject.open) {

@@ -137,6 +137,20 @@ verschachtelt, `person/familie`) oben, dann die übrigen Treffer, je Gruppe nach
 nicht gefiltert, damit noch nicht getaggte Personen auffindbar bleiben. Leere Suche zeigt die
 getaggten Personen (Tablet ohne Tastatur). Das Plugin setzt den Tag nie selbst.
 
+**Eigenschaften bearbeiten (abgestimmt 2026-12-05):** Eintrag „Edit prayer note …“ im Menü der
+Karte (ersetzt „Link person“) öffnet ein Fenster (auf Mobile oben) mit Titel, Person, Liste, Zyklus.
+
+- **Titel:** ganzer `title` (z. B. „Gebet: Anna“); derselbe Eintrag in `aliases` wird mit ersetzt.
+  Dateiname bleibt (Links, Protokoll und MOC-Einträge unverändert).
+- **Person:** Feld wie beim Anlegen; geleert → `prayer-subject` entfernt; neue Person → wie oben
+  („Person nachträglich verknüpfen“, inkl. `children` der Ordnernotiz). Unverändertes Feld bleibt
+  unberührt, auch bei nicht auflösbarem Link.
+- **Liste:** Auswahl „Ohne Liste“, Listen der Einstellungen, dazu der aktuelle Wert, falls er dort
+  fehlt (z. B. aus dem Import). „Ohne Liste“ entfernt `prayer-list`.
+- **Zyklus:** Auswahl „Standard (<Standard-Zyklus>)“, `1d`, `3d`, `1w`, `2w`, `1m`, „Eigener …“ mit
+  Textfeld (Wochentage); auch beim Anlegen. „Standard“ entfernt `prayer-cycle`.
+- Geschrieben werden nur geänderte Felder, zeilenweise; unsichere Form → nichts schreiben, Hinweis.
+
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
 Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
