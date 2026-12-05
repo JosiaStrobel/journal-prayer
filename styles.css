@@ -286,3 +286,135 @@
 	font-weight: var(--font-normal);
 	color: var(--text-muted);
 }
+
+/* Due tab: name tiles and detail */
+.journal-prayer-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-1);
+	min-height: 3.5rem;
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	font-weight: var(--font-semibold);
+	text-align: center;
+	overflow-wrap: anywhere;
+	cursor: var(--cursor);
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.journal-prayer-tile.is-prayed {
+	background-color: rgba(var(--color-yellow-rgb), 0.18);
+	border-color: rgba(var(--color-yellow-rgb), 0.7);
+}
+
+.journal-prayer-detail-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+
+.journal-prayer-detail-bar .journal-prayer-action:first-child {
+	margin-inline-end: auto;
+}
+
+.journal-prayer-detail {
+	cursor: default;
+}
+
+.journal-prayer-detail.is-prayed {
+	background-color: rgba(var(--color-yellow-rgb), 0.18);
+	border-color: rgba(var(--color-yellow-rgb), 0.7);
+}
+
+.journal-prayer-detail-head {
+	display: flex;
+	align-items: baseline;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-detail-title {
+	flex: 1;
+	margin: 0;
+}
+
+.journal-prayer-request {
+	margin-top: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background-color: var(--background-primary);
+	cursor: var(--cursor);
+}
+
+.journal-prayer-detail.is-prayed .journal-prayer-request {
+	background-color: rgba(var(--color-yellow-rgb), 0.12);
+	border-color: rgba(var(--color-yellow-rgb), 0.5);
+}
+
+.journal-prayer-due-bar {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.journal-prayer-request.is-ask {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	cursor: default;
+}
+
+.journal-prayer-detail-none {
+	margin-top: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+}
+
+/* All tab: collapsible cards */
+.journal-prayer-card-chevron {
+	display: flex;
+	color: var(--text-muted);
+	transition: transform 120ms ease;
+}
+
+.journal-prayer-card.is-collapsed .journal-prayer-card-chevron {
+	transform: rotate(-90deg);
+}
+
+.journal-prayer-card.is-collapsed .journal-prayer-card-body {
+	display: none;
+}
+
+/* Impressions in the person view */
+.journal-prayer-impressions {
+	margin-top: var(--size-4-4);
+}
+
+.journal-prayer-impression-input {
+	width: 100%;
+	resize: vertical;
+	margin-bottom: var(--size-4-2);
+}
+
+.journal-prayer-impression {
+	margin-top: var(--size-4-2);
+	padding-inline-start: var(--size-4-3);
+	border-inline-start: 2px solid var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.journal-prayer-impression-date {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}

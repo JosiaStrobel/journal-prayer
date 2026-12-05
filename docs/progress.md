@@ -68,6 +68,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Anzeige-Name ohne „Gebet: “ (`strip_title_prefix`, `prayer_name`) – Desktop getestet
 - [x] Pausieren von Notizen (`prayer-paused`, `set_plain` in `frontmatter_lines.ts`) und Listen (`pausedLists`, Überschrift, Einstellungen), `format.md` – Desktop getestet
 - [x] `add-prayer-request` mit Auswahl der Gebets-Notiz (`src/prayer/prayer_note_pick.ts`), Knöpfe „New prayer note“/„Add request“ in der Übersicht – Desktop getestet
+- [x] „Due“ als Namenskacheln mit Detail (Back, Prayed, Random next, More; `src/prayer/due_tab.ts`, `pick_random_next` mit Tests), „All“ mit aufklappbaren Karten; Kartenmenü nach `subject_menu.ts`, gemeinsame Teile `subject_parts.ts`, Tab „All“ in `all_tab.ts`; Detail ohne Tabs/Knöpfe, gelb nach „Prayed“, Felder je Anliegen; Kachel-Layout umschaltbar (pro Gerät); Eindrücke (`src/prayer/impressions.ts` mit Tests, `## Impressions` + Tagebuch-Zeile, `format.md`) – Desktop getestet
 
 ## Notizen zur Sitzung
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { group_by_list, matches_query, sort_answered } from './overview';
+import { group_by_list, matches_query, pick_random_next, sort_answered } from './overview';
 
 describe('group_by_list', () => {
 	it('orders by settings, then other lists, then without list', () => {
@@ -49,5 +49,26 @@ describe('matches_query', () => {
 	it('needs every word, in any of the texts', () => {
 		expect(matches_query(texts, 'anna februar')).toBe(true);
 		expect(matches_query(texts, 'anna mai')).toBe(false);
+	});
+});
+
+describe('pick_random_next', () => {
+	const items = [
+		{ id: 'a', open: true },
+		{ id: 'b', open: false },
+		{ id: 'c', open: true },
+		{ id: 'd', open: true },
+	];
+	const pick = (current: string, r: number): string | undefined =>
+		pick_random_next(items, (i) => i.open, (i) => i.id === current, () => r)?.id;
+
+	it('picks among open items other than the current one', () => {
+		expect(pick('c', 0)).toBe('a');
+		expect(pick('c', 0.99)).toBe('d');
+		expect(pick('x', 0.5)).toBe('c');
+	});
+
+	it('returns null when nothing else is open', () => {
+		expect(pick_random_next([{ id: 'a', open: true }], (i) => i.open, (i) => i.id === 'a')).toBeNull();
 	});
 });

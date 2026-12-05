@@ -2,6 +2,7 @@ import { type App, normalizePath, type TFile } from 'obsidian';
 import type { PluginSettings } from '../settings';
 import { type Cycle, parse_cycle } from './cycle';
 import { is_due, next_due } from './due';
+import { type Impression, parse_impressions } from './impressions';
 import { note_title, prayer_name } from './note_suggest';
 import { PRAYER_SCHEMA_VERSION } from './prayer_note';
 import type { PrayerLogStore } from './prayer_log_store';
@@ -33,6 +34,8 @@ export interface Subject {
 	next: string | null;
 	/** Linked person (`prayer-subject`), or null for topics. */
 	person: LinkedPerson | null;
+	/** Entries of the impressions section, in note order. */
+	impressions: Impression[];
 }
 
 /** The person a prayer note links to. */
@@ -83,7 +86,8 @@ export async function load_subjects(
 		const prayed_today = dates.includes(today);
 		const note_paused = front?.['prayer-paused'] === true;
 		const paused = note_paused || (list !== '' && settings.pausedLists.includes(list));
-		const requests = parse_requests((await app.vault.cachedRead(file)).split('\n'));
+		const lines = (await app.vault.cachedRead(file)).split('\n');
+		const requests = parse_requests(lines);
 		result.push({
 			file,
 			title: prayer_name(app, file),
@@ -99,6 +103,7 @@ export async function load_subjects(
 			due: !paused && is_due(cycle, last, today),
 			next: next_due(cycle, prayed_today ? today : last),
 			person: linked_person(app, file, front),
+			impressions: parse_impressions(lines),
 		});
 	}
 	return result.sort((a, b) => a.title.localeCompare(b.title));

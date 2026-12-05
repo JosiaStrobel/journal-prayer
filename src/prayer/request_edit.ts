@@ -1,4 +1,5 @@
 import { body_start } from '../shared/frontmatter';
+import { impressions_heading_line } from './impressions';
 import { parse_requests, type PrayerRequest, type RequestState } from './requests';
 
 /** Line-wise edits of prayer requests; every function returns the whole new text. */
@@ -31,7 +32,7 @@ function insert(lines: readonly string[], at: number, new_lines: readonly string
 /**
  * Add an open request `- [ ] text [created:: date]` (plus `[deadline:: …]` if given): after the
  * last open request and its notes, else before the first other one, else at the end of the note
- * (blank line after other text).
+ * or before its impressions section (blank line after other text).
  */
 export function add_request(text: string, request: string, date: string, deadline: string | null = null): string {
 	const cr = eol(text);
@@ -43,9 +44,15 @@ export function add_request(text: string, request: string, date: string, deadlin
 	if (open.length > 0) return insert(lines, open[open.length - 1]!.end, [line]);
 	if (requests.length > 0) return insert(lines, requests[0]!.line, [line]);
 	const start = body_start(lines);
-	let last = lines.length - 1;
+	// Before the impressions section, if the note has one.
+	const stop = impressions_heading_line(lines) ?? lines.length;
+	let last = stop - 1;
 	while (last >= start && lines[last]!.trim() === '') last--;
 	const gap = last >= start && !LIST_ITEM.test(lines[last]!) ? [cr] : [];
+	if (stop < lines.length) {
+		const blanks = lines.slice(last + 1, stop);
+		return [...lines.slice(0, last + 1), ...gap, line, ...(blanks.length > 0 ? blanks : [cr]), ...lines.slice(stop)].join('\n');
+	}
 	const rest = lines.slice(last + 1);
 	// Keep a final newline: trailing blank lines stay after the new line.
 	return [...lines.slice(0, last + 1), ...gap, line, ...(rest.length > 0 ? rest : [''])].join('\n');

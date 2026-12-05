@@ -16,6 +16,7 @@ import {
 	set_deadline,
 	switch_closed,
 } from './request_edit';
+import { add_impression, impression_journal_line } from './impressions';
 import type { PrayerRequest } from './requests';
 import { TextModal } from './text_modal';
 
@@ -156,6 +157,16 @@ export class RequestActions {
 		if (await this.write(file, (current) => reopen_request(current, request.line, request.raw))) {
 			new Notice(t('notice.answer_taken_back'));
 		}
+	}
+
+	/** Add an impression to the prayer note and a line to today's journal. True if written. */
+	async add_impression(file: TFile, text: string): Promise<boolean> {
+		if (text.trim() === '') return false;
+		const today = format_date(new Date());
+		if (!(await this.write(file, (current) => add_impression(current, text, today)))) return false;
+		const link = this.app.fileManager.generateMarkdownLink(file, this.journal.path_of(today), undefined, note_title(this.app, file));
+		await this.journal.append_to_day(today, PRAYER_SECTION, [impression_journal_line(link, text)]);
+		return true;
 	}
 
 	/** Close the request; if answered, append a line to today's journal. */

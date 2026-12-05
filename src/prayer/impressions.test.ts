@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { add_impression, impression_journal_line, parse_impressions } from './impressions';
+import { add_request } from './request_edit';
+import { parse_requests } from './requests';
+
+const NOTE = '---\nprayer-schema: 1\n---\n- [ ] Work [created:: 2026-11-02]\n';
+
+describe('add_impression', () => {
+	it('adds the section at the end when missing', () => {
+		expect(add_impression(NOTE, 'Isaiah 41:10', '2026-12-05')).toBe(`${NOTE}\n## Impressions\n\n- 2026-12-05 Isaiah 41:10\n`);
+	});
+
+	it('appends to an existing section before the next heading', () => {
+		const text = `${NOTE}\n## Impressions\n\n- 2026-12-01 First\n\n## Other\n`;
+		expect(add_impression(text, 'Second\nline', '2026-12-05')).toBe(
+			`${NOTE}\n## Impressions\n\n- 2026-12-01 First\n- 2026-12-05 Second line\n\n## Other\n`,
+		);
+	});
+
+	it('leaves the note unchanged for empty text', () => {
+		expect(add_impression(NOTE, '  \n ', '2026-12-05')).toBe(NOTE);
+	});
+});
+
+describe('parse_impressions', () => {
+	it('reads entries with and without date, only inside the section', () => {
+		const lines = `${NOTE}- outside\n\n## Impressions\n- 2026-12-01 First\n- Undated\nplain text\n-  \n## Other\n- 2026-12-02 Not here`.split('\n');
+		expect(parse_impressions(lines).map((i) => [i.date, i.text])).toEqual([
+			['2026-12-01', 'First'],
+			[null, 'Undated'],
+		]);
+	});
+
+	it('returns nothing without the section', () => {
+		expect(parse_impressions(NOTE.split('\n'))).toEqual([]);
+	});
+});
+
+describe('add_request with impressions', () => {
+	it('puts the first request before the impressions section', () => {
+		const text = '---\nprayer-schema: 1\n---\nAbout Anna.\n\n## Impressions\n\n- 2026-12-01 First\n';
+		const result = add_request(text, 'Work', '2026-12-05');
+		expect(result).toBe('---\nprayer-schema: 1\n---\nAbout Anna.\n\n- [ ] Work [created:: 2026-12-05]\n\n## Impressions\n\n- 2026-12-01 First\n');
+		expect(parse_requests(result.split('\n'))).toHaveLength(1);
+	});
+});
+
+describe('impression_journal_line', () => {
+	it('joins link and text on one line', () => {
+		expect(impression_journal_line('[[anna|Anna]]', 'a\nb')).toBe('- 💡 [[anna|Anna]] – a b');
+	});
+});

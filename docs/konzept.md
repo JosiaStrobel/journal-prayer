@@ -200,6 +200,31 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Titel und Person; in „Answered“ sind Bereiche während der Suche aufgeklappt (nicht gespeichert).
 - **Erhört:** alle `answered`-Anliegen nach Datum, mit Notiz zur Erhörung.
 
+**Kacheln und Aufklappen (abgestimmt 2026-12-05):**
+
+- **Heute fällig** zeigt nur die Namen als Kacheln, nach Liste gruppiert (Überschriften bleiben,
+  evtl. später ohne); so viele Spalten nebeneinander, wie Platz ist (min. ca. 9 rem). Gebetete
+  Kacheln gelb eingefärbt wie das Detail. Tippen = Detail in der Übersicht (kein eigener Tab, kein Fenster):
+  nur die Knöpfe „Back“, „Prayed“ (Umschalten, bleibt im Detail), „Random next“ (zufällige andere
+  noch offene fällige Kachel; ohne Kandidaten deaktiviert), „More“ (Kartenmenü); Tabs und Knöpfe
+  „New prayer note“/„Add request“ ausgeblendet. Darunter Karte mit Überschrift (Name), Person und
+  je offenem Anliegen ein eigenes Feld (Text, Deadline, Notizen; Tippen = Anliegen-Menü), dann
+  Nachfrage-Hinweise. Kein Abhak-Kreis: gebetet = Karte samt Anliegen-Feldern gelb eingefärbt
+  („Gottes Licht“). Gedrückthalten auf Kachel oder Detail = Kartenmenü.
+- **Kacheln umschalten:** Knopf über den Kacheln „Without headings“ / „By list“: ein Raster
+  (gleiche Reihenfolge) oder nach Listen; pro Gerät gespeichert (`saveLocalStorage`).
+- **Ermutigungen und Eindrücke:** im Detail unter den Anliegen ein mehrzeiliges Feld mit „Save“
+  (Strg/Cmd+Enter); darunter die letzten 3 Einträge (neueste zuerst). Gespeichert als eine Zeile
+  `- YYYY-MM-DD Text` am Ende des Abschnitts `## Impressions` der Gebets-Notiz (fehlt er, am
+  Notizende angelegt; neue Anliegen in Notizen ohne Anliegen kommen davor) und als Zeile
+  `- 💡 [[prayer_anna|Gebet: Anna]] – Text` im Abschnitt `prayer` der heutigen Tagebuch-Notiz.
+  Speichern zählt nicht als „gebetet“. Ungespeicherter Text bleibt beim Neuzeichnen erhalten.
+- **Alle:** jede Karte aufklappbar (Person, offene Anliegen, Nachfrage-Hinweise), standardmäßig
+  eingeklappt; Tippen = auf-/zuklappen, Zustand nur solange die Ansicht offen ist; bei Suche
+  aufgeklappt.
+- **Gebetet** außerhalb des Details über den ersten Eintrag des Kartenmenüs
+  („Prayed“ / „Not prayed“), in allen Tabs.
+
 **Anliegen und Erhörungen (abgestimmt 2026-12-04):**
 
 - **Hinzufügen:** Menü der Karte („Heute fällig“, „Alle“) → „Anliegen hinzufügen“, oder Befehl

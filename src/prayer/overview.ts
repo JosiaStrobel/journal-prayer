@@ -45,3 +45,18 @@ export function matches_query(texts: readonly string[], query: string): boolean 
 	const haystack = texts.map(fold);
 	return words.every((word) => haystack.some((text) => text.includes(word)));
 }
+
+/**
+ * Random item that is still open and not the current one, or null if none is left.
+ * `random` returns a number in [0, 1), like `Math.random`.
+ */
+export function pick_random_next<T>(
+	items: readonly T[],
+	is_open: (item: T) => boolean,
+	is_current: (item: T) => boolean,
+	random: () => number = Math.random,
+): T | null {
+	const candidates = items.filter((item) => is_open(item) && !is_current(item));
+	if (candidates.length === 0) return null;
+	return candidates[Math.min(candidates.length - 1, Math.floor(random() * candidates.length))]!;
+}

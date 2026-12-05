@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { find_sections } from '../journal/sections';
 import { parse_cycle } from '../prayer/cycle';
+import { parse_impressions } from '../prayer/impressions';
 import { parse_log } from '../prayer/prayer_log';
 import { parse_requests } from '../prayer/requests';
 import { DEFAULT_SETTINGS, parse_settings } from '../settings';
@@ -40,6 +41,7 @@ describe('render_format', () => {
 		]);
 		expect(requests[0]!.deadline).toBe('2027-02-15');
 		expect(requests[2]!.notes).toEqual(['- Starts on 1 January']);
+		expect(parse_impressions(note).map((i) => i.date)).toEqual(['2026-12-05']);
 		expect(parse_cycle(note.find((l) => l.startsWith('prayer-cycle:'))!.slice(13))).not.toBeNull();
 		const log = parse_log(example(text, 'prayer-log-schema').join('\n'));
 		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);

@@ -3,6 +3,7 @@
  * except for folders, sections, prayer lists and the default cycle, which follow the settings.
  */
 import { JOURNAL_SCHEMA_VERSION } from '../journal/sections';
+import { IMPRESSIONS_HEADING } from '../prayer/impressions';
 import { PRAYER_LOG_SCHEMA_VERSION } from '../prayer/prayer_log';
 import { PRAYER_SCHEMA_VERSION } from '../prayer/prayer_note';
 import type { PluginSettings } from '../settings';
@@ -114,6 +115,8 @@ function render_journal(settings: FormatSettings): string[] {
 			'  - ✅ Erhört: [[prayer_anna|Gebet: Anna]] – New job',
 			'  \t- Starts on 1 January',
 			'  ```',
+			`- Impression while praying (appended to \`## ${prayer}\` of that day, also in the prayer note):`,
+			'  `- 💡 [[prayer_anna|Gebet: Anna]] – Isaiah 41:10 came to mind`',
 		);
 	}
 	return lines;
@@ -140,6 +143,10 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		'- [x] New job [created:: 2026-10-01] [answered:: 2026-12-03]',
 		'\t- Starts on 1 January',
 		'- [-] Everything [created:: 2026-09-01] [archived:: 2026-12-05]',
+		'',
+		`## ${IMPRESSIONS_HEADING}`,
+		'',
+		'- 2026-12-05 Isaiah 41:10 came to mind',
 		'```',
 		'',
 		`- Folder \`${settings.prayerFolder}/\`. File name \`prayer_<name>.md\`: name in lower case,`,
@@ -165,7 +172,10 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		'  for, ask how it turned out. Optional `[deadline:: YYYY-MM-DD]`: from the day after, an open',
 		'  request counts as "ask" too (not written). Indented lines below a request are notes on it,',
 		'  on the answer or the reason. New requests go after the last open one, else before the first',
-		'  closed one, else at the end. Text above and below the requests belongs to the user.',
+		'  closed one, else at the end (before the impressions section). Text above and below the',
+		'  requests belongs to the user.',
+		`- \`## ${IMPRESSIONS_HEADING}\`: encouragements and impressions while praying, one line`,
+		'  `- YYYY-MM-DD text` each, newest at the end; the section is added at the end when missing.',
 		'- If the person note is a MOC Tree folder note (`children`), the prayer note is listed there.',
 	];
 }

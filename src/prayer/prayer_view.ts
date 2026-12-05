@@ -1,19 +1,19 @@
-import { type App, debounce, getIcon, getLanguage, ItemView, Menu, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, ItemView, Menu, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
-import { display_date, format_date } from '../shared/dates';
-import { ask_icon } from '../views/icons';
-import { on_press, type PressPoint } from '../views/press';
+import { format_date } from '../shared/dates';
+import { on_press } from '../views/press';
+import { AllTab } from './all_tab';
 import { AnsweredTab } from './answered_tab';
 import { ask_count, AskTab } from './ask_tab';
-import { group_by_list, matches_query } from './overview';
+import { type DueContext, is_open_today, load_grouped, render_detail, render_tiles, save_grouped } from './due_tab';
+import { group_by_list } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
-import { type RequestActions, short_text } from './request_actions';
+import type { RequestActions } from './request_actions';
 import { ask_add_request } from './prayer_note_pick';
-import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { ask_new_prayer_note } from './prayer_notes';
-import type { PrayerRequest } from './requests';
-import { type LinkedPerson, load_subjects, type Subject } from './subjects';
+import { SubjectMenu } from './subject_menu';
+import { load_subjects, type Subject } from './subjects';
 
 /** View type of the prayer overview. */
 export const PRAYER_VIEW_TYPE = 'journal-prayer-overview';
@@ -27,18 +27,26 @@ type Tab = 'due' | 'all' | 'ask' | 'answered';
 
 const TABS: readonly Tab[] = ['due', 'all', 'ask', 'answered'];
 
-/** Prayer overview: due and all subjects by list (tap = prayed, hold = menu), ask, answered. */
+/**
+ * Prayer overview: due subjects as name tiles (tap = detail with requests), all subjects as
+ * collapsible cards, ask, answered. Hold = card menu everywhere.
+ */
 export class PrayerView extends ItemView {
 	private tab: Tab = 'due';
 	private today = format_date(new Date());
 	private subjects: Subject[] = [];
 	private readonly answered: AnsweredTab;
 	private readonly ask: AskTab;
-	/** The open request menu; `silent` once replaced by another one. */
-	private request_menu: { menu: Menu | null; silent: boolean } | null = null;
+	private readonly menus: SubjectMenu;
+	private readonly all: AllTab;
 	/** Search text per tab; kept while the view is open. */
 	private readonly queries: Partial<Record<Tab, string>> = {};
 	private search_input: HTMLInputElement | null = null;
+	/** Path of the subject shown in detail in tab "due", or null for the tiles. */
+	private detail: string | null = null;
+	/** Unsaved impressions by note path; kept while the view is open. */
+	private readonly drafts = new Map<string, string>();
+	private impression_input: HTMLTextAreaElement | null = null;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -50,6 +58,11 @@ export class PrayerView extends ItemView {
 		super(leaf);
 		this.answered = new AnsweredTab(this.app, actions);
 		this.ask = new AskTab(this.app, actions);
+		this.menus = new SubjectMenu(this.app, settings, actions, (subject) => void this.toggle(subject));
+		this.all = new AllTab(this.app, settings, {
+			heading: (el, list) => this.render_heading(el, list),
+			menu: (subject, at) => void this.menus.show(subject, at),
+		});
 	}
 
 	getViewType(): string {
@@ -120,18 +133,24 @@ export class PrayerView extends ItemView {
 		const el = this.contentEl;
 		const refocus = this.search_input !== null && el.ownerDocument.activeElement === this.search_input;
 		this.search_input = null;
+		// Keep typing in the impression field when a reload redraws the view.
+		const impression = this.impression_input;
+		const refocus_impression = impression !== null && el.ownerDocument.activeElement === impression;
+		const caret = impression?.selectionStart ?? 0;
+		this.impression_input = null;
 		el.empty();
 		el.addClass('journal-prayer-overview');
-		this.render_tabs(el);
 		const tab = this.tab;
 		if (tab === 'due') {
-			const shown = this.subjects.filter((s) => s.due || s.prayed_today);
-			if (shown.length === 0) {
-				const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
-				el.createDiv({ cls: 'journal-prayer-empty', text: empty });
-			} else this.render_groups(el, shown);
+			const input = this.render_due(el);
+			this.impression_input = input;
+			if (refocus_impression && input) {
+				input.focus();
+				input.setSelectionRange(caret, caret);
+			}
 			return;
 		}
+		this.render_tabs(el);
 		if (tab === 'all' && this.subjects.length === 0) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_notes') });
 			return;
@@ -139,7 +158,7 @@ export class PrayerView extends ItemView {
 		const draw = (body: HTMLElement, query: string): void => {
 			if (tab === 'ask') this.ask.render(body, this.subjects, query);
 			else if (tab === 'answered') this.answered.render(body, this.subjects, query);
-			else this.render_groups(body, this.subjects.filter((s) => matches_query(search_texts(s), query)));
+			else this.all.render(body, this.subjects, query);
 		};
 		this.render_search(el, tab, refocus, draw);
 	}
@@ -160,16 +179,46 @@ export class PrayerView extends ItemView {
 		if (refocus) search.inputEl.focus();
 	}
 
-	/** Subjects grouped by list. */
-	private render_groups(el: HTMLElement, found: Subject[]): void {
-		if (found.length === 0) {
-			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_matches') });
-			return;
+	/** Tab "due": buttons, tabs and tiles of due and prayed subjects, or only the detail of one (returns its impression field). */
+	private render_due(el: HTMLElement): HTMLTextAreaElement | null {
+		const shown = this.subjects.filter((s) => s.due || s.prayed_today);
+		const ctx: DueContext = {
+			app: this.app,
+			heading: (parent, list) => this.render_heading(parent, list),
+			show: (subject) => {
+				this.detail = subject?.file.path ?? null;
+				this.render();
+				this.contentEl.scrollTop = 0;
+			},
+			toggle: (subject) => void this.toggle(subject),
+			menu: (subject, at) => this.menus.show(subject, at),
+			request_menu: (subject, request, at) => this.actions.show_request_menu(subject.file, request, at, () => {}),
+			draft: (subject) => this.drafts.get(subject.file.path) ?? '',
+			set_draft: (subject, text) => {
+				if (text === '') this.drafts.delete(subject.file.path);
+				else this.drafts.set(subject.file.path, text);
+			},
+			save_impression: (subject, text) => this.actions.add_impression(subject.file, text),
+		};
+		// The detail stays while its note exists, even if it is no longer due (e.g. paused).
+		const detail = this.subjects.find((s) => s.file.path === this.detail);
+		if (detail) {
+			return render_detail(el, detail, shown, ctx);
 		}
-		for (const group of group_by_list(found, (s) => s.list, this.settings().prayerLists)) {
-			this.render_heading(el, group.list);
-			for (const subject of group.items) this.render_card(el, subject);
+		this.detail = null;
+		this.render_tabs(el);
+		if (shown.length === 0) {
+			const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
+			el.createDiv({ cls: 'journal-prayer-empty', text: empty });
+			return null;
 		}
+		const grouped = load_grouped(this.app);
+		const switch_layout = (): void => {
+			save_grouped(this.app, !grouped);
+			this.render();
+		};
+		render_tiles(el, group_by_list(shown, (s) => s.list, this.settings().prayerLists), grouped, switch_layout, ctx);
+		return null;
 	}
 
 	/** Buttons for a new prayer note and a new request, then the tab buttons. */
@@ -186,7 +235,7 @@ export class PrayerView extends ItemView {
 			button.addEventListener('click', run);
 		}
 		const bar = el.createDiv({ cls: 'journal-prayer-tabs' });
-		const open = this.subjects.filter((s) => s.due && !s.prayed_today).length;
+		const open = this.subjects.filter(is_open_today).length;
 		const tabs: [Tab, string][] = [
 			['due', t('prayer.view.due', { count: open })],
 			['all', t('prayer.view.all')],
@@ -198,6 +247,7 @@ export class PrayerView extends ItemView {
 			button.toggleClass('is-active', tab === this.tab);
 			button.addEventListener('click', () => {
 				this.tab = tab;
+				this.detail = null;
 				this.render();
 			});
 		}
@@ -237,141 +287,11 @@ export class PrayerView extends ItemView {
 		await this.save_settings();
 	}
 
-	/** One subject: title, state, linked person and requests to ask (tab "all"), open requests. */
-	private render_card(el: HTMLElement, subject: Subject): void {
-		const card = el.createDiv({ cls: 'journal-prayer-card' });
-		card.toggleClass('is-done', subject.prayed_today);
-		card.toggleClass('is-paused', subject.paused);
-		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
-		setIcon(head.createSpan({ cls: 'journal-prayer-card-check' }), subject.prayed_today ? 'check-circle-2' : 'circle');
-		head.createSpan({ cls: 'journal-prayer-card-title', text: subject.title });
-		head.createSpan({ cls: 'journal-prayer-card-state', text: this.state_text(subject) });
-		if (this.tab === 'all' && subject.person) this.render_person(card, subject, subject.person);
-		if (subject.open.length > 0) {
-			const list = card.createEl('ul', { cls: 'journal-prayer-card-requests' });
-			for (const request of subject.open) {
-				const li = list.createEl('li', { text: request.text });
-				if (request.deadline) {
-					const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
-					li.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
-				}
-			}
-		}
-		if (this.tab === 'all') {
-			for (const request of subject.asks) {
-				const row = card.createDiv({ cls: 'journal-prayer-card-ask' });
-				setIcon(row.createSpan({ cls: 'journal-prayer-card-person-icon' }), ask_icon());
-				row.createSpan({ text: t('prayer.view.ask_hint', { text: request.text }) });
-			}
-		}
-		on_press(
-			card,
-			() => void this.toggle(subject),
-			(at) => this.show_menu(subject, at),
-		);
-	}
-
-	/** Linked person below the title; tap opens the person's note, hold shows the card menu. */
-	private render_person(card: HTMLElement, subject: Subject, person: LinkedPerson): void {
-		const row = card.createDiv({ cls: 'journal-prayer-card-person' });
-		row.toggleClass('is-unresolved', person.target === null);
-		setIcon(row.createSpan({ cls: 'journal-prayer-card-person-icon' }), person.target ? 'link' : 'unlink');
-		const name = row.createSpan({ cls: 'journal-prayer-card-person-name', text: person.name });
-		const target = person.target;
-		if (!target) return;
-		// Keep presses on the name away from the card (tap there = prayed).
-		for (const type of ['pointerdown', 'click', 'contextmenu'] as const)
-			name.addEventListener(type, (evt) => evt.stopPropagation());
-		on_press(
-			name,
-			() => void this.app.workspace.getLeaf('tab').openFile(target),
-			(at) => this.show_menu(subject, at),
-		);
-	}
-
-	/** Short state: prayed today, due, or the next due date. */
-	private state_text(subject: Subject): string {
-		if (subject.prayed_today) return t('prayer.view.prayed_today');
-		if (subject.paused) return t('prayer.view.paused');
-		if (subject.due) return t('prayer.view.due_now');
-		return subject.next ? display_date(subject.next, getLanguage(), { day: 'numeric', month: 'short' }) : '';
-	}
-
 	/** Log a prayer or take it back, then reload. */
 	private async toggle(subject: Subject): Promise<void> {
 		await this.log.toggle(subject.file, this.today, subject.prayed_today);
 		await this.reload();
 	}
-
-	/** Menu of a subject. */
-	private show_menu(subject: Subject, at: PressPoint): Menu {
-		const menu = new Menu();
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.add_request'))
-				.setIcon('plus')
-				.onClick(() => this.actions.ask_add(subject.file)),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.edit_note'))
-				.setIcon('pencil')
-				.onClick(() => ask_edit_prayer_note(this.app, this.settings(), subject.file, subject.person)),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t(subject.note_paused ? 'prayer.view.resume' : 'prayer.view.pause'))
-				.setIcon(subject.note_paused ? 'play' : 'pause')
-				.onClick(() => void write_prayer_note_changes(this.app, subject.file, { paused: !subject.note_paused })),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.open_note'))
-				.setIcon('file-text')
-				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
-		);
-		if (subject.open.length > 0) menu.addSeparator();
-		for (const request of subject.open) {
-			menu.addItem((item) =>
-				item
-					.setTitle(t('prayer.view.request_more', { text: short_text(request.text) }))
-					.setIcon('list-checks')
-					.onClick((evt) => this.open_request_menu(subject, request, at, evt)),
-			);
-		}
-		menu.showAtPosition(at);
-		return menu;
-	}
-
-	/**
-	 * Request menu above the card menu. Obsidian closes the card menu on every item click, so it is
-	 * shown again right away behind the request menu; it stays when the request menu is dismissed and
-	 * closes when an item is chosen. Only one request menu is open: an older one closes silently.
-	 */
-	private open_request_menu(subject: Subject, request: PrayerRequest, at: PressPoint, evt: MouseEvent | KeyboardEvent): void {
-		const previous = this.request_menu;
-		if (previous) {
-			previous.silent = true;
-			previous.menu?.hide();
-		}
-		const pos = evt instanceof MouseEvent && (evt.clientX || evt.clientY) ? { x: evt.clientX, y: evt.clientY } : at;
-		const behind = this.show_menu(subject, at);
-		// Opened after the card menu, so it lies on top.
-		window.setTimeout(() => {
-			const handle: { menu: Menu | null; silent: boolean } = { menu: null, silent: false };
-			handle.menu = this.actions.show_request_menu(subject.file, request, pos, (keep) => {
-				if (handle.silent) return;
-				if (this.request_menu === handle) this.request_menu = null;
-				if (!keep) behind.hide();
-			});
-			this.request_menu = handle;
-		}, 0);
-	}
-}
-
-/** Texts the search of tab "all" looks at: title, person, open requests and requests to ask. */
-function search_texts(subject: Subject): string[] {
-	return [subject.title, subject.person?.name ?? '', ...subject.open.map((r) => r.text), ...subject.asks.map((r) => r.text)];
 }
 
 /** Open the prayer overview in a tab, reusing an open one. */
