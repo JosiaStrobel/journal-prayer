@@ -1,7 +1,7 @@
 import { type App, Modal, Setting, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { format_cycle, parse_cycle } from './cycle';
-import { note_title, NoteSuggest } from './note_suggest';
+import { note_title, NoteSuggest, type PersonFilter } from './note_suggest';
 
 /** Values entered in the new-prayer-note dialog. */
 export interface NewPrayerInput {
@@ -20,13 +20,13 @@ export class NewPrayerModal extends Modal {
 	private cycle: string;
 	private submitted = false;
 
-	/** `on_done` is called once on submit; `is_prayer_note` keeps prayer notes out of the person suggestions. */
+	/** `on_done` is called once on submit; `person_filter` decides the person suggestions. */
 	constructor(
 		app: App,
 		private readonly lists: readonly string[],
 		default_cycle: string,
 		person: TFile | null,
-		private readonly is_prayer_note: (file: TFile) => boolean,
+		private readonly person_filter: PersonFilter,
 		private readonly on_done: (input: NewPrayerInput) => void,
 	) {
 		super(app);
@@ -56,7 +56,7 @@ export class NewPrayerModal extends Modal {
 					// Typing after a pick drops the person unless the title still matches.
 					if (this.person && value !== note_title(this.app, this.person)) this.person = null;
 				});
-				new NoteSuggest(this.app, search.inputEl, this.is_prayer_note, (file) => {
+				new NoteSuggest(this.app, search.inputEl, this.person_filter, (file) => {
 					this.person = file;
 					if (name_input && this.name.trim() === '') {
 						this.name = note_title(this.app, file);

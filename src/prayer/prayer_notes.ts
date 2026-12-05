@@ -4,7 +4,7 @@ import type { PluginSettings } from '../settings';
 import { insert_list_item } from '../shared/frontmatter_lines';
 import { ensure_folder } from '../shared/vault';
 import { type NewPrayerInput, NewPrayerModal } from './new_prayer_modal';
-import { note_title, person_link } from './note_suggest';
+import { note_title, type PersonFilter, person_link } from './note_suggest';
 import { prayer_file_name, unique_name } from './note_name';
 import { PRAYER_SCHEMA_VERSION, prayer_note_text } from './prayer_note';
 
@@ -22,6 +22,11 @@ export function is_prayer_note(app: App, settings: PluginSettings, file: TFile):
 	return in_prayer_folder(settings, file) && typeof schema === 'number' && schema <= PRAYER_SCHEMA_VERSION;
 }
 
+/** Person search of the settings: no prayer notes, notes with the person tag first. */
+export function person_filter(settings: PluginSettings): PersonFilter {
+	return { exclude: (file) => in_prayer_folder(settings, file), tag: settings.personTag };
+}
+
 /** True if the note is a MOC Tree folder note. */
 export function is_folder_note(app: App, file: TFile): boolean {
 	return app.metadataCache.getFileCache(file)?.frontmatter?.[CHILDREN] !== undefined;
@@ -34,7 +39,7 @@ export function ask_new_prayer_note(app: App, settings: PluginSettings, person: 
 		settings.prayerLists,
 		settings.prayerCycle,
 		person,
-		(file) => in_prayer_folder(settings, file),
+		person_filter(settings),
 		(input) => void create_prayer_note(app, settings, input),
 	).open();
 }

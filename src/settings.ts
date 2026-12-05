@@ -1,4 +1,5 @@
 import { format_cycle, parse_cycle } from './prayer/cycle';
+import { clean_tag } from './prayer/note_search';
 
 /** Current version of the stored settings format. */
 export const SETTINGS_SCHEMA_VERSION = 1;
@@ -27,6 +28,8 @@ export interface PluginSettings {
 	prayerLogFolder: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
 	prayerMocNote: string;
+	/** Tag of person notes (without `#`), listed first in the person search; empty = off. */
+	personTag: string;
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -52,6 +55,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerCycle: '1w',
 	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
+	personTag: 'person',
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -122,6 +126,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	const cycle = parse_cycle(raw.prayerCycle);
 	if (cycle) settings.prayerCycle = format_cycle(cycle);
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
+	if (typeof raw.personTag === 'string') settings.personTag = clean_tag(raw.personTag) ?? settings.personTag;
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}

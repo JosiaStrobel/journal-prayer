@@ -65,6 +65,13 @@ describe('prayer settings', () => {
 		expect(settings.prayerMocNote).toBe('prayer/Gebet.md');
 	});
 
+	it('cleans the person tag; empty turns it off, inner spaces are invalid', () => {
+		expect(parse_settings({}).personTag).toBe('person');
+		expect(parse_settings({ personTag: ' #Leute ' }).personTag).toBe('Leute');
+		expect(parse_settings({ personTag: '' }).personTag).toBe('');
+		expect(parse_settings({ personTag: 'per son' }).personTag).toBe('person');
+	});
+
 	it('validates the list names', () => {
 		expect(parse_names([' Familie ', 'Familie', '', 3, 'Mission'], [])).toEqual(['Familie', 'Mission']);
 		expect(parse_names('x', ['A'])).toEqual(['A']);

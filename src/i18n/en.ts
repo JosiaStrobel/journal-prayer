@@ -58,6 +58,8 @@ const en = {
 	'settings.prayer_cycle.desc': 'For new prayer notes: 1d, 3d, 1w, 2w, 1m or weekdays like "mon, thu".',
 	'settings.prayer_moc.name': 'Folder note for prayer',
 	'settings.prayer_moc.desc': 'Optional MOC Tree folder note; new prayer notes are added to its children.',
+	'settings.person_tag.name': 'Person tag',
+	'settings.person_tag.desc': 'Notes with this tag come first when picking a person; empty = off.',
 	'settings.prayer_lists.heading': 'Prayer lists',
 	'settings.prayer_lists.desc': 'Groups in the prayer overview, in this order.',
 	'settings.prayer_lists.empty': 'No prayer lists.',

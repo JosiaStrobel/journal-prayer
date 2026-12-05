@@ -138,6 +138,16 @@ export class SettingsTab extends PluginSettingTab {
 							filter: (file) => this.app.metadataCache.getFileCache(file)?.frontmatter?.children !== undefined,
 						},
 					},
+					{
+						name: t('settings.person_tag.name'),
+						desc: t('settings.person_tag.desc'),
+						control: {
+							type: 'text',
+							key: 'personTag',
+							defaultValue: DEFAULT_SETTINGS.personTag,
+							placeholder: DEFAULT_SETTINGS.personTag,
+						},
+					},
 					{ name: t('settings.prayer_lists.heading'), desc: t('settings.prayer_lists.desc') },
 				],
 			},

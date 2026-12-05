@@ -1,4 +1,5 @@
-import { AbstractInputSuggest, type App, type TFile } from 'obsidian';
+import { AbstractInputSuggest, type App, getAllTags, type TFile } from 'obsidian';
+import { search_notes, type SearchCandidate } from './note_search';
 
 /** Shown name of a note: `title` from the frontmatter, else the file name. */
 export function note_title(app: App, file: TFile): string {
@@ -6,28 +7,28 @@ export function note_title(app: App, file: TFile): string {
 	return typeof title === 'string' && title.trim() !== '' ? title.trim() : file.basename;
 }
 
-/** Names a note can be found by: title, aliases and file name, in lower case. */
-function search_names(app: App, file: TFile): string[] {
-	const front: Record<string, unknown> | undefined = app.metadataCache.getFileCache(file)?.frontmatter;
-	const aliases: unknown = front?.aliases;
-	const list = Array.isArray(aliases) ? aliases : typeof aliases === 'string' ? [aliases] : [];
-	const names = [note_title(app, file), file.basename, ...list.filter((a): a is string => typeof a === 'string')];
-	return names.map((n) => n.toLowerCase());
+/** Which notes the person search offers: `exclude` drops notes, `tag` (without `#`) ranks first. */
+export interface PersonFilter {
+	exclude: (file: TFile) => boolean;
+	tag: string;
 }
 
-const MAX_SUGGESTIONS = 20;
+/** A note with its names (title, aliases, file name) and tags for the search. */
+function candidate(app: App, file: TFile): SearchCandidate<TFile> {
+	const cache = app.metadataCache.getFileCache(file);
+	const aliases: unknown = cache?.frontmatter?.aliases;
+	const list = Array.isArray(aliases) ? aliases : typeof aliases === 'string' ? [aliases] : [];
+	const title = note_title(app, file);
+	const names = [title, file.basename, ...list.filter((a): a is string => typeof a === 'string')];
+	return { item: file, title, names, tags: cache ? (getAllTags(cache) ?? []) : [] };
+}
 
-/** Notes whose title, aliases or file name contain the query (case ignored), at most `max`. */
-export function find_notes(app: App, query: string, exclude: (file: TFile) => boolean, max = MAX_SUGGESTIONS): TFile[] {
-	const q = query.trim().toLowerCase();
-	if (q === '') return [];
-	const result: TFile[] = [];
-	for (const file of app.vault.getMarkdownFiles()) {
-		if (exclude(file) || !search_names(app, file).some((n) => n.includes(q))) continue;
-		result.push(file);
-		if (result.length >= max) break;
-	}
-	return result;
+const MAX_SUGGESTIONS = 50;
+
+/** Person notes for a query, tagged ones first; an empty query lists the tagged notes. */
+export function find_notes(app: App, query: string, filter: PersonFilter): TFile[] {
+	const files = app.vault.getMarkdownFiles().filter((f) => !filter.exclude(f));
+	return search_notes(files.map((f) => candidate(app, f)), query, filter.tag, MAX_SUGGESTIONS);
 }
 
 /** Link text for a person note: `title` as display text when it differs from the file name. */
@@ -36,19 +37,19 @@ export function person_link(app: App, person: TFile, source_path: string): strin
 	return app.fileManager.generateMarkdownLink(person, source_path, undefined, title === person.basename ? undefined : title);
 }
 
-/** Suggestions of notes by title, aliases and file name for a text field. */
+/** Suggestions of person notes by title, aliases and file name for a text field. */
 export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	constructor(
 		app: App,
 		input: HTMLInputElement,
-		private readonly exclude: (file: TFile) => boolean,
+		private readonly filter: PersonFilter,
 		private readonly on_pick: (file: TFile) => void,
 	) {
 		super(app, input);
 	}
 
 	protected getSuggestions(query: string): TFile[] {
-		return find_notes(this.app, query, this.exclude);
+		return find_notes(this.app, query, this.filter);
 	}
 
 	renderSuggestion(file: TFile, el: HTMLElement): void {

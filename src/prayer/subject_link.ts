@@ -2,22 +2,22 @@ import { type App, Notice, SuggestModal, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { set_scalar } from '../shared/frontmatter_lines';
-import { find_notes, note_title, person_link } from './note_suggest';
-import { add_child, in_prayer_folder, is_folder_note } from './prayer_notes';
+import { find_notes, note_title, type PersonFilter, person_link } from './note_suggest';
+import { add_child, is_folder_note, person_filter } from './prayer_notes';
 
 /** Frontmatter key of the link to the person's note. */
 const SUBJECT_KEY = 'prayer-subject';
 
 /** Pick a person note for a prayer note and link it. */
 export function ask_link_person(app: App, settings: PluginSettings, file: TFile): void {
-	new PersonSuggestModal(app, (f) => in_prayer_folder(settings, f), (person) => void link_person(app, file, person)).open();
+	new PersonSuggestModal(app, person_filter(settings), (person) => void link_person(app, file, person)).open();
 }
 
-/** List of notes by title, aliases and file name; picking one calls `on_pick`. */
+/** List of person notes (tagged first, empty query = tagged only); picking one calls `on_pick`. */
 class PersonSuggestModal extends SuggestModal<TFile> {
 	constructor(
 		app: App,
-		private readonly exclude: (file: TFile) => boolean,
+		private readonly filter: PersonFilter,
 		private readonly on_pick: (file: TFile) => void,
 	) {
 		super(app);
@@ -27,7 +27,7 @@ class PersonSuggestModal extends SuggestModal<TFile> {
 	}
 
 	getSuggestions(query: string): TFile[] {
-		return find_notes(this.app, query, this.exclude);
+		return find_notes(this.app, query, this.filter);
 	}
 
 	renderSuggestion(file: TFile, el: HTMLElement): void {

@@ -131,6 +131,12 @@ zeilenweise (vorhandener Wert wird ersetzt, unsichere Form → nicht schreiben, 
 Anlegen). Ist die Person eine MOC-Ordnernotiz, kommt die Gebets-Notiz in deren `children`. Beim
 Ersetzen bleibt ein Eintrag in den `children` der alten Person stehen (selten, von Hand entfernen).
 
+**Tag für Personen (2026-12-05):** Einstellung `personTag` (Standard `person`, leer = aus). In der
+Personenauswahl („Link person“ und Feld „Person“ beim Anlegen) stehen Notizen mit dem Tag (auch
+verschachtelt, `person/familie`) oben, dann die übrigen Treffer, je Gruppe nach Titel; nur sortiert,
+nicht gefiltert, damit noch nicht getaggte Personen auffindbar bleiben. Leere Suche zeigt die
+getaggten Personen (Tablet ohne Tastatur). Das Plugin setzt den Tag nie selbst.
+
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
 Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
@@ -262,6 +268,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | Abschnitte (ID, Überschrift, Hinweistext) | siehe Tabelle oben |
 | `prayerFolder` | `prayer` |
 | `prayerMocNote` | leer |
+| `personTag` | `person` |
 | Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
 | Standard-Zyklus | `1w` |
 | `prayerLogFolder` | `prayer-log` |
@@ -321,6 +328,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       Test-Vault, `git diff` prüfen.
 11. Person nachträglich verknüpfen (siehe „Person nachträglich verknüpfen“): Suche als Funktion aus
     `note_suggest.ts`, Auswahlfenster, Menüeintrag, i18n.
+12. Tag für Personen: reine Such-/Sortierfunktion `note_search.ts` mit Tests, Einstellung `personTag`.
 
 ## Offen
 

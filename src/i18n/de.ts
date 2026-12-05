@@ -60,6 +60,8 @@ const de: Messages = {
 	'settings.prayer_cycle.desc': 'Für neue Gebets-Notizen: 1d, 3d, 1w, 2w, 1m oder Wochentage wie „mon, thu“.',
 	'settings.prayer_moc.name': 'Ordnernotiz für Gebet',
 	'settings.prayer_moc.desc': 'Optionale Ordnernotiz von MOC Tree; neue Gebets-Notizen kommen in ihre children.',
+	'settings.person_tag.name': 'Tag für Personen',
+	'settings.person_tag.desc': 'Notizen mit diesem Tag stehen bei der Personenauswahl oben; leer = aus.',
 	'settings.prayer_lists.heading': 'Gebets-Listen',
 	'settings.prayer_lists.desc': 'Gruppen in der Gebetsübersicht, in dieser Reihenfolge.',
 	'settings.prayer_lists.empty': 'Keine Gebets-Listen.',
