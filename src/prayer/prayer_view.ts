@@ -7,6 +7,7 @@ import { group_by_list, sort_answered } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
 import { type RequestActions, short_text } from './request_actions';
 import type { PrayerRequest } from './requests';
+import { ask_link_person } from './subject_link';
 import { load_subjects, type Subject } from './subjects';
 
 /** View type of the prayer overview. */
@@ -182,6 +183,12 @@ export class PrayerView extends ItemView {
 				.setTitle(t('prayer.view.add_request'))
 				.setIcon('plus')
 				.onClick(() => this.actions.ask_add(subject.file)),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.link_person'))
+				.setIcon('user')
+				.onClick(() => ask_link_person(this.app, this.settings(), subject.file)),
 		);
 		if (subject.open.length > 0) menu.addSeparator();
 		for (const request of subject.open) {

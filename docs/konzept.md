@@ -123,6 +123,14 @@ unverändert, keine Ordner mit nur einem Eintrag, Themen ohne Person passen ins 
 MOC-Ordnernotiz, Standard leer). Ist sie gesetzt, kommt jede neue Gebets-Notiz zusätzlich in deren
 `children` (zeilenweise), damit Themen ohne Person in MOC Tree keine Waisen sind.
 
+**Person nachträglich verknüpfen (2026-12-05):** nur Eintrag „Link person“ im Menü der Karte
+(Übersicht), kein Befehl. Auswahlliste der Notizen nach
+Titel, Aliassen und Dateiname (`SuggestModal`, ohne Gebets-Notizen). Schreibt `prayer-subject`
+zeilenweise (vorhandener Wert wird ersetzt, unsichere Form → nicht schreiben, Hinweis); Link per
+`generateMarkdownLink`, mit `title` als Anzeigetext, wenn er vom Dateinamen abweicht (auch beim
+Anlegen). Ist die Person eine MOC-Ordnernotiz, kommt die Gebets-Notiz in deren `children`. Beim
+Ersetzen bleibt ein Eintrag in den `children` der alten Person stehen (selten, von Hand entfernen).
+
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
 Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
@@ -311,6 +319,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
     - 10a Backup lesen und Notiz-/Protokolltext bauen (reine Funktionen, pytest mit erfundenen
       Beispielen); 10b Schreiben in den Vault (Trockenlauf, Bericht, Suffixe); 10c Probelauf im
       Test-Vault, `git diff` prüfen.
+11. Person nachträglich verknüpfen (siehe „Person nachträglich verknüpfen“): Suche als Funktion aus
+    `note_suggest.ts`, Auswahlfenster, Menüeintrag, i18n.
 
 ## Offen
 

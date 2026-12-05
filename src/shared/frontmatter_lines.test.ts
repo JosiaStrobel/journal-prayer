@@ -165,6 +165,14 @@ describe('set_scalar', () => {
 		expect(set_scalar('---\ntitle: A\n---\n', 'title', 'B')).toBe('---\ntitle: B\n---\n');
 	});
 
+	it('writes and replaces wiki links quoted (prayer-subject)', () => {
+		const note = '---\ntitle: "Gebet: Anna"\nprayer-schema: 1\n---\n- [ ] x\n';
+		const linked = set_scalar(note, 'prayer-subject', '[[2026111113190001|Anna]]');
+		expect(linked).toBe('---\ntitle: "Gebet: Anna"\nprayer-schema: 1\nprayer-subject: "[[2026111113190001|Anna]]"\n---\n- [ ] x\n');
+		expect(set_scalar(linked!, 'prayer-subject', '[[Ben]]')).toBe(linked!.replace('[[2026111113190001|Anna]]', '[[Ben]]'));
+		expect(set_scalar('---\nprayer-subject: [[Anna]]\n---\n', 'prayer-subject', '[[Ben]]')).toBeNull();
+	});
+
 	it('fills an empty value and creates missing keys', () => {
 		expect(set_scalar('---\ntitle:\n---\n', 'title', 'A')).toBe('---\ntitle: A\n---\n');
 		expect(set_scalar('Body', 'title', 'A')).toBe('---\ntitle: A\n---\nBody');

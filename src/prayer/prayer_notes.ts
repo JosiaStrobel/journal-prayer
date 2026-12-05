@@ -4,7 +4,7 @@ import type { PluginSettings } from '../settings';
 import { insert_list_item } from '../shared/frontmatter_lines';
 import { ensure_folder } from '../shared/vault';
 import { type NewPrayerInput, NewPrayerModal } from './new_prayer_modal';
-import { note_title } from './note_suggest';
+import { note_title, person_link } from './note_suggest';
 import { prayer_file_name, unique_name } from './note_name';
 import { PRAYER_SCHEMA_VERSION, prayer_note_text } from './prayer_note';
 
@@ -23,7 +23,7 @@ export function is_prayer_note(app: App, settings: PluginSettings, file: TFile):
 }
 
 /** True if the note is a MOC Tree folder note. */
-function is_folder_note(app: App, file: TFile): boolean {
+export function is_folder_note(app: App, file: TFile): boolean {
 	return app.metadataCache.getFileCache(file)?.frontmatter?.[CHILDREN] !== undefined;
 }
 
@@ -47,7 +47,7 @@ async function create_prayer_note(app: App, settings: PluginSettings, input: New
 		app.metadataCache.getFirstLinkpathDest(name, '') !== null ||
 		app.vault.getAbstractFileByPath(`${folder}/${name}.md`) !== null;
 	const path = `${folder}/${unique_name(prayer_file_name(input.name), is_taken)}.md`;
-	const subject = input.person ? app.fileManager.generateMarkdownLink(input.person, path) : null;
+	const subject = input.person ? person_link(app, input.person, path) : null;
 	const title = t('prayer.note_title', { name: input.name });
 	const text = prayer_note_text({ title, subject, list: input.list, cycle: input.cycle });
 	let file: TFile;
@@ -73,7 +73,7 @@ function moc_targets(app: App, settings: PluginSettings, person: TFile | null): 
 }
 
 /** Append `[[<file>]]` to a folder note's `children`, line by line; skip with a notice if unsafe. */
-async function add_child(app: App, target: TFile, file: TFile): Promise<void> {
+export async function add_child(app: App, target: TFile, file: TFile): Promise<void> {
 	const link = `[[${file.basename}]]`;
 	let skipped = false;
 	try {

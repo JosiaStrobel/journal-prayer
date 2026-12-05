@@ -48,6 +48,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 10a `tools/prayermate_backup.py` (Backup lesen, Notiz-/Protokolltext), pytest
   - [x] 10b `tools/prayermate_import.py` (Trockenlauf, Suffixe, Bericht), pytest
   - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import in `josias_notes` (39 Notizen + `prayer-log/prayer-mate.md`, dort noch nicht committet)
+- Teilschritt 11 (Person nachträglich verknüpfen, abgestimmt 2026-12-05):
+  - [x] Menüeintrag der Karte (kein Befehl), Auswahlfenster (`src/prayer/subject_link.ts`); Suche als `find_notes`, Link mit `title` als Anzeigetext (auch beim Anlegen) – Desktop getestet
 
 ## Notizen zur Sitzung
 
@@ -68,7 +70,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, besonders Gedrückthalten in der Gebetsübersicht.
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, besonders Gedrückthalten in der Gebetsübersicht (auch „Link person“).
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt

@@ -17,6 +17,25 @@ function search_names(app: App, file: TFile): string[] {
 
 const MAX_SUGGESTIONS = 20;
 
+/** Notes whose title, aliases or file name contain the query (case ignored), at most `max`. */
+export function find_notes(app: App, query: string, exclude: (file: TFile) => boolean, max = MAX_SUGGESTIONS): TFile[] {
+	const q = query.trim().toLowerCase();
+	if (q === '') return [];
+	const result: TFile[] = [];
+	for (const file of app.vault.getMarkdownFiles()) {
+		if (exclude(file) || !search_names(app, file).some((n) => n.includes(q))) continue;
+		result.push(file);
+		if (result.length >= max) break;
+	}
+	return result;
+}
+
+/** Link text for a person note: `title` as display text when it differs from the file name. */
+export function person_link(app: App, person: TFile, source_path: string): string {
+	const title = note_title(app, person);
+	return app.fileManager.generateMarkdownLink(person, source_path, undefined, title === person.basename ? undefined : title);
+}
+
 /** Suggestions of notes by title, aliases and file name for a text field. */
 export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	constructor(
@@ -29,15 +48,7 @@ export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	}
 
 	protected getSuggestions(query: string): TFile[] {
-		const q = query.trim().toLowerCase();
-		if (q === '') return [];
-		const result: TFile[] = [];
-		for (const file of this.app.vault.getMarkdownFiles()) {
-			if (this.exclude(file) || !search_names(this.app, file).some((n) => n.includes(q))) continue;
-			result.push(file);
-			if (result.length >= MAX_SUGGESTIONS) break;
-		}
-		return result;
+		return find_notes(this.app, query, this.exclude);
 	}
 
 	renderSuggestion(file: TFile, el: HTMLElement): void {
