@@ -151,6 +151,20 @@ Karte (ersetzt „Link person“) öffnet ein Fenster (auf Mobile oben) mit Tite
   Textfeld (Wochentage); auch beim Anlegen. „Standard“ entfernt `prayer-cycle`.
 - Geschrieben werden nur geänderte Felder, zeilenweise; unsichere Form → nichts schreiben, Hinweis.
 
+**Anzeige-Name (2026-12-05):** In Menüs, Fenstertiteln und der Übersicht steht der Titel ohne das
+Präfix neuer Gebets-Notizen (`Gebet: `, `Prayer: ` – aus den Sprachdateien); in Notizen (Link in der
+Tagebuch-Zeile) bleibt der volle Titel.
+
+**Pausieren (abgestimmt 2026-12-05):** Pausierte Notizen sind nie fällig (nicht in „Due“, nicht in
+der Zahl), erscheinen in „All“ blass mit „Paused“ statt Datum; Anliegen bleiben in „Ask“/„Answered“.
+
+- **Notiz:** `prayer-paused: true` im Frontmatter (gilt auf allen Geräten); Menü der Karte
+  „Pause“/„Resume“, Schalter „Paused“ im Bearbeiten-Fenster. „Resume“ entfernt die Property.
+- **Liste:** Einstellung `pausedLists` (synchronisiert); Gedrückthalten/Rechtsklick auf die
+  Listen-Überschrift in „All“ → „Pause list“/„Resume list“, außerdem Schalter je Liste in den
+  Einstellungen (Umbenennen behält den Zustand). Überschrift blass mit „· Paused“. Auch Listen, die
+  nicht in den Einstellungen stehen (Import), lassen sich über die Überschrift pausieren.
+
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
 Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
@@ -179,7 +193,11 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Anliegen sichtbar. Tippen = „gebetet“ (Zeile ins Protokoll des Geräts), nochmal Tippen am selben
   Tag nimmt es zurück. Gedrückthalten bzw. Rechtsklick = Menü (Notiz öffnen; ab Teilschritt 6
   Anliegen hinzufügen, erhört abhaken). „Später erinnern“ zurückgestellt (2026-12-04).
-- **Alle:** nach Listen, auch nicht fällige.
+- **Alle:** nach Listen, auch nicht fällige. Suchfeld oben (2026-12-05): filtert beim Tippen nach
+  Titel, verknüpfter Person und Text offener bzw. Nachfrage-Anliegen; alle Wörter müssen vorkommen,
+  Groß-/Kleinschreibung und Akzente egal; Suchtext bleibt, solange die Ansicht offen ist.
+  Ebenso in „Ask“ und „Answered“ (eigener Suchtext je Tab): Anliegen-Text, Notizen darunter,
+  Titel und Person; in „Answered“ sind Bereiche während der Suche aufgeklappt (nicht gespeichert).
 - **Erhört:** alle `answered`-Anliegen nach Datum, mit Notiz zur Erhörung.
 
 **Anliegen und Erhörungen (abgestimmt 2026-12-04):**

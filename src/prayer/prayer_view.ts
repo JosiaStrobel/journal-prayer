@@ -1,4 +1,4 @@
-import { type App, debounce, getIcon, getLanguage, ItemView, Menu, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, getLanguage, ItemView, Menu, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { display_date, format_date } from '../shared/dates';
@@ -6,11 +6,11 @@ import { ask_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import { AnsweredTab } from './answered_tab';
 import { ask_count, AskTab } from './ask_tab';
-import { group_by_list } from './overview';
+import { group_by_list, matches_query } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
 import { type RequestActions, short_text } from './request_actions';
 import { ask_add_request } from './prayer_note_pick';
-import { ask_edit_prayer_note } from './edit_prayer_modal';
+import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { ask_new_prayer_note } from './prayer_notes';
 import type { PrayerRequest } from './requests';
 import { type LinkedPerson, load_subjects, type Subject } from './subjects';
@@ -36,10 +36,14 @@ export class PrayerView extends ItemView {
 	private readonly ask: AskTab;
 	/** The open request menu; `silent` once replaced by another one. */
 	private request_menu: { menu: Menu | null; silent: boolean } | null = null;
+	/** Search text per tab; kept while the view is open. */
+	private readonly queries: Partial<Record<Tab, string>> = {};
+	private search_input: HTMLInputElement | null = null;
 
 	constructor(
 		leaf: WorkspaceLeaf,
 		private readonly settings: () => PluginSettings,
+		private readonly save_settings: () => Promise<void>,
 		private readonly log: PrayerLogStore,
 		private readonly actions: RequestActions,
 	) {
@@ -95,6 +99,11 @@ export class PrayerView extends ItemView {
 		await super.setState(state, result);
 	}
 
+	/** Redraw after a settings change (e.g. paused lists). */
+	async refresh(): Promise<void> {
+		await this.reload();
+	}
+
 	/** Read prayer notes and logs again and redraw. */
 	private async reload(): Promise<void> {
 		this.today = format_date(new Date());
@@ -106,25 +115,59 @@ export class PrayerView extends ItemView {
 		this.render();
 	}
 
-	/** Draw tabs and groups. */
+	/** Draw tabs, the search field (all tabs but "due") and the tab's content. */
 	private render(): void {
 		const el = this.contentEl;
+		const refocus = this.search_input !== null && el.ownerDocument.activeElement === this.search_input;
+		this.search_input = null;
 		el.empty();
 		el.addClass('journal-prayer-overview');
-		if (this.tab === 'answered' || this.tab === 'ask') {
-			this.render_tabs(el);
-			(this.tab === 'ask' ? this.ask : this.answered).render(el, this.subjects);
-			return;
-		}
-		const shown = this.tab === 'due' ? this.subjects.filter((s) => s.due || s.prayed_today) : this.subjects;
 		this.render_tabs(el);
-		if (shown.length === 0) {
-			const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
-			el.createDiv({ cls: 'journal-prayer-empty', text: empty });
+		const tab = this.tab;
+		if (tab === 'due') {
+			const shown = this.subjects.filter((s) => s.due || s.prayed_today);
+			if (shown.length === 0) {
+				const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
+				el.createDiv({ cls: 'journal-prayer-empty', text: empty });
+			} else this.render_groups(el, shown);
 			return;
 		}
-		for (const group of group_by_list(shown, (s) => s.list, this.settings().prayerLists)) {
-			el.createEl('h4', { cls: 'journal-prayer-list-heading', text: group.list || t('prayer.view.no_list') });
+		if (tab === 'all' && this.subjects.length === 0) {
+			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_notes') });
+			return;
+		}
+		const draw = (body: HTMLElement, query: string): void => {
+			if (tab === 'ask') this.ask.render(body, this.subjects, query);
+			else if (tab === 'answered') this.answered.render(body, this.subjects, query);
+			else this.render_groups(body, this.subjects.filter((s) => matches_query(search_texts(s), query)));
+		};
+		this.render_search(el, tab, refocus, draw);
+	}
+
+	/** Search field above the content; typing redraws only the content, so the field keeps its focus. */
+	private render_search(el: HTMLElement, tab: Tab, refocus: boolean, draw: (body: HTMLElement, query: string) => void): void {
+		const search = new SearchComponent(el.createDiv({ cls: 'journal-prayer-search' }))
+			.setPlaceholder(t(tab === 'all' ? 'prayer.view.search_placeholder' : 'prayer.view.search_requests'))
+			.setValue(this.queries[tab] ?? '');
+		const body = el.createDiv();
+		search.onChange((value) => {
+			this.queries[tab] = value;
+			body.empty();
+			draw(body, value);
+		});
+		draw(body, this.queries[tab] ?? '');
+		this.search_input = search.inputEl;
+		if (refocus) search.inputEl.focus();
+	}
+
+	/** Subjects grouped by list. */
+	private render_groups(el: HTMLElement, found: Subject[]): void {
+		if (found.length === 0) {
+			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_matches') });
+			return;
+		}
+		for (const group of group_by_list(found, (s) => s.list, this.settings().prayerLists)) {
+			this.render_heading(el, group.list);
 			for (const subject of group.items) this.render_card(el, subject);
 		}
 	}
@@ -160,10 +203,45 @@ export class PrayerView extends ItemView {
 		}
 	}
 
+	/** List heading; in tab "all" holding it opens the menu to pause or resume the list. */
+	private render_heading(el: HTMLElement, list: string): void {
+		const heading = el.createEl('h4', { cls: 'journal-prayer-list-heading', text: list || t('prayer.view.no_list') });
+		if (list === '') return;
+		const paused = this.settings().pausedLists.includes(list);
+		if (paused) {
+			heading.addClass('is-paused');
+			heading.createSpan({ cls: 'journal-prayer-list-paused', text: ` · ${t('prayer.view.paused')}` });
+		}
+		if (this.tab !== 'all') return;
+		on_press(
+			heading,
+			() => {},
+			(at) => {
+				const menu = new Menu();
+				menu.addItem((item) =>
+					item
+						.setTitle(t(paused ? 'prayer.view.resume_list' : 'prayer.view.pause_list'))
+						.setIcon(paused ? 'play' : 'pause')
+						.onClick(() => void this.set_list_paused(list, !paused)),
+				);
+				menu.showAtPosition(at);
+			},
+		);
+	}
+
+	/** Pause or resume a whole list (settings); the view redraws after saving. */
+	private async set_list_paused(list: string, paused: boolean): Promise<void> {
+		const settings = this.settings();
+		const others = settings.pausedLists.filter((l) => l !== list);
+		settings.pausedLists = paused ? [...others, list] : others;
+		await this.save_settings();
+	}
+
 	/** One subject: title, state, linked person and requests to ask (tab "all"), open requests. */
 	private render_card(el: HTMLElement, subject: Subject): void {
 		const card = el.createDiv({ cls: 'journal-prayer-card' });
 		card.toggleClass('is-done', subject.prayed_today);
+		card.toggleClass('is-paused', subject.paused);
 		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
 		setIcon(head.createSpan({ cls: 'journal-prayer-card-check' }), subject.prayed_today ? 'check-circle-2' : 'circle');
 		head.createSpan({ cls: 'journal-prayer-card-title', text: subject.title });
@@ -214,6 +292,7 @@ export class PrayerView extends ItemView {
 	/** Short state: prayed today, due, or the next due date. */
 	private state_text(subject: Subject): string {
 		if (subject.prayed_today) return t('prayer.view.prayed_today');
+		if (subject.paused) return t('prayer.view.paused');
 		if (subject.due) return t('prayer.view.due_now');
 		return subject.next ? display_date(subject.next, getLanguage(), { day: 'numeric', month: 'short' }) : '';
 	}
@@ -229,12 +308,6 @@ export class PrayerView extends ItemView {
 		const menu = new Menu();
 		menu.addItem((item) =>
 			item
-				.setTitle(t('prayer.view.open_note'))
-				.setIcon('file-text')
-				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
-		);
-		menu.addItem((item) =>
-			item
 				.setTitle(t('prayer.view.add_request'))
 				.setIcon('plus')
 				.onClick(() => this.actions.ask_add(subject.file)),
@@ -244,6 +317,18 @@ export class PrayerView extends ItemView {
 				.setTitle(t('prayer.view.edit_note'))
 				.setIcon('pencil')
 				.onClick(() => ask_edit_prayer_note(this.app, this.settings(), subject.file, subject.person)),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t(subject.note_paused ? 'prayer.view.resume' : 'prayer.view.pause'))
+				.setIcon(subject.note_paused ? 'play' : 'pause')
+				.onClick(() => void write_prayer_note_changes(this.app, subject.file, { paused: !subject.note_paused })),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.open_note'))
+				.setIcon('file-text')
+				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
 		);
 		if (subject.open.length > 0) menu.addSeparator();
 		for (const request of subject.open) {
@@ -282,6 +367,11 @@ export class PrayerView extends ItemView {
 			this.request_menu = handle;
 		}, 0);
 	}
+}
+
+/** Texts the search of tab "all" looks at: title, person, open requests and requests to ask. */
+function search_texts(subject: Subject): string[] {
+	return [subject.title, subject.person?.name ?? '', ...subject.open.map((r) => r.text), ...subject.asks.map((r) => r.text)];
 }
 
 /** Open the prayer overview in a tab, reusing an open one. */

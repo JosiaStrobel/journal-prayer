@@ -26,7 +26,7 @@ export default class MainPlugin extends Plugin {
 		await this.load_settings();
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal));
-		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, this.prayer_log, this.requests));
+		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, () => this.save_settings(), this.prayer_log, this.requests));
 		this.addRibbonIcon(prayer_icon(), t('command.open_prayer_overview'), () => void open_prayer_view(this.app));
 		this.registerEditorExtension(journal_editor_extensions(this.journal));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.journal.schedule_clean_up()));
@@ -99,5 +99,8 @@ export default class MainPlugin extends Plugin {
 		await this.saveData(this.settings);
 		this.app.workspace.updateOptions();
 		this.ai_format.schedule();
+		for (const leaf of this.app.workspace.getLeavesOfType(PRAYER_VIEW_TYPE)) {
+			if (leaf.view instanceof PrayerView) void leaf.view.refresh();
+		}
 	}
 }

@@ -21,3 +21,11 @@ export function unique_name(base: string, is_taken: (name: string) => boolean): 
 	while (is_taken(`${base}_${n}`)) n++;
 	return `${base}_${n}`;
 }
+
+/** Title without one of the `prefixes` (e.g. `Gebet: `); unchanged if nothing would remain. */
+export function strip_title_prefix(title: string, prefixes: readonly string[]): string {
+	for (const prefix of prefixes) {
+		if (prefix !== '' && title.startsWith(prefix) && title.length > prefix.length) return title.slice(prefix.length).trim();
+	}
+	return title;
+}

@@ -153,6 +153,7 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 				['`prayer-subject`', 'optional link to the note of the person; topics have none'],
 				['`prayer-list`', `group in the overview, optional; configured order: ${lists}`],
 				['`prayer-cycle`', `how often it is due; missing or invalid → default \`${settings.prayerCycle}\``],
+				['`prayer-paused`', 'optional; `true` = never due (lists can also be paused in the settings)'],
 			],
 		),
 		'',

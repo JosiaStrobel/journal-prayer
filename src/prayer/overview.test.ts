@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { group_by_list, sort_answered } from './overview';
+import { group_by_list, matches_query, sort_answered } from './overview';
 
 describe('group_by_list', () => {
 	it('orders by settings, then other lists, then without list', () => {
@@ -31,5 +31,23 @@ describe('sort_answered', () => {
 			{ id: 'd', d: '2026-01-01' },
 		];
 		expect(sort_answered(items, (i) => i.d).map((i) => i.id)).toEqual(['c', 'a', 'd', 'b']);
+	});
+});
+
+describe('matches_query', () => {
+	const texts = ['Gebet: Anna Müller', 'Anna', 'Prüfung im Februar'];
+
+	it('matches all with an empty query', () => {
+		expect(matches_query(texts, '  ')).toBe(true);
+	});
+
+	it('ignores case and diacritics', () => {
+		expect(matches_query(texts, 'MULLER')).toBe(true);
+		expect(matches_query(texts, 'prufung')).toBe(true);
+	});
+
+	it('needs every word, in any of the texts', () => {
+		expect(matches_query(texts, 'anna februar')).toBe(true);
+		expect(matches_query(texts, 'anna mai')).toBe(false);
 	});
 });

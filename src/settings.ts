@@ -24,6 +24,8 @@ export interface PluginSettings {
 	prayerLists: string[];
 	/** Cycle of new prayer notes, e.g. `1w` or `mon, thu`. */
 	prayerCycle: string;
+	/** Prayer lists whose notes are never due (paused). */
+	pausedLists: string[];
 	/** Folder of the prayer logs (one file per device). */
 	prayerLogFolder: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerFolder: 'prayer',
 	prayerLists: ['Familie', 'Freunde', 'Gemeinde', 'Mission'],
 	prayerCycle: '1w',
+	pausedLists: [],
 	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
 	personTag: 'person',
@@ -109,6 +112,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 		...DEFAULT_SETTINGS,
 		sections: parse_sections(undefined),
 		prayerLists: [...DEFAULT_SETTINGS.prayerLists],
+		pausedLists: [],
 	};
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
@@ -120,6 +124,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 		settings.prayerFolder = clean_folder(raw.prayerFolder);
 	}
 	if (raw.prayerLists !== undefined) settings.prayerLists = parse_names(raw.prayerLists, DEFAULT_SETTINGS.prayerLists);
+	if (raw.pausedLists !== undefined) settings.pausedLists = parse_names(raw.pausedLists, []);
 	if (typeof raw.prayerLogFolder === 'string' && clean_folder(raw.prayerLogFolder) !== '') {
 		settings.prayerLogFolder = clean_folder(raw.prayerLogFolder);
 	}

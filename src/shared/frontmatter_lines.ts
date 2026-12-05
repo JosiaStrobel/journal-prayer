@@ -210,6 +210,19 @@ export function set_scalar(text: string, key: string, value: string): string | n
 	return save(doc);
 }
 
+/** Set a single-line value written as is (e.g. `true`); the caller passes valid plain YAML. */
+export function set_plain(text: string, key: string, raw: string): string | null {
+	const doc = load(text);
+	if (!doc) return null;
+	const block = find_key(doc, key);
+	if (block === null) return null;
+	if (!block) return append_entry(doc, [`${key}: ${raw}`]);
+	if (block.end !== block.line + 1) return null;
+	if (block.value.replace(/\s#.*$/, '').trim() === raw) return text;
+	doc.lines[block.line] = `${block.prefix} ${raw}`;
+	return save(doc);
+}
+
 /** Add `key: []` unless the key already exists (with any value). */
 export function add_empty_list(text: string, key: string): string | null {
 	const doc = load(text);

@@ -63,6 +63,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 14d Kartenmenü bleibt hinter dem Anliegen-Menü offen, nur ein Anliegen-Menü (`open_request_menu`) – Desktop getestet
 - Teilschritt 15 (Eigenschaften bearbeiten, abgestimmt 2026-12-05):
   - [x] `src/prayer/note_edit.ts` (`edit_prayer_note`, Tests), `prayer_fields.ts` (Person, Liste, Zyklus-Auswahl, auch beim Anlegen), `edit_prayer_modal.ts`; Menüeintrag „Edit prayer note …“ ersetzt „Link person“ (`subject_link.ts` entfernt) – Desktop getestet
+- [x] Kartenmenü-Reihenfolge: Add request, Edit prayer note, Open note – Desktop getestet
+- [x] Suchfeld in „All“, „Ask“, „Answered“ (`matches_query` in `overview.ts`, Tests; `request_search_texts`) – Desktop getestet
+- [x] Anzeige-Name ohne „Gebet: “ (`strip_title_prefix`, `prayer_name`) – Desktop getestet
+- [x] Pausieren von Notizen (`prayer-paused`, `set_plain` in `frontmatter_lines.ts`) und Listen (`pausedLists`, Überschrift, Einstellungen), `format.md` – Desktop getestet
 - [x] `add-prayer-request` mit Auswahl der Gebets-Notiz (`src/prayer/prayer_note_pick.ts`), Knöpfe „New prayer note“/„Add request“ in der Übersicht – Desktop getestet
 
 ## Notizen zur Sitzung

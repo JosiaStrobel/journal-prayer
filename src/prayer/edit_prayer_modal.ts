@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { format_cycle, parse_cycle } from './cycle';
 import { edit_prayer_note, type PrayerNoteChanges } from './note_edit';
-import { note_title, person_link } from './note_suggest';
+import { person_link, prayer_name } from './note_suggest';
 import { add_cycle_field, add_list_field, PersonField } from './prayer_fields';
 import { add_child, is_folder_note, person_filter } from './prayer_notes';
 import type { LinkedPerson } from './subjects';
@@ -15,13 +15,20 @@ interface Current {
 	/** Written cycle; empty = default cycle. */
 	cycle: string;
 	person: LinkedPerson | null;
+	paused: boolean;
 }
 
 /** Ask for new properties of a prayer note and write the changed ones. */
 export function ask_edit_prayer_note(app: App, settings: PluginSettings, file: TFile, person: LinkedPerson | null): void {
 	const front: Record<string, unknown> | undefined = app.metadataCache.getFileCache(file)?.frontmatter;
 	const text = (key: string): string => (typeof front?.[key] === 'string' ? front[key].trim() : '');
-	const current: Current = { title: text('title'), list: text('prayer-list'), cycle: text('prayer-cycle'), person };
+	const current: Current = {
+		title: text('title'),
+		list: text('prayer-list'),
+		cycle: text('prayer-cycle'),
+		person,
+		paused: front?.['prayer-paused'] === true,
+	};
 	new EditPrayerModal(app, settings, file, current).open();
 }
 
@@ -30,6 +37,7 @@ class EditPrayerModal extends Modal {
 	private title = '';
 	private list = '';
 	private cycle = '';
+	private paused = false;
 	private person_field: PersonField | null = null;
 	private submitted = false;
 
@@ -43,11 +51,12 @@ class EditPrayerModal extends Modal {
 		this.title = current.title;
 		this.list = current.list;
 		this.cycle = current.cycle;
+		this.paused = current.paused;
 	}
 
 	onOpen(): void {
 		this.containerEl.addClass('journal-prayer-top-modal');
-		this.setTitle(t('prayer.edit.title', { name: note_title(this.app, this.file) }));
+		this.setTitle(t('prayer.edit.title', { name: prayer_name(this.app, this.file) }));
 		new Setting(this.contentEl).setName(t('prayer.edit.note_title')).addText((text) =>
 			text
 				.setPlaceholder(this.file.basename)
@@ -58,6 +67,10 @@ class EditPrayerModal extends Modal {
 		this.person_field = new PersonField(this.app, this.contentEl, person_filter(this.settings), person?.target ?? null, person?.name ?? '');
 		add_list_field(this.contentEl, this.settings.prayerLists, this.list, (value) => (this.list = value));
 		add_cycle_field(this.contentEl, this.cycle, this.settings.prayerCycle, (value) => (this.cycle = value));
+		new Setting(this.contentEl)
+			.setName(t('prayer.edit.paused'))
+			.setDesc(t('prayer.edit.paused_desc'))
+			.addToggle((toggle) => toggle.setValue(this.paused).onChange((value) => (this.paused = value)));
 		new Setting(this.contentEl).addButton((button) =>
 			button
 				.setButtonText(t('prayer.edit.save'))
@@ -98,9 +111,10 @@ class EditPrayerModal extends Modal {
 			if (this.cycle.trim() !== '' && !cycle) return this.show_error(t('prayer.new.cycle_invalid'));
 			changes.cycle = cycle ? format_cycle(cycle) : '';
 		}
+		if (this.paused !== this.current.paused) changes.paused = this.paused;
 		this.submitted = true;
 		this.close();
-		void write_changes(this.app, this.file, changes, person);
+		void write_prayer_note_changes(this.app, this.file, changes, person);
 	}
 
 	/** Show a validation message below the inputs. */
@@ -111,7 +125,12 @@ class EditPrayerModal extends Modal {
 }
 
 /** Write the changes line-wise; a newly linked person that is a folder note gets the prayer note. */
-async function write_changes(app: App, file: TFile, changes: PrayerNoteChanges, person: TFile | null): Promise<void> {
+export async function write_prayer_note_changes(
+	app: App,
+	file: TFile,
+	changes: PrayerNoteChanges,
+	person: TFile | null = null,
+): Promise<void> {
 	let unsafe = false;
 	try {
 		const text = await app.vault.read(file);

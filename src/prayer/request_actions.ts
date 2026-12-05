@@ -4,7 +4,7 @@ import { type Journal, PRAYER_SECTION } from '../journal/journal';
 import { format_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { keep_menus_below } from '../views/menu_tooltips';
-import { note_title } from './note_suggest';
+import { note_title, prayer_name } from './note_suggest';
 import { DateModal } from './date_modal';
 import {
 	add_request,
@@ -39,7 +39,7 @@ export class RequestActions {
 		new TextModal(
 			this.app,
 			{
-				title: t('prayer.request.add_title', { name: note_title(this.app, file) }),
+				title: t('prayer.request.add_title', { name: prayer_name(this.app, file) }),
 				label: '',
 				placeholder: t('prayer.request.add_placeholder'),
 				button: t('prayer.request.add_button'),

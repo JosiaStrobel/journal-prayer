@@ -272,3 +272,17 @@
 .journal-prayer-is-hidden {
 	display: none;
 }
+
+.journal-prayer-search {
+	margin-bottom: var(--size-4-3);
+}
+
+.journal-prayer-card.is-paused,
+.journal-prayer-list-heading.is-paused {
+	opacity: 0.55;
+}
+
+.journal-prayer-list-paused {
+	font-weight: var(--font-normal);
+	color: var(--text-muted);
+}

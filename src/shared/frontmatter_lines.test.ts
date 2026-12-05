@@ -6,6 +6,7 @@ import {
 	remove_list_indices,
 	remove_list_item,
 	replace_list_item,
+	set_plain,
 	set_scalar,
 } from './frontmatter_lines';
 
@@ -224,5 +225,18 @@ describe('remove_list_indices', () => {
 		expect(remove_list_indices('---\naliases: [a, b, a]\n---\n', 'aliases', [2, 7])).toBe('---\naliases: [a, b]\n---\n');
 		const text = '---\naliases: [a]\n---\n';
 		expect(remove_list_indices(text, 'aliases', [5])).toBe(text);
+	});
+});
+
+describe('set_plain', () => {
+	it('writes the value unquoted, adds or replaces the key', () => {
+		expect(set_plain('---\na: 1\n---\n', 'b', 'true')).toBe('---\na: 1\nb: true\n---\n');
+		expect(set_plain('---\nb: false\n---\n', 'b', 'true')).toBe('---\nb: true\n---\n');
+	});
+
+	it('keeps an equal value with comment and refuses blocks', () => {
+		const text = '---\nb: true # x\n---\n';
+		expect(set_plain(text, 'b', 'true')).toBe(text);
+		expect(set_plain('---\nb:\n  - 1\n---\n', 'b', 'true')).toBeNull();
 	});
 });

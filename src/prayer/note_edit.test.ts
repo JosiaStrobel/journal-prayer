@@ -50,6 +50,12 @@ describe('edit_prayer_note', () => {
 		);
 	});
 
+	it('pauses and resumes', () => {
+		const paused = edit_prayer_note(NOTE, { paused: true }) ?? '';
+		expect(paused).toContain('other: 007\nprayer-paused: true\n---');
+		expect(edit_prayer_note(paused, { paused: false })).toBe(NOTE);
+	});
+
 	it('refuses unsafe forms', () => {
 		const text = '---\ntitle: X\nprayer-list:\n  - A\n  - B\n---\n';
 		expect(edit_prayer_note(text, { list: 'C' })).toBeNull();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prayer_file_name, unique_name } from './note_name';
+import { prayer_file_name, strip_title_prefix, unique_name } from './note_name';
 
 describe('prayer_file_name', () => {
 	it('builds lower case ASCII names', () => {
@@ -19,5 +19,19 @@ describe('unique_name', () => {
 		const taken = new Set(['prayer_anna', 'prayer_anna_2']);
 		expect(unique_name('prayer_anna', (n) => taken.has(n))).toBe('prayer_anna_3');
 		expect(unique_name('prayer_ben', (n) => taken.has(n))).toBe('prayer_ben');
+	});
+});
+
+describe('strip_title_prefix', () => {
+	const prefixes = ['Gebet: ', 'Prayer: '];
+
+	it('removes a known prefix', () => {
+		expect(strip_title_prefix('Gebet: Anna', prefixes)).toBe('Anna');
+		expect(strip_title_prefix('Prayer: Bob', prefixes)).toBe('Bob');
+	});
+
+	it('keeps other titles and a bare prefix', () => {
+		expect(strip_title_prefix('Gemeinde', prefixes)).toBe('Gemeinde');
+		expect(strip_title_prefix('Gebet: ', prefixes)).toBe('Gebet: ');
 	});
 });

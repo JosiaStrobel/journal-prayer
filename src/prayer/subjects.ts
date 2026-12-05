@@ -2,7 +2,7 @@ import { type App, normalizePath, type TFile } from 'obsidian';
 import type { PluginSettings } from '../settings';
 import { type Cycle, parse_cycle } from './cycle';
 import { is_due, next_due } from './due';
-import { note_title } from './note_suggest';
+import { note_title, prayer_name } from './note_suggest';
 import { PRAYER_SCHEMA_VERSION } from './prayer_note';
 import type { PrayerLogStore } from './prayer_log_store';
 import { is_active, needs_ask, parse_requests, type PrayerRequest } from './requests';
@@ -23,7 +23,11 @@ export interface Subject {
 	/** Last prayer before today, or null. */
 	last: string | null;
 	prayed_today: boolean;
-	/** Due today (before praying today). */
+	/** Paused by `prayer-paused: true` in the note. */
+	note_paused: boolean;
+	/** Paused by the note itself or its list; never due. */
+	paused: boolean;
+	/** Due today (before praying today); false while paused. */
 	due: boolean;
 	/** Next due date after the last prayer (today counts if prayed today); null = due now. */
 	next: string | null;
@@ -50,6 +54,11 @@ function linked_person(app: App, file: TFile, front: Record<string, unknown> | u
 	return typeof raw === 'string' && raw.trim() !== '' ? { name: raw.trim(), target: null } : null;
 }
 
+/** Texts a request search looks at: request text, its notes, title and person of the subject. */
+export function request_search_texts(subject: Subject, request: PrayerRequest): string[] {
+	return [request.text, ...request.notes, subject.title, subject.person?.name ?? ''];
+}
+
 /** Prayer notes with their state for `today`, sorted by title. */
 export async function load_subjects(
 	app: App,
@@ -72,10 +81,12 @@ export async function load_subjects(
 		const before = dates.filter((d) => d < today).sort();
 		const last = before[before.length - 1] ?? null;
 		const prayed_today = dates.includes(today);
+		const note_paused = front?.['prayer-paused'] === true;
+		const paused = note_paused || (list !== '' && settings.pausedLists.includes(list));
 		const requests = parse_requests((await app.vault.cachedRead(file)).split('\n'));
 		result.push({
 			file,
-			title: note_title(app, file),
+			title: prayer_name(app, file),
 			list,
 			cycle,
 			requests,
@@ -83,7 +94,9 @@ export async function load_subjects(
 			asks: requests.filter((r) => needs_ask(r, today)),
 			last,
 			prayed_today,
-			due: is_due(cycle, last, today),
+			note_paused,
+			paused,
+			due: !paused && is_due(cycle, last, today),
 			next: next_due(cycle, prayed_today ? today : last),
 			person: linked_person(app, file, front),
 		});

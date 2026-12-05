@@ -33,3 +33,15 @@ export function sort_answered<T>(items: readonly T[], date_of: (item: T) => stri
 		return da < db ? 1 : -1;
 	});
 }
+
+/** Lower case without diacritics, for searching (`Müller` → `muller`). */
+function fold(text: string): string {
+	return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/** True if every word of `query` occurs in one of the texts; an empty query matches all. */
+export function matches_query(texts: readonly string[], query: string): boolean {
+	const words = fold(query).split(/\s+/).filter((w) => w !== '');
+	const haystack = texts.map(fold);
+	return words.every((word) => haystack.some((text) => text.includes(word)));
+}

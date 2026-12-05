@@ -1,4 +1,4 @@
-import { remove_key, replace_list_item, set_scalar } from '../shared/frontmatter_lines';
+import { remove_key, replace_list_item, set_plain, set_scalar } from '../shared/frontmatter_lines';
 
 /** Changed properties of a prayer note; missing fields stay as they are. */
 export interface PrayerNoteChanges {
@@ -10,6 +10,8 @@ export interface PrayerNoteChanges {
 	list?: string;
 	/** Cycle in written form; empty removes `prayer-cycle` (default cycle applies). */
 	cycle?: string;
+	/** True writes `prayer-paused: true`, false removes it. */
+	paused?: boolean;
 }
 
 /** Set a scalar, or remove the key if `value` is empty or null. */
@@ -23,7 +25,7 @@ function set_or_remove(text: string, key: string, value: string | null): string 
  */
 export function edit_prayer_note(text: string, changes: PrayerNoteChanges): string | null {
 	const steps: ((current: string) => string | null)[] = [];
-	const { title, subject, list, cycle } = changes;
+	const { title, subject, list, cycle, paused } = changes;
 	if (title && title.next !== title.old) {
 		steps.push((s) => set_scalar(s, 'title', title.next));
 		if (title.old !== '') steps.push((s) => replace_list_item(s, 'aliases', title.old, title.next));
@@ -31,6 +33,7 @@ export function edit_prayer_note(text: string, changes: PrayerNoteChanges): stri
 	if (subject !== undefined) steps.push((s) => set_or_remove(s, 'prayer-subject', subject));
 	if (list !== undefined) steps.push((s) => set_or_remove(s, 'prayer-list', list));
 	if (cycle !== undefined) steps.push((s) => set_or_remove(s, 'prayer-cycle', cycle));
+	if (paused !== undefined) steps.push((s) => (paused ? set_plain(s, 'prayer-paused', 'true') : remove_key(s, 'prayer-paused')));
 	let current: string | null = text;
 	for (const step of steps) {
 		if (current === null) return null;

@@ -5,7 +5,8 @@ import { ask_icon } from '../views/icons';
 import { on_press } from '../views/press';
 import type { RequestActions } from './request_actions';
 import { ask_since, type PrayerRequest } from './requests';
-import type { Subject } from './subjects';
+import { matches_query } from './overview';
+import { request_search_texts, type Subject } from './subjects';
 
 /** A request to ask about with its subject. */
 interface AskItem {
@@ -37,11 +38,12 @@ export class AskTab {
 		private readonly actions: RequestActions,
 	) {}
 
-	/** Draw the cards, oldest first. */
-	render(el: HTMLElement, subjects: readonly Subject[]): void {
-		const items = sort_oldest(subjects.flatMap((subject) => subject.asks.map((request) => ({ subject, request }))));
+	/** Draw the cards matching `query`, oldest first. */
+	render(el: HTMLElement, subjects: readonly Subject[], query: string): void {
+		const all = subjects.flatMap((subject) => subject.asks.map((request) => ({ subject, request })));
+		const items = sort_oldest(all.filter((i) => matches_query(request_search_texts(i.subject, i.request), query)));
 		if (items.length === 0) {
-			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.none_ask') });
+			el.createDiv({ cls: 'journal-prayer-empty', text: t(all.length === 0 ? 'prayer.view.none_ask' : 'prayer.view.no_matches') });
 			return;
 		}
 		for (const item of items) this.render_card(el, item);

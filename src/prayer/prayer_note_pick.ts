@@ -1,7 +1,7 @@
 import { type App, SuggestModal, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
-import { note_title } from './note_suggest';
+import { note_title, prayer_name } from './note_suggest';
 import { is_prayer_note } from './prayer_notes';
 import type { RequestActions } from './request_actions';
 
@@ -44,7 +44,7 @@ class PrayerNoteSuggestModal extends SuggestModal<TFile> {
 	}
 
 	renderSuggestion(file: TFile, el: HTMLElement): void {
-		el.createDiv({ text: note_title(this.app, file) });
+		el.createDiv({ text: prayer_name(this.app, file) });
 	}
 
 	onChooseSuggestion(file: TFile): void {

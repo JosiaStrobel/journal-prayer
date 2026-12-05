@@ -2,11 +2,11 @@ import { type App, getLanguage, Menu, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { display_date } from '../shared/dates';
 import { on_press } from '../views/press';
-import { sort_answered } from './overview';
+import { matches_query, sort_answered } from './overview';
 import type { ClosedState } from './request_edit';
 import type { RequestActions } from './request_actions';
 import type { PrayerRequest } from './requests';
-import type { Subject } from './subjects';
+import { request_search_texts, type Subject } from './subjects';
 
 /** Local-storage key of the collapsed sections; per device, not in the synced data.json. */
 const KEY = 'journal-prayer-answered-sections';
@@ -33,20 +33,28 @@ export class AnsweredTab {
 		private readonly actions: RequestActions,
 	) {}
 
-	/** Draw both sections; empty sections are left out. */
-	render(el: HTMLElement, subjects: readonly Subject[]): void {
+	/**
+	 * Draw both sections with the requests matching `query`; empty sections are left out. While
+	 * searching, sections are shown expanded (not stored).
+	 */
+	render(el: HTMLElement, subjects: readonly Subject[], query: string): void {
 		const all = subjects.flatMap((subject) => subject.requests.map((request) => ({ subject, request })));
 		if (!all.some((item) => item.request.state !== 'open')) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.none_answered') });
 			return;
 		}
+		const found = all.filter((item) => matches_query(request_search_texts(item.subject, item.request), query));
+		const searching = query.trim() !== '';
+		let shown = 0;
 		for (const state of SECTIONS) {
 			const items = sort_answered(
-				all.filter((item) => item.request.state === state),
+				found.filter((item) => item.request.state === state),
 				(item) => (state === 'answered' ? item.request.answered_on : item.request.archived_on),
 			);
-			if (items.length > 0) this.render_section(el, state, items);
+			shown += items.length;
+			if (items.length > 0) this.render_section(el, state, items, searching);
 		}
+		if (shown === 0) el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_matches') });
 	}
 
 	/** Heading (tap = expand or collapse) and the cards of one state. */
@@ -54,10 +62,11 @@ export class AnsweredTab {
 		el: HTMLElement,
 		state: ClosedState,
 		items: readonly { subject: Subject; request: PrayerRequest }[],
+		expanded: boolean,
 	): void {
 		this.collapsed ??= load_collapsed(this.app);
 		const section = el.createDiv({ cls: 'journal-prayer-section' });
-		section.toggleClass('is-collapsed', this.collapsed.has(state));
+		section.toggleClass('is-collapsed', !expanded && this.collapsed.has(state));
 		const heading = section.createEl('button', { cls: 'journal-prayer-section-heading' });
 		setIcon(heading.createSpan({ cls: 'journal-prayer-section-chevron' }), 'chevron-down');
 		heading.createSpan({ text: t(`prayer.view.section_${state}`, { count: items.length }) });
