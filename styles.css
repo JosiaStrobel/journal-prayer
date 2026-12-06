@@ -448,7 +448,8 @@
 .journal-prayer-overview.is-due-detail {
 	display: flex;
 	flex-direction: column;
-	padding-bottom: 0;
+	/* Half of Obsidian's default for views: keeps the bar clear of the floating status bar */
+	padding-bottom: max(var(--safe-area-inset-bottom), var(--size-4-4));
 }
 
 .journal-prayer-overview.is-due-detail > * {

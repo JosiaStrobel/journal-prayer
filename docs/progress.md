@@ -81,7 +81,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] „Ask“/„Answered“: auf Mobile öffnet kurzes Tippen das Menü statt der Notiz (Notiz über „Open note“; `on_press` gibt `tap` die Position mit) – Tablet getestet
 - [x] „Answered“: Menüeintrag „Ask later“ (`ask_later`, entfernt `answered`/`archived`) – getestet
 - [x] Farbige Symbole auch in den Menüs von „Ask“/„Answered“ (`add_menu_item` in `menu_tooltips.ts`) – getestet
-- [x] „Due“-Detail: Anliegen oben, Knopfleiste unten (links Back/Prayed/Random, rechts More; `render_detail_bar`, sticky, Klasse `is-due-detail`) – Desktop und Tablet getestet, Handy offen; Desktop: bei breitem Fenster liegt die Leiste unter Obsidians Statusleiste (offen)
+- [x] „Due“-Detail: Anliegen oben, Knopfleiste unten (links Back/Prayed/Random, rechts More; `render_detail_bar`, sticky, Klasse `is-due-detail`) – Desktop und Tablet getestet, Handy offen; Abstand unten (halber Obsidian-Standard, `--size-4-4`) hält die Leiste über der Statusleiste
 - [x] Menü „⋯“ in der Tab-Leiste (`open_more_menu`): New prayer note, Add request, Expand/Collapse all („All“), Kachel-Layout („Due“); Knopfzeilen entfernt – Desktop getestet
 
 ## Notizen zur Sitzung
