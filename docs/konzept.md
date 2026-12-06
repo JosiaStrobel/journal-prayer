@@ -189,6 +189,13 @@ Kalender, 31.1. + 1m = 28.2.). Wochentage: fällig, wenn seit dem letzten Gebet 
 
 Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und Ribbon-Symbol.
 
+- **Tab-Leiste** (2026-12-06): kompakte Leiste „Due“ / „All“ / „Ask“ / „Answered“ (deutsch „Fällig“,
+  „Alle“, „Nachfragen“, „Erhört“) mit farbigen Symbolen, Anzahl als kleine Zahl (nur wenn > 0). Auf
+  Mobilgeräten nur Symbole, solange die Leiste schmal ist (unter 480 px); Gedrückthalten zeigt den Namen.
+  Fünftes Symbol „⋯“ öffnet ein Menü: „New prayer note“, „Add request“, in „All“ „Expand all“ /
+  „Collapse all“ (nicht beim Suchen), in „Due“ „By list“ / „Without headings“; ersetzt die Knöpfe
+  über den Tabs und Karten.
+
 - **Heute fällig:** fällige und heute schon gebetete Personen/Themen (abgehakt dargestellt), nach
   Liste gruppiert (Reihenfolge der Einstellung, dann übrige Listen, dann ohne Liste); offene
   Anliegen sichtbar. Tippen = „gebetet“ (Zeile ins Protokoll des Geräts), nochmal Tippen am selben

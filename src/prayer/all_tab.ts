@@ -21,6 +21,9 @@ export interface AllHooks {
 export class AllTab {
 	/** Paths of the expanded cards; kept while the view is open. */
 	private readonly expanded = new Set<string>();
+	/** Subjects and container of the last drawing, for expanding or collapsing all. */
+	private shown: readonly Subject[] = [];
+	private cards_el: HTMLElement | null = null;
 
 	constructor(
 		private readonly app: App,
@@ -36,48 +39,34 @@ export class AllTab {
 			return;
 		}
 		const searching = query.trim() !== '';
-		// While searching all cards are expanded, so the button is not needed.
-		const update = searching ? () => {} : this.render_toggle_all(el, found);
+		this.shown = found;
+		this.cards_el = el;
 		for (const group of group_by_list(found, (s) => s.list, this.settings().prayerLists)) {
 			this.hooks.heading(el, group.list);
-			for (const subject of group.items) this.render_card(el, subject, searching, update);
+			for (const subject of group.items) this.render_card(el, subject, searching);
 		}
 	}
 
-	/**
-	 * Button above the cards: expand all if any card is collapsed, otherwise collapse all.
-	 * Returns a function that updates its icon and label after a single card was toggled.
-	 */
-	private render_toggle_all(el: HTMLElement, found: readonly Subject[]): () => void {
-		const bar = el.createDiv({ cls: 'journal-prayer-all-bar' });
-		const button = bar.createEl('button', { cls: 'journal-prayer-action' });
-		const icon = button.createSpan({ cls: 'journal-prayer-action-icon' });
-		const label = button.createSpan();
-		const all_expanded = (): boolean => found.every((s) => this.expanded.has(s.file.path));
-		const update = (): void => {
-			const expanded = all_expanded();
-			setIcon(icon, expanded ? 'chevrons-down-up' : 'chevrons-up-down');
-			label.setText(t(expanded ? 'prayer.view.collapse_all' : 'prayer.view.expand_all'));
-		};
-		button.addEventListener('click', () => {
-			const expand = !all_expanded();
-			for (const s of found) {
-				if (expand) this.expanded.add(s.file.path);
-				else this.expanded.delete(s.file.path);
-			}
-			for (const card of Array.from(el.querySelectorAll('.journal-prayer-card.is-collapsible')))
-				card.toggleClass('is-collapsed', !expand);
-			update();
-		});
-		update();
-		return update;
+	/** True if every card drawn last is expanded. */
+	all_expanded(): boolean {
+		return this.shown.every((s) => this.expanded.has(s.file.path));
+	}
+
+	/** Expand or collapse all cards drawn last, without redrawing. */
+	set_all_expanded(expand: boolean): void {
+		for (const s of this.shown) {
+			if (expand) this.expanded.add(s.file.path);
+			else this.expanded.delete(s.file.path);
+		}
+		for (const card of Array.from(this.cards_el?.querySelectorAll('.journal-prayer-card.is-collapsible') ?? []))
+			card.toggleClass('is-collapsed', !expand);
 	}
 
 	/**
 	 * Card of tab "all": title and state; tap expands or collapses person, open requests and
 	 * requests to ask about. Hold = card menu; tap or hold on a request = its menu.
 	 */
-	private render_card(el: HTMLElement, subject: Subject, searching: boolean, on_toggle: () => void): void {
+	private render_card(el: HTMLElement, subject: Subject, searching: boolean): void {
 		const path = subject.file.path;
 		const card = el.createDiv({ cls: 'journal-prayer-card is-collapsible' });
 		card.toggleClass('is-done', subject.prayed_today);
@@ -101,7 +90,6 @@ export class AllTab {
 				if (this.expanded.has(path)) this.expanded.delete(path);
 				else this.expanded.add(path);
 				card.toggleClass('is-collapsed', !this.expanded.has(path));
-				on_toggle();
 			},
 			hold,
 		);

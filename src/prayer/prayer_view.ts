@@ -1,8 +1,11 @@
-import { type App, debounce, getIcon, ItemView, Menu, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { format_date } from '../shared/dates';
-import { on_press } from '../views/press';
+import { ask_icon } from '../views/icons';
+import { LongPressLabels } from '../views/long_press_labels';
+import { type IconColor, item_color } from '../views/menu_tooltips';
+import { on_press, type PressPoint } from '../views/press';
 import { AllTab } from './all_tab';
 import { AnsweredTab } from './answered_tab';
 import { ask_count, AskTab } from './ask_tab';
@@ -151,7 +154,7 @@ export class PrayerView extends ItemView {
 			}
 			return;
 		}
-		this.render_tabs(el);
+		this.render_tab_bar(el);
 		if (tab === 'all' && this.subjects.length === 0) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.view.no_notes') });
 			return;
@@ -207,51 +210,86 @@ export class PrayerView extends ItemView {
 			return render_detail(el, detail, shown, ctx);
 		}
 		this.detail = null;
-		this.render_tabs(el);
+		this.render_tab_bar(el);
 		if (shown.length === 0) {
 			const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
 			el.createDiv({ cls: 'journal-prayer-empty', text: empty });
 			return null;
 		}
-		const grouped = load_grouped(this.app);
-		const switch_layout = (): void => {
-			save_grouped(this.app, !grouped);
-			this.render();
-		};
-		render_tiles(el, group_by_list(shown, (s) => s.list, this.settings().prayerLists), grouped, switch_layout, ctx);
+		render_tiles(el, group_by_list(shown, (s) => s.list, this.settings().prayerLists), load_grouped(this.app), ctx);
 		return null;
 	}
 
-	/** Buttons for a new prayer note and a new request, then the tab buttons. */
-	private render_tabs(el: HTMLElement): void {
-		const actions = el.createDiv({ cls: 'journal-prayer-actions' });
-		const buttons: [string, string, () => void][] = [
-			['user-plus', t('command.new_prayer_note'), () => ask_new_prayer_note(this.app, this.settings())],
-			['plus', t('prayer.view.add_request'), () => ask_add_request(this.app, this.settings(), this.actions, null)],
-		];
-		for (const [icon, label, run] of buttons) {
-			const button = actions.createEl('button', { cls: 'journal-prayer-action' });
-			setIcon(button.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
-			button.createSpan({ text: label });
-			button.addEventListener('click', run);
-		}
+	/**
+	 * Compact tab bar: colored icon, count and label; on mobile the labels hide when the bar is
+	 * narrow (CSS container query), holding a tab then shows its label. Last button: "more" menu.
+	 */
+	private render_tab_bar(el: HTMLElement): void {
 		const bar = el.createDiv({ cls: 'journal-prayer-tabs' });
-		const open = this.subjects.filter(is_open_today).length;
-		const tabs: [Tab, string][] = [
-			['due', t('prayer.view.due', { count: open })],
-			['all', t('prayer.view.all')],
-			['ask', t('prayer.view.ask', { count: ask_count(this.subjects) })],
-			['answered', t('prayer.view.answered')],
+		const tabs: [Tab, string, string, number][] = [
+			['due', 'calendar-check', t('prayer.view.due'), this.subjects.filter(is_open_today).length],
+			['all', 'list', t('prayer.view.all'), 0],
+			['ask', ask_icon(), t('prayer.view.ask'), ask_count(this.subjects)],
+			['answered', 'check-circle-2', t('prayer.view.answered'), 0],
 		];
-		for (const [tab, label] of tabs) {
-			const button = bar.createEl('button', { cls: 'journal-prayer-tab', text: label });
+		const labels = Platform.isMobile ? new LongPressLabels(bar, '.journal-prayer-tab[aria-label]') : null;
+		for (const [tab, icon, label, count] of tabs) {
+			const button = bar.createEl('button', { cls: `journal-prayer-tab is-${tab}` });
+			// Label for holding on mobile; on desktop the text is always visible.
+			if (labels) button.setAttr('aria-label', label);
 			button.toggleClass('is-active', tab === this.tab);
+			setIcon(button.createSpan({ cls: 'journal-prayer-tab-icon' }), icon);
+			if (count > 0) button.createSpan({ cls: 'journal-prayer-tab-count', text: String(count) });
+			button.createSpan({ cls: 'journal-prayer-tab-label', text: label });
 			button.addEventListener('click', () => {
+				if (labels?.consume_click()) return;
 				this.tab = tab;
 				this.detail = null;
 				this.render();
 			});
 		}
+		const more = bar.createEl('button', { cls: 'journal-prayer-tab journal-prayer-tab-more' });
+		setIcon(more.createSpan({ cls: 'journal-prayer-tab-icon' }), 'more-horizontal');
+		more.addEventListener('click', () => {
+			const rect = more.getBoundingClientRect();
+			this.open_more_menu({ x: rect.left, y: rect.bottom });
+		});
+	}
+
+	/**
+	 * "More" menu of the tab bar: new prayer note, add request, and per tab expand/collapse all
+	 * cards ("all", not while searching) or the tile layout ("due").
+	 */
+	private open_more_menu(at: PressPoint): void {
+		const menu = new Menu();
+		const add = (title: string, icon: string, color: IconColor, run: () => void): void => {
+			menu.addItem((item) => {
+				item.setTitle(title).setIcon(icon).onClick(run);
+				item_color(item, color);
+			});
+		};
+		add(t('command.new_prayer_note'), 'user-plus', 'blue', () => ask_new_prayer_note(this.app, this.settings()));
+		add(t('prayer.view.add_request'), 'plus', 'green', () => ask_add_request(this.app, this.settings(), this.actions, null));
+		if (this.tab === 'all' && (this.queries.all ?? '').trim() === '' && this.subjects.length > 0) {
+			menu.addSeparator();
+			const expanded = this.all.all_expanded();
+			add(
+				t(expanded ? 'prayer.view.collapse_all' : 'prayer.view.expand_all'),
+				expanded ? 'chevrons-down-up' : 'chevrons-up-down',
+				'purple',
+				() => this.all.set_all_expanded(!expanded),
+			);
+		}
+		if (this.tab === 'due') {
+			menu.addSeparator();
+			const grouped = load_grouped(this.app);
+			const label = t(grouped ? 'prayer.view.tiles_one_grid' : 'prayer.view.tiles_by_list');
+			add(label, grouped ? 'layout-grid' : 'list', 'orange', () => {
+				save_grouped(this.app, !grouped);
+				this.render();
+			});
+		}
+		menu.showAtPosition(at);
 	}
 
 	/** List heading; in tab "all" holding it opens the menu to pause or resume the list. */

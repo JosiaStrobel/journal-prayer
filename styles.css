@@ -76,14 +76,6 @@
 	padding-bottom: 40vh;
 }
 
-.journal-prayer-actions {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	gap: var(--size-4-2);
-	margin-bottom: var(--size-4-2);
-}
-
 .journal-prayer-action {
 	display: flex;
 	align-items: center;
@@ -94,15 +86,77 @@
 	display: flex;
 }
 
+/* Compact tab bar (segmented control) */
 .journal-prayer-tabs {
 	display: flex;
-	gap: var(--size-4-2);
+	gap: var(--size-2-1);
+	padding: var(--size-2-1);
 	margin-bottom: var(--size-4-3);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	container-type: inline-size;
+}
+
+.journal-prayer-tab {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-1);
+	padding: var(--size-2-2) var(--size-4-1);
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
 }
 
 .journal-prayer-tab.is-active {
-	background-color: var(--interactive-accent);
-	color: var(--text-on-accent);
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+	color: var(--text-normal);
+}
+
+.journal-prayer-tab-icon {
+	display: flex;
+}
+
+.journal-prayer-tab.is-due .journal-prayer-tab-icon {
+	color: var(--color-blue);
+}
+
+.journal-prayer-tab.is-all .journal-prayer-tab-icon {
+	color: var(--color-purple);
+}
+
+.journal-prayer-tab.is-ask .journal-prayer-tab-icon {
+	color: var(--color-orange);
+}
+
+.journal-prayer-tab.is-answered .journal-prayer-tab-icon {
+	color: var(--color-green);
+}
+
+.journal-prayer-tab-count {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.journal-prayer-tab-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.journal-prayer-tab.journal-prayer-tab-more {
+	flex: 0 0 auto;
+	padding-inline: var(--size-4-2);
+}
+
+/* Mobile: only icons (and counts) when the bar is narrow */
+@container (max-width: 480px) {
+	.is-mobile .journal-prayer-tab-label {
+		display: none;
+	}
 }
 
 .journal-prayer-list-heading {
@@ -435,8 +489,7 @@
 	border-color: rgba(var(--color-yellow-rgb), 0.5);
 }
 
-.journal-prayer-due-bar,
-.journal-prayer-all-bar {
+.journal-prayer-due-bar {
 	display: flex;
 	justify-content: flex-end;
 }

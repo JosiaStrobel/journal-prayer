@@ -74,9 +74,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Notizen mit Emoji-Kennzeichen (`NOTE_MARKS`: 🔄 Update, ✅ Erhörung, 🗃️ Ablegen), ungekennzeichnete eingerückte Zeilen = Text; Anzeige weiterer Zeilen (`render_text_more`), `format.md` – Desktop getestet
 - [x] Listen im Textfeld (`list_text.ts` mit Tests, `list_textarea.ts`), „Add update …“ als eigener Menüeintrag (aus „Edit …“ herausgenommen) – Desktop getestet
 - [x] Tab „All“: Knopf „Expand all“/„Collapse all“ über den Karten (`render_toggle_all` in `all_tab.ts`; beim Suchen ausgeblendet, Zustand nur solange die Ansicht offen ist) – Desktop getestet
-- [ ] Tab „All“: Anliegen in aufgeklappten Karten antippbar (Tippen/Gedrückthalten = Anliegen-Menü; `press_request` in `subject_parts.ts`, auch von „Due“ genutzt) – Desktop testen
+- [x] Tab „All“: Anliegen in aufgeklappten Karten antippbar (Tippen/Gedrückthalten = Anliegen-Menü; `press_request` in `subject_parts.ts`, auch von „Due“ genutzt) – Desktop getestet
 - [x] Farbige Symbole im Anliegen-Menü (`item_color` in `menu_tooltips.ts`, Klassen `journal-prayer-icon-<farbe>`; braucht internes `MenuItem.dom`, sonst grau) – Desktop getestet
-- [ ] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop testen
+- [x] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop getestet
+- [ ] Kompakte Tab-Leiste mit farbigen Symbolen, „Due“ statt „Due today“, Mobil nur Symbole bei schmaler Leiste (`render_tab_bar` in `prayer_view.ts`) – Desktop getestet, Tablet offen
+- [x] Menü „⋯“ in der Tab-Leiste (`open_more_menu`): New prayer note, Add request, Expand/Collapse all („All“), Kachel-Layout („Due“); Knopfzeilen entfernt – Desktop getestet
 
 ## Notizen zur Sitzung
 

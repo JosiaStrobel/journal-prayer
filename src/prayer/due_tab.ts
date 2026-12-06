@@ -55,20 +55,14 @@ export function save_grouped(app: App, grouped: boolean): void {
 
 /**
  * Tiles with the names, under list headings or in one grid (same order); tap = detail,
- * hold = card menu. The button above switches the layout.
+ * hold = card menu. The layout is switched in the tab bar's "more" menu.
  */
 export function render_tiles(
 	el: HTMLElement,
 	groups: readonly ListGroup<Subject>[],
 	grouped: boolean,
-	switch_layout: () => void,
 	ctx: DueContext,
 ): void {
-	const bar = el.createDiv({ cls: 'journal-prayer-due-bar' });
-	const toggle = bar.createEl('button', { cls: 'journal-prayer-action' });
-	setIcon(toggle.createSpan({ cls: 'journal-prayer-action-icon' }), grouped ? 'layout-grid' : 'list');
-	toggle.createSpan({ text: t(grouped ? 'prayer.view.tiles_one_grid' : 'prayer.view.tiles_by_list') });
-	toggle.addEventListener('click', switch_layout);
 	const sections = grouped ? groups : [{ list: '', items: groups.flatMap((g) => g.items) }];
 	for (const group of sections) {
 		if (grouped) ctx.heading(el, group.list);
