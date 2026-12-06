@@ -299,6 +299,10 @@
 	color: var(--color-orange);
 }
 
+.journal-prayer-card-check.is-impression {
+	color: var(--color-yellow);
+}
+
 .journal-prayer-card-deadline {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
@@ -473,6 +477,11 @@
 	background-color: var(--background-primary);
 }
 
+/* Mobile: hidden while typing an impression, so it does not ride up with the keyboard */
+.is-mobile .journal-prayer-overview.is-due-detail:has(.journal-prayer-impressions:focus-within) .journal-prayer-detail-bar {
+	display: none;
+}
+
 .journal-prayer-detail-bar .journal-prayer-detail-more {
 	margin-inline-start: auto;
 }
@@ -514,6 +523,7 @@
 .journal-prayer-due-bar {
 	display: flex;
 	justify-content: flex-end;
+	align-items: center;
 }
 
 .journal-prayer-request.is-ask {
@@ -554,6 +564,16 @@
 	width: 100%;
 	resize: vertical;
 	margin-bottom: var(--size-4-2);
+}
+
+.journal-prayer-share-switch {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-inline-end: var(--size-4-3);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	cursor: var(--cursor);
 }
 
 .journal-prayer-impression {

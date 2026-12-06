@@ -43,7 +43,10 @@ describe('render_format', () => {
 		expect(requests[2]!.notes).toEqual(['- ✅ 2026-12-03 Starts on 1 January']);
 		expect(requests[0]!.text).toBe('Exam in February\n- especially maths');
 		expect(requests[0]!.notes).toEqual(['- 🔄 2026-12-06 Started studying with a friend']);
-		expect(parse_impressions(note).map((i) => i.date)).toEqual(['2026-12-05']);
+		expect(parse_impressions(note).map((i) => [i.date, i.share])).toEqual([
+			['2026-12-05', 'none'],
+			['2026-12-06', 'open'],
+		]);
 		expect(parse_cycle(note.find((l) => l.startsWith('prayer-cycle:'))!.slice(13))).not.toBeNull();
 		const log = parse_log(example(text, 'prayer-log-schema').join('\n'));
 		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);

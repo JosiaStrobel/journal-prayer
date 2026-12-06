@@ -6,6 +6,7 @@ import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import type { RequestActions } from './request_actions';
 import { ask_since, first_line, type PrayerRequest } from './requests';
+import { ShareCards, share_items, share_matches } from './share_section';
 import { render_text_more } from './subject_parts';
 import { matches_query } from './overview';
 import { request_search_texts, type Subject } from './subjects';
@@ -28,27 +29,78 @@ function sort_oldest(items: readonly AskItem[]): AskItem[] {
 	});
 }
 
-/** Number of requests to ask about. */
+/** Number of requests to ask about plus impressions to pass on. */
 export function ask_count(subjects: readonly Subject[]): number {
-	return subjects.reduce((sum, s) => sum + s.asks.length, 0);
+	return subjects.reduce((sum, s) => sum + s.asks.length, 0) + share_items(subjects).length;
 }
 
-/** Tab "Ask": requests whose date has passed, to ask how they turned out. */
+/** Collapsible sections of tab "Ask". */
+type AskSection = 'ask' | 'share';
+const SECTIONS: readonly AskSection[] = ['ask', 'share'];
+
+/** Local-storage key of the collapsed sections; per device, not in the synced data.json. */
+const KEY = 'journal-prayer-ask-sections';
+const SCHEMA_VERSION = 2;
+
+/** Collapsed sections stored on this device (default: none); version 1 only knew "share". */
+function load_collapsed(app: App): Set<AskSection> {
+	const stored: unknown = app.loadLocalStorage(KEY);
+	if (typeof stored !== 'object' || stored === null) return new Set();
+	if ('collapsed' in stored && Array.isArray(stored.collapsed))
+		return new Set(SECTIONS.filter((s) => (stored.collapsed as unknown[]).includes(s)));
+	if ('share_collapsed' in stored && stored.share_collapsed === true) return new Set(['share']);
+	return new Set();
+}
+
+/** Tab "Ask": sections of requests to ask about and of impressions to pass on, oldest first. */
 export class AskTab {
+	private readonly share: ShareCards;
+	private collapsed: Set<AskSection> | null = null;
+
 	constructor(
 		private readonly app: App,
 		private readonly actions: RequestActions,
-	) {}
+	) {
+		this.share = new ShareCards(app, actions);
+	}
 
-	/** Draw the cards matching `query`, oldest first. */
+	/** Draw both sections with the items matching `query`; empty sections are left out. */
 	render(el: HTMLElement, subjects: readonly Subject[], query: string): void {
 		const all = subjects.flatMap((subject) => subject.asks.map((request) => ({ subject, request })));
 		const items = sort_oldest(all.filter((i) => matches_query(request_search_texts(i.subject, i.request), query)));
-		if (items.length === 0) {
-			el.createDiv({ cls: 'journal-prayer-empty', text: t(all.length === 0 ? 'prayer.view.none_ask' : 'prayer.view.no_matches') });
+		const all_share = share_items(subjects);
+		const shares = all_share.filter((i) => share_matches(i, query));
+		if (items.length === 0 && shares.length === 0) {
+			const none = all.length === 0 && all_share.length === 0;
+			el.createDiv({ cls: 'journal-prayer-empty', text: t(none ? 'prayer.view.none_ask' : 'prayer.view.no_matches') });
 			return;
 		}
-		for (const item of items) this.render_card(el, item);
+		const searching = query.trim() !== '';
+		if (items.length > 0)
+			this.render_section(el, 'ask', t('prayer.view.section_ask', { count: items.length }), searching, (body) => {
+				for (const item of items) this.render_card(body, item);
+			});
+		if (shares.length > 0)
+			this.render_section(el, 'share', t('prayer.view.section_share', { count: shares.length }), searching, (body) => {
+				for (const item of shares) this.share.render_card(body, item);
+			});
+	}
+
+	/** Heading (tap = expand or collapse, stored per device) and body; expanded while searching (not stored). */
+	private render_section(el: HTMLElement, id: AskSection, title: string, searching: boolean, fill: (body: HTMLElement) => void): void {
+		const collapsed = (this.collapsed ??= load_collapsed(this.app));
+		const section = el.createDiv({ cls: 'journal-prayer-section' });
+		section.toggleClass('is-collapsed', !searching && collapsed.has(id));
+		const heading = section.createEl('button', { cls: 'journal-prayer-section-heading' });
+		setIcon(heading.createSpan({ cls: 'journal-prayer-section-chevron' }), 'chevron-down');
+		heading.createSpan({ text: title });
+		heading.addEventListener('click', () => {
+			if (collapsed.has(id)) collapsed.delete(id);
+			else collapsed.add(id);
+			section.toggleClass('is-collapsed', collapsed.has(id));
+			this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, collapsed: [...collapsed] });
+		});
+		fill(section.createDiv({ cls: 'journal-prayer-section-body' }));
 	}
 
 	/** One request: text, date, subject and notes; tap = open at the line (mobile: menu, it has "Open note"), hold = menu. */

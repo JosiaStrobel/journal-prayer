@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { add_impression, impression_journal_line, parse_impressions } from './impressions';
+import { add_impression, impression_journal_line, mark_shared, parse_impressions, unmark_share } from './impressions';
 import { add_request } from './request_edit';
 import { parse_requests } from './requests';
 
@@ -48,5 +48,44 @@ describe('add_request with impressions', () => {
 describe('impression_journal_line', () => {
 	it('joins link and text on one line', () => {
 		expect(impression_journal_line('[[anna|Anna]]', 'a\nb')).toBe('- 💡 [[anna|Anna]] – a b');
+	});
+});
+
+describe('passing impressions on', () => {
+	const SECTION = `${NOTE}\n## Impressions\n\n`;
+
+	it('adds the share field when marked', () => {
+		expect(add_impression(NOTE, 'Be brave', '2026-12-06', true)).toBe(`${SECTION}- 2026-12-06 Be brave [share:: open]\n`);
+	});
+
+	it('reads the share state and hides the fields in the text', () => {
+		const text = `${SECTION}- 2026-12-01 A\n- 2026-12-02 B [share:: open]\n- 2026-12-03 C [shared:: 2026-12-04]\n- 2026-12-05 [share:: open]\n`;
+		expect(parse_impressions(text.split('\n')).map((i) => [i.text, i.share, i.shared_on])).toEqual([
+			['A', 'none', null],
+			['B', 'open', null],
+			['C', 'shared', '2026-12-04'],
+		]);
+	});
+
+	it('marks as passed on and keeps CRLF', () => {
+		const text = `${SECTION}- 2026-12-02 B [share:: open]\n`.replace(/\n/g, '\r\n');
+		const entry = parse_impressions(text.split('\n'))[0]!;
+		expect(mark_shared(text, entry.line, entry.raw, '2026-12-08')).toBe(
+			`${SECTION}- 2026-12-02 B [shared:: 2026-12-08]\n`.replace(/\n/g, '\r\n'),
+		);
+	});
+
+	it('removes the mark', () => {
+		const text = `${SECTION}- 2026-12-02 B [share:: open]\n`;
+		const entry = parse_impressions(text.split('\n'))[0]!;
+		expect(unmark_share(text, entry.line, entry.raw)).toBe(`${SECTION}- 2026-12-02 B\n`);
+	});
+
+	it('finds a moved line by its text and refuses a changed one', () => {
+		const text = `${SECTION}- 2026-12-02 B [share:: open]\n`;
+		const entry = parse_impressions(text.split('\n'))[0]!;
+		const moved = text.replace('## Impressions\n', '## Impressions\n- 2026-12-01 New\n');
+		expect(mark_shared(moved, entry.line, entry.raw, '2026-12-08')).toContain('- 2026-12-02 B [shared:: 2026-12-08]');
+		expect(mark_shared(text.replace('B [', 'X ['), entry.line, entry.raw, '2026-12-08')).toBeNull();
 	});
 });

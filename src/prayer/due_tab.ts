@@ -1,8 +1,9 @@
-import { type App, getLanguage, setIcon } from 'obsidian';
+import { type App, getLanguage, setIcon, setTooltip, ToggleComponent } from 'obsidian';
 import { t } from '../i18n';
 import { display_date } from '../shared/dates';
 import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
+import type { Impression } from './impressions';
 import { type ListGroup, pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
 import { press_request, render_person, render_text_more, state_text } from './subject_parts';
@@ -24,8 +25,11 @@ export interface DueContext {
 	/** Unsaved impression text of a subject, kept across redraws. */
 	draft(subject: Subject): string;
 	set_draft(subject: Subject, text: string): void;
-	/** Save an impression (prayer note and journal); true if written. */
-	save_impression(subject: Subject, text: string): Promise<boolean>;
+	/** Unsaved state of the switch "To pass on", kept across redraws. */
+	share_draft(subject: Subject): boolean;
+	set_share_draft(subject: Subject, on: boolean): void;
+	/** Save an impression (prayer note and journal), marked to pass on if `share`; true if written. */
+	save_impression(subject: Subject, text: string, share: boolean): Promise<boolean>;
 }
 
 /** Impressions shown below the field, newest first. */
@@ -141,7 +145,7 @@ function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Su
 	more.addClass('journal-prayer-detail-more');
 }
 
-/** Text field with "Save" for a new impression, then the last ones; returns the field. */
+/** Text field with switch "To pass on" and "Save" for a new impression, then the last ones; returns the field. */
 function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext): HTMLTextAreaElement {
 	const box = el.createDiv({ cls: 'journal-prayer-impressions' });
 	box.createEl('h4', { cls: 'journal-prayer-list-heading', text: t('prayer.view.impressions') });
@@ -151,6 +155,15 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 	});
 	input.value = ctx.draft(subject);
 	const row = box.createDiv({ cls: 'journal-prayer-due-bar' });
+	const share_box = row.createDiv({ cls: 'journal-prayer-share-switch' });
+	const share_label = share_box.createSpan({ text: t('prayer.view.to_pass_on') });
+	setTooltip(share_box, t('prayer.view.to_pass_on_hint'));
+	const share = new ToggleComponent(share_box)
+		.setValue(ctx.share_draft(subject))
+		.onChange((on) => ctx.set_share_draft(subject, on));
+	share_label.addEventListener('click', () => {
+		share.setValue(!share.getValue());
+	});
 	const save = row.createEl('button', { cls: 'mod-cta', text: t('prayer.view.impression_save') });
 	const update = (): void => {
 		save.disabled = input.value.trim() === '';
@@ -162,9 +175,10 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 	});
 	const run = async (): Promise<void> => {
 		save.disabled = true;
-		if (await ctx.save_impression(subject, input.value)) {
+		if (await ctx.save_impression(subject, input.value, share.getValue())) {
 			input.value = '';
 			ctx.set_draft(subject, '');
+			share.setValue(false);
 		}
 		update();
 	};
@@ -180,8 +194,18 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 		const date = impression.date ? display_date(impression.date, getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 		if (date) item.createSpan({ cls: 'journal-prayer-impression-date', text: `${date} · ` });
 		item.createSpan({ text: impression.text });
+		const mark = share_mark(impression);
+		if (mark) item.createSpan({ cls: 'journal-prayer-impression-date', text: ` · ${mark}` });
 	}
 	return input;
+}
+
+/** "to pass on" or "passed on <date>"; empty if not marked. */
+function share_mark(impression: Impression): string {
+	if (impression.share === 'open') return t('prayer.view.impression_open');
+	if (impression.share !== 'shared') return '';
+	const date = impression.shared_on ? display_date(impression.shared_on, getLanguage(), { day: 'numeric', month: 'short' }) : '';
+	return t('prayer.view.impression_shared_on', { date }).trim();
 }
 
 /** Field of one open request: text, deadline and notes; tap or hold = its menu. */

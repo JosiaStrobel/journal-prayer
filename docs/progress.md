@@ -81,7 +81,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] „Ask“/„Answered“: auf Mobile öffnet kurzes Tippen das Menü statt der Notiz (Notiz über „Open note“; `on_press` gibt `tap` die Position mit) – Tablet getestet
 - [x] „Answered“: Menüeintrag „Ask later“ (`ask_later`, entfernt `answered`/`archived`) – getestet
 - [x] Farbige Symbole auch in den Menüs von „Ask“/„Answered“ (`add_menu_item` in `menu_tooltips.ts`) – getestet
-- [x] „Due“-Detail: Anliegen oben, Knopfleiste unten (links Back/Prayed/Random, rechts More; `render_detail_bar`, sticky, Klasse `is-due-detail`) – Desktop und Tablet getestet, Handy offen; Abstand unten (halber Obsidian-Standard, `--size-4-4`) hält die Leiste über der Statusleiste
+- [x] „Due“-Detail: Anliegen oben, Knopfleiste unten (links Back/Prayed/Random, rechts More; `render_detail_bar`, sticky, Klasse `is-due-detail`) – Desktop und Tablet getestet, Handy offen; Abstand unten (halber Obsidian-Standard, `--size-4-4`): Leiste am PC von der Statusleiste leicht verdeckt, bewusst so gelassen
+- Teilschritt 16 (Eindrücke weitergeben, abgestimmt 2026-12-06):
+  - [x] 16a `impressions.ts`: `share`/`shared_on`, `add_impression(…, share)`, `mark_shared`, `unmark_share` mit Tests
+  - [x] 16b Schalter „To pass on“ neben „Save“ im „Due“-Detail, Markierung in der Eindrucksliste – Desktop getestet
+  - [x] 16c Bereich „Impressions to share“ in „Ask“ (`share_section.ts`, Zahl am Tab, Suche), Menü „Passed on“/„Don't pass on“/„Open note“, `format.md` – Desktop getestet
+  - [x] Mobile: Knopfleiste im „Due“-Detail ausgeblendet, solange das Eindrucksfeld den Fokus hat (CSS `:has`) – Tablet getestet
+  - [x] 16d Auch „Requests to ask about“ als aufklappbarer Bereich; Zustand beider Bereiche in `ask_tab.ts` (`schemaVersion` 2, übernimmt v1) – getestet
 - [x] Menü „⋯“ in der Tab-Leiste (`open_more_menu`): New prayer note, Add request, Expand/Collapse all („All“), Kachel-Layout („Due“); Knopfzeilen entfernt – Desktop getestet
 
 ## Notizen zur Sitzung

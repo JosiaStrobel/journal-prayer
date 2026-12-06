@@ -227,6 +227,16 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   Notizende angelegt; neue Anliegen in Notizen ohne Anliegen kommen davor) und als Zeile
   `- 💡 [[prayer_anna|Gebet: Anna]] – Text` im Abschnitt `prayer` der heutigen Tagebuch-Notiz.
   Speichern zählt nicht als „gebetet“. Ungespeicherter Text bleibt beim Neuzeichnen erhalten.
+- **Eindrücke weitergeben (abgestimmt 2026-12-06):** neben „Save“ ein Schalter „To pass on“
+  (Standard aus, wird nach dem Speichern zurückgesetzt). Markiert: `- 2026-12-06 Text [share:: open]`;
+  weitergegeben: `[share:: open]` → `[shared:: 2026-12-08]`. Inline-Felder statt Checkbox, damit
+  Eindrücke nicht als Aufgaben gelten. Die Tagebuch-Zeile bleibt ohne Feld. Im Tab „Ask“ zwei
+  aufklappbare Bereiche (wie in „Answered“, Zustand pro Gerät, leere ausgeblendet, beim Suchen
+  aufgeklappt): „Requests to ask about“, darunter „Impressions to share“, je älteste zuerst. Dort
+  nur markierte, noch nicht weitergegebene Eindrücke; sie zählen in der Zahl am Tab mit, Suche wie
+  bei den Nachfragen (Text, Titel, Person). Karte: 💡, Text, Datum, Name; Tippen (Mobile)
+  bzw. Gedrückthalten = Menü „Passed on“ (setzt `shared`), „Don't pass on“ (entfernt `share`),
+  „Open note“. Felder werden in der Anzeige (Detail, `format.md`-Beispiele) nicht als Text gezeigt.
 - **Alle:** jede Karte aufklappbar (Person, offene Anliegen, Nachfrage-Hinweise), standardmäßig
   eingeklappt; Tippen = auf-/zuklappen, Zustand nur solange die Ansicht offen ist; bei Suche
   aufgeklappt.

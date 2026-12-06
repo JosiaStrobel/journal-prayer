@@ -149,6 +149,7 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		`## ${IMPRESSIONS_HEADING}`,
 		'',
 		'- 2026-12-05 Isaiah 41:10 came to mind',
+		'- 2026-12-06 Be brave in the new job [share:: open]',
 		'```',
 		'',
 		`- Folder \`${settings.prayerFolder}/\`. File name \`prayer_<name>.md\`: name in lower case,`,
@@ -180,6 +181,8 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		'  requests belongs to the user.',
 		`- \`## ${IMPRESSIONS_HEADING}\`: encouragements and impressions while praying, one line`,
 		'  `- YYYY-MM-DD text` each, newest at the end; the section is added at the end when missing.',
+		'  `[share:: open]` at the end: to pass on to the person (listed under "Ask"); once passed on',
+		'  it becomes `[shared:: YYYY-MM-DD]`.',
 		'- If the person note is a MOC Tree folder note (`children`), the prayer note is listed there.',
 	];
 }

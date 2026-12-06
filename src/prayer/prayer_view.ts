@@ -49,6 +49,8 @@ export class PrayerView extends ItemView {
 	private detail: string | null = null;
 	/** Unsaved impressions by note path; kept while the view is open. */
 	private readonly drafts = new Map<string, string>();
+	/** Notes whose switch "To pass on" is on; kept while the view is open. */
+	private readonly share_drafts = new Set<string>();
 	private impression_input: HTMLTextAreaElement | null = null;
 
 	constructor(
@@ -202,7 +204,12 @@ export class PrayerView extends ItemView {
 				if (text === '') this.drafts.delete(subject.file.path);
 				else this.drafts.set(subject.file.path, text);
 			},
-			save_impression: (subject, text) => this.actions.add_impression(subject.file, text),
+			share_draft: (subject) => this.share_drafts.has(subject.file.path),
+			set_share_draft: (subject, on) => {
+				if (on) this.share_drafts.add(subject.file.path);
+				else this.share_drafts.delete(subject.file.path);
+			},
+			save_impression: (subject, text, share) => this.actions.add_impression(subject.file, text, share),
 		};
 		// The detail stays while its note exists, even if it is no longer due (e.g. paused).
 		const detail = this.subjects.find((s) => s.file.path === this.detail);

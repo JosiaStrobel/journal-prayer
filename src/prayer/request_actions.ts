@@ -1,5 +1,5 @@
 import { type App, Menu, Notice, type TFile } from 'obsidian';
-import { t } from '../i18n';
+import { type MessageKey, t } from '../i18n';
 import { type Journal, PRAYER_SECTION } from '../journal/journal';
 import { format_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
@@ -18,7 +18,7 @@ import {
 	switch_closed,
 	update_journal_lines,
 } from './request_edit';
-import { add_impression, impression_journal_line } from './impressions';
+import { add_impression, type Impression, impression_journal_line, mark_shared, unmark_share } from './impressions';
 import { first_line, type PrayerRequest } from './requests';
 import { TextModal } from './text_modal';
 
@@ -157,14 +157,27 @@ export class RequestActions {
 		}
 	}
 
-	/** Add an impression to the prayer note and a line to today's journal. True if written. */
-	async add_impression(file: TFile, text: string): Promise<boolean> {
+	/** Add an impression (marked to pass on if `share`) to the prayer note and a line to today's journal. True if written. */
+	async add_impression(file: TFile, text: string, share = false): Promise<boolean> {
 		if (text.trim() === '') return false;
 		const today = format_date(new Date());
-		if (!(await this.write(file, (current) => add_impression(current, text, today)))) return false;
+		if (!(await this.write(file, (current) => add_impression(current, text, today, share)))) return false;
 		const link = this.app.fileManager.generateMarkdownLink(file, this.journal.path_of(today), undefined, note_title(this.app, file));
 		await this.journal.append_to_day(today, PRAYER_SECTION, [impression_journal_line(link, text)]);
 		return true;
+	}
+
+	/** Mark an impression as passed on (`[shared:: today]`). */
+	async impression_passed_on(file: TFile, impression: Impression): Promise<void> {
+		const today = format_date(new Date());
+		const done = await this.write(file, (current) => mark_shared(current, impression.line, impression.raw, today), 'notice.impression_changed');
+		if (done) new Notice(t('notice.impression_shared'));
+	}
+
+	/** Remove the mark to pass an impression on. */
+	async impression_unmark(file: TFile, impression: Impression): Promise<void> {
+		const done = await this.write(file, (current) => unmark_share(current, impression.line, impression.raw), 'notice.impression_changed');
+		if (done) new Notice(t('notice.impression_unmarked'));
 	}
 
 	/** Write the edit; an update gets a journal line. */
@@ -191,7 +204,11 @@ export class RequestActions {
 	 * Change a prayer note line-wise; `edit` returns null if the request is gone or changed,
 	 * then nothing is written and a notice shown. True if the edit applied.
 	 */
-	private async write(file: TFile, edit: (text: string) => string | null): Promise<boolean> {
+	private async write(
+		file: TFile,
+		edit: (text: string) => string | null,
+		changed_key: MessageKey = 'notice.request_changed',
+	): Promise<boolean> {
 		let applied = false;
 		try {
 			// Check before writing, so an unchanged note is not written at all.
@@ -210,7 +227,7 @@ export class RequestActions {
 			console.error('journal-prayer: changing prayer request failed', error);
 			return false;
 		}
-		if (!applied) new Notice(t('notice.request_changed'));
+		if (!applied) new Notice(t(changed_key));
 		return applied;
 	}
 }
