@@ -10,6 +10,20 @@
 	border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
 
+.cm-panels-bottom .journal-prayer-bar {
+	border-bottom: none;
+}
+
+/* Phone: the floating navbar overlays the editor, so keep the bar above it */
+.is-phone:is(.is-floating-nav, .auto-full-screen):not(.is-hidden-nav) .cm-panels-bottom:has(> .journal-prayer-bar) {
+	margin-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+}
+
+/* Hidden while the on-screen keyboard is open */
+.cm-panels-bottom:has(> .journal-prayer-bar.is-keyboard-open) {
+	display: none;
+}
+
 .journal-prayer-day .journal-prayer-bar {
 	padding: var(--size-4-2) 0;
 	border-bottom: none;

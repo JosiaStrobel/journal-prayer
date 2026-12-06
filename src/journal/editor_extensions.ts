@@ -10,7 +10,7 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from '@codemirror/view';
-import { editorInfoField } from 'obsidian';
+import { editorInfoField, Platform } from 'obsidian';
 import { t } from '../i18n';
 import { BIBLE_SECTION, type Journal } from './journal';
 import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
@@ -34,7 +34,7 @@ function offset(doc: EditorState['doc'], pos: TextPos): number {
 	return doc.line(pos.line + 1).from + pos.ch;
 }
 
-/** Bar above journal notes with a button per missing section and the bible reading button. */
+/** Bar above journal notes (below on phones) with a button per missing section and the bible reading button. */
 function section_bar(journal: Journal): Extension {
 	// Stable constructor, so the panel is kept (not rebuilt) while it stays visible.
 	const create: PanelConstructor = (view) => new SectionBar(view, journal);
@@ -47,13 +47,32 @@ function section_bar(journal: Journal): Extension {
 /** Panel with the buttons of the missing sections and the bible reading. */
 class SectionBar implements Panel {
 	readonly dom = createDiv({ cls: 'journal-prayer-bar' });
-	readonly top = true;
+	// Phones: at the bottom, where the thumb reaches and the floating view header does not cover it.
+	readonly top = !Platform.isPhone;
+
+	private readonly keyboard_observer: MutationObserver | null = null;
 
 	constructor(
 		view: EditorView,
 		private readonly journal: Journal,
 	) {
 		this.render(view);
+		if (!this.top) {
+			// Obsidian mobile sets --keyboard-height inline on <html>; hide the bar while the keyboard is open.
+			this.keyboard_observer = new MutationObserver(() => this.sync_keyboard());
+			this.keyboard_observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+			this.sync_keyboard();
+		}
+	}
+
+	destroy(): void {
+		this.keyboard_observer?.disconnect();
+	}
+
+	/** Hide the bar while the on-screen keyboard is open. */
+	private sync_keyboard(): void {
+		const height_px = parseFloat(document.documentElement.style.getPropertyValue('--keyboard-height')) || 0;
+		this.dom.toggleClass('is-keyboard-open', height_px > 0);
 	}
 
 	update(update: ViewUpdate): void {

@@ -77,6 +77,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Tab „All“: Anliegen in aufgeklappten Karten antippbar (Tippen/Gedrückthalten = Anliegen-Menü; `press_request` in `subject_parts.ts`, auch von „Due“ genutzt) – Desktop getestet
 - [x] Farbige Symbole im Anliegen-Menü (`item_color` in `menu_tooltips.ts`, Klassen `journal-prayer-icon-<farbe>`; braucht internes `MenuItem.dom`, sonst grau) – Desktop getestet
 - [x] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop getestet
+- [ ] Tagebuch-Leiste am Handy unten statt oben (`SectionBar.top = !Platform.isPhone`), über der schwebenden Navigationsleiste, bei offener Tastatur ausgeblendet (`--keyboard-height` per MutationObserver) – Handy-Test offen
 - [ ] Kompakte Tab-Leiste mit farbigen Symbolen, „Due“ statt „Due today“, Mobil nur Symbole bei schmaler Leiste (`render_tab_bar` in `prayer_view.ts`) – Desktop getestet, Tablet offen
 - [x] „Ask“/„Answered“: auf Mobile öffnet kurzes Tippen das Menü statt der Notiz (Notiz über „Open note“; `on_press` gibt `tap` die Position mit) – Tablet getestet
 - [x] „Answered“: Menüeintrag „Ask later“ (`ask_later`, entfernt `answered`/`archived`) – getestet
@@ -108,6 +109,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - `keep_menus_below` (Anliegen-Menü über dem Kartenmenü) nutzt das interne `Menu.dom`; fehlt es nach einem Obsidian-Update, schließt das Kartenmenü beim Tippen ins Anliegen-Menü wieder wie früher.
 - `item_color` (farbige Symbole im Anliegen-Menü) nutzt das interne `MenuItem.dom`; fehlt es, bleiben die Symbole grau.
+- Tagebuch-Leiste am Handy nutzt Obsidians interne CSS-Variablen `--keyboard-height` (inline an `<html>`), `--navbar-height`, `--navbar-bottom-offset` und die Klassen `is-floating-nav`/`auto-full-screen`/`is-hidden-nav` (Stand 1.15.1); ändern sie sich, verdeckt die Navigationsleiste die Leiste oder sie bleibt bei offener Tastatur sichtbar.
 
 ## Offen
 
