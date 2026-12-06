@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ask_since, inline_fields, is_active, needs_ask, parse_requests } from './requests';
+import { ask_since, first_line, inline_fields, is_active, needs_ask, parse_requests } from './requests';
 
 describe('inline_fields', () => {
 	it('extracts fields and cleans the text', () => {
@@ -20,7 +20,8 @@ describe('parse_requests', () => {
 		'Text oben',
 		'- [ ] Prüfung im Februar [created:: 2026-12-03]',
 		'- [x] Neue Arbeitsstelle [created:: 2026-10-01] [answered:: 2026-12-03]',
-		'  - Zum 1.1. die Stelle',
+		'  - Text der Card',
+		'  - ✅ 2026-12-03 Zum 1.1. die Stelle',
 		'',
 		'    weiter eingerückt',
 		'',
@@ -28,7 +29,7 @@ describe('parse_requests', () => {
 		'- [ ] im Code',
 		'```',
 		'- [X] Ohne Felder [created:: bald]\r',
-		'  - [ ] Unteraufgabe ist Notiz',
+		'  - [ ] Unteraufgabe ist Text',
 		'- [-] Zu allgemein [archived:: 2026-12-05]',
 		'- [/] Kein Anliegen',
 		'- [?] Wie war die Prüfung? [ask:: 2026-12-04] [deadline:: 2026-12-01]',
@@ -37,7 +38,13 @@ describe('parse_requests', () => {
 	const requests = parse_requests(note);
 
 	it('finds top-level tasks outside frontmatter and code', () => {
-		expect(requests.map((r) => r.text)).toEqual(['Prüfung im Februar', 'Neue Arbeitsstelle', 'Ohne Felder', 'Zu allgemein', 'Wie war die Prüfung?']);
+		expect(requests.map((r) => r.text)).toEqual([
+			'Prüfung im Februar',
+			'Neue Arbeitsstelle\n- Text der Card',
+			'Ohne Felder\n- [ ] Unteraufgabe ist Text',
+			'Zu allgemein',
+			'Wie war die Prüfung?',
+		]);
 	});
 
 	it('reads state and date fields', () => {
@@ -48,10 +55,41 @@ describe('parse_requests', () => {
 		expect(requests[4]).toMatchObject({ state: 'ask', ask_on: '2026-12-04', deadline: '2026-12-01' });
 	});
 
-	it('collects indented notes, keeping inner blank lines but not trailing ones', () => {
-		expect(requests[1]).toMatchObject({ line: 5, end: 9 });
-		expect(requests[1]!.notes).toEqual(['- Zum 1.1. die Stelle', '', '  weiter eingerückt']);
-		expect(requests[2]!.notes).toEqual(['- [ ] Unteraufgabe ist Notiz']);
+	it('collects notes from the first marked line, keeping inner blank lines but not trailing ones', () => {
+		expect(requests[1]).toMatchObject({ line: 5, text_end: 7, end: 10 });
+		expect(requests[1]!.notes).toEqual(['- ✅ 2026-12-03 Zum 1.1. die Stelle', '', '  weiter eingerückt']);
+		expect(requests[2]!.notes).toEqual([]);
+	});
+});
+
+describe('multi-line requests', () => {
+	const [multi, marks] = parse_requests([
+		'- [ ] In Berufung führen [created:: 2026-12-01]',
+		'\tSchritte gehen',
+		'\t- Gaben zeigen',
+		'\t\t- tiefer',
+		'',
+		'\t1. nummeriert',
+		'\t- 🔄 2026-12-06 Update',
+		'\t  zweite Zeile',
+		'\t- danach wieder Notiz',
+		'- [-] Abgelegt',
+		'  - 🗃️ 2026-12-05 überholt',
+		'  - 🗃 ohne Variante',
+	]);
+
+	it('reads all indented lines up to the first marked note as text', () => {
+		expect(multi).toMatchObject({
+			text: 'In Berufung führen\nSchritte gehen\n- Gaben zeigen\n\t- tiefer\n1. nummeriert',
+			text_end: 6,
+			end: 9,
+		});
+		expect(multi!.notes).toEqual(['- 🔄 2026-12-06 Update', '  zweite Zeile', '- danach wieder Notiz']);
+		expect(first_line(multi!.text)).toBe('In Berufung führen');
+	});
+
+	it('knows the archive marker with and without variation selector', () => {
+		expect(marks).toMatchObject({ text: 'Abgelegt', notes: ['- 🗃️ 2026-12-05 überholt', '- 🗃 ohne Variante'] });
 	});
 });
 

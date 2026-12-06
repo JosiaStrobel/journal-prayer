@@ -3,11 +3,13 @@ import {
 	add_request,
 	answered_journal_lines,
 	close_request,
+	edit_request,
 	find_request,
 	mark_ask,
 	reopen_request,
 	set_deadline,
 	switch_closed,
+	update_journal_lines,
 } from './request_edit';
 
 const FRONT = '---\nprayer-schema: 1\n---\n';
@@ -29,9 +31,9 @@ describe('add_request', () => {
 		expect(add_request(FRONT, 'Neu', '2026-12-04')).toBe(`${FRONT}- [ ] Neu [created:: 2026-12-04]\n`);
 	});
 
-	it('separates from other text by a blank line and joins line breaks', () => {
-		expect(add_request(`${FRONT}Oben\n\n`, 'a\nb', '2026-12-04')).toBe(
-			`${FRONT}Oben\n\n- [ ] a b [created:: 2026-12-04]\n\n`,
+	it('separates from other text by a blank line and indents further lines', () => {
+		expect(add_request(`${FRONT}Oben\n\n`, 'a\n\n b ', '2026-12-04')).toBe(
+			`${FRONT}Oben\n\n- [ ] a [created:: 2026-12-04]\n\tb\n\n`,
 		);
 		expect(add_request('Oben', 'x', '2026-12-04')).toBe('Oben\n\n- [ ] x [created:: 2026-12-04]\n');
 	});
@@ -66,13 +68,13 @@ describe('close_request', () => {
 		);
 	});
 
-	it('adds the note below existing notes with their indentation', () => {
+	it('adds the marked note below text and notes with their indentation', () => {
 		const text = '- [ ] Arbeit\n  - alt\n- [ ] Andere\n';
 		expect(close_request(text, 0, '- [ ] Arbeit', 'answered', '2026-12-04', ' Stelle bekommen ')).toBe(
-			'- [x] Arbeit [answered:: 2026-12-04]\n  - alt\n  - Stelle bekommen\n- [ ] Andere\n',
+			'- [x] Arbeit [answered:: 2026-12-04]\n  - alt\n  - ✅ 2026-12-04 Stelle bekommen\n- [ ] Andere\n',
 		);
 		expect(close_request('- [ ] A\r\n', 0, '- [ ] A', 'answered', '2026-12-04', 'n')).toBe(
-			'- [x] A [answered:: 2026-12-04]\r\n\t- n\r\n',
+			'- [x] A [answered:: 2026-12-04]\r\n\t- ✅ 2026-12-04 n\r\n',
 		);
 	});
 
@@ -85,7 +87,7 @@ describe('close_request', () => {
 
 	it('archives with [-] and the archived field', () => {
 		expect(close_request('- [ ] A [created:: 2026-10-01]\n', 0, '- [ ] A [created:: 2026-10-01]', 'archived', '2026-12-05', 'zu allgemein')).toBe(
-			'- [-] A [created:: 2026-10-01] [archived:: 2026-12-05]\n\t- zu allgemein\n',
+			'- [-] A [created:: 2026-10-01] [archived:: 2026-12-05]\n\t- 🗃️ 2026-12-05 zu allgemein\n',
 		);
 	});
 });
@@ -151,5 +153,55 @@ describe('deadline and ask', () => {
 		expect(reopen_request(`${asked}\n`, 0, asked, '2026-12-06')).toBe('- [ ] A [deadline:: 2026-12-10]\n');
 		const passed = '- [ ] B [deadline:: 2026-12-01]';
 		expect(reopen_request(`${passed}\n`, 0, passed, '2026-12-06')).toBe('- [ ] B\n');
+	});
+});
+
+describe('edit_request', () => {
+	const raw = '- [ ] Arbeit [created:: 2026-12-01] suchen [deadline:: 2026-12-20]';
+	const note = `${FRONT}${raw}\n  - Bewerbung\n  - 🔄 2026-12-02 Notiz\n- [ ] Andere\n`;
+	const edit = (changes: Parameters<typeof edit_request>[4], expected = 'Arbeit suchen\n- Bewerbung') =>
+		edit_request(note, 3, raw, expected, changes, '2026-12-06');
+
+	it('changes text lines with their relative indentation, keeps fields and notes', () => {
+		expect(edit({ text: 'Neue Arbeit\n  - Punkt 1\n    - tiefer\n  Satz' })).toBe(
+			`${FRONT}- [ ] Neue Arbeit [created:: 2026-12-01] [deadline:: 2026-12-20]\n  - Punkt 1\n    - tiefer\n  Satz\n  - 🔄 2026-12-02 Notiz\n- [ ] Andere\n`,
+		);
+	});
+
+	it('leaves unchanged text exactly as written', () => {
+		expect(edit({ text: ' Arbeit suchen \n\n- Bewerbung ' })).toBe(note);
+		expect(edit({ deadline: '2026-12-20', update: '  ' })).toBe(note);
+	});
+
+	it('sets or removes the deadline', () => {
+		expect(edit({ deadline: null })).toBe(note.replace(' [deadline:: 2026-12-20]', ''));
+		expect(edit({ deadline: '2027-01-01' })).toBe(note.replace('2026-12-20', '2027-01-01'));
+	});
+
+	it('adds a marked update below the notes, further lines indented', () => {
+		expect(edit({ update: 'Gespräch gut\nnächste Woche mehr' })).toBe(
+			`${FRONT}${raw}\n  - Bewerbung\n  - 🔄 2026-12-02 Notiz\n  - 🔄 2026-12-06 Gespräch gut\n    nächste Woche mehr\n- [ ] Andere\n`,
+		);
+	});
+
+	it('refuses if the text changed meanwhile or the new text is blank', () => {
+		expect(edit({ update: 'x' }, 'Arbeit suchen')).toBeNull();
+		expect(edit({ text: ' \n ' })).toBeNull();
+	});
+
+	it('keeps CRLF and uses a tab without other lines', () => {
+		const crlf = '- [ ] Eins [created:: 2026-12-01]\r\n';
+		expect(edit_request(crlf, 0, '- [ ] Eins [created:: 2026-12-01]', 'Eins', { text: 'Zwei\n- Drei', update: 'U' }, '2026-12-06')).toBe(
+			'- [ ] Zwei [created:: 2026-12-01]\r\n\t- Drei\r\n\t- 🔄 2026-12-06 U\r\n',
+		);
+	});
+});
+
+describe('update_journal_lines', () => {
+	it('names the first line of the request', () => {
+		expect(update_journal_lines('[[p|Gebet: A]]', 'Arbeit\nmehr', 'gut\nweiter')).toEqual([
+			'- 🔄 [[p|Gebet: A]] – Arbeit: gut',
+			'  weiter',
+		]);
 	});
 });

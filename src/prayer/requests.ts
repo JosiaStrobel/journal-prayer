@@ -3,7 +3,10 @@ import { body_start } from '../shared/frontmatter';
 /** Open, to ask about (`[?]`), answered (`[x]`) or archived (`[-]`, closed without an answer). */
 export type RequestState = 'open' | 'ask' | 'answered' | 'archived';
 
-/** A prayer request: a top-level task line with inline fields, plus indented note lines below. */
+/**
+ * A prayer request: a top-level task line with inline fields; indented lines below continue its
+ * text, from the first marked list item (`- 🔄 …`, `- ✅ …`, `- 🗃️ …`) on they are notes.
+ */
 export interface PrayerRequest {
 	/** Line of the task. */
 	line: number;
@@ -12,8 +15,13 @@ export interface PrayerRequest {
 	/** First line after the request and its notes. */
 	end: number;
 	state: RequestState;
-	/** Text without inline fields. */
+	/**
+	 * Text without inline fields; further lines (without common indentation, blank lines dropped)
+	 * joined with `\n`.
+	 */
 	text: string;
+	/** First line after the task line and its text lines (where the notes start). */
+	text_end: number;
 	/** Date `YYYY-MM-DD` from `[created:: …]`, or null. */
 	created: string | null;
 	/** Date `YYYY-MM-DD` from `[answered:: …]`, or null. */
@@ -24,7 +32,7 @@ export interface PrayerRequest {
 	ask_on: string | null;
 	/** Date `YYYY-MM-DD` from `[deadline:: …]`, or null. */
 	deadline: string | null;
-	/** Indented lines below the task, without the common indentation. */
+	/** Marked notes and the lines after them, without the common indentation. */
 	notes: string[];
 }
 
@@ -33,6 +41,11 @@ const STATES: Record<string, RequestState> = { ' ': 'open', '?': 'ask', '-': 'ar
 const FIELD = /\[([a-z][a-z0-9-]*)::[ \t]*([^\]]*?)[ \t]*\]/g;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FENCE = /^[ \t]{0,3}(`{3,}|~{3,})/;
+
+/** Markers of notes the plugin writes below a request: update, note on the answer, on archiving. */
+export const NOTE_MARKS = { update: '🔄', answered: '✅', archived: '🗃️' } as const;
+/** First line of a marked note: an indented list item starting with a note marker. */
+const NOTE_LINE = /^[ \t]+[-*+][ \t]+(?:🔄|✅|\u{1F5C3}\uFE0F?)/u;
 
 /** Inline fields `[key:: value]` of a text and the text without them. */
 export function inline_fields(raw: string): { text: string; fields: Map<string, string> } {
@@ -84,14 +97,20 @@ export function parse_requests(lines: readonly string[]): PrayerRequest[] {
 			if (/^[ \t]+\S/.test(next)) end = j + 1;
 			else if (next.trim() !== '') break;
 		}
-		const { text, fields } = inline_fields(m[2]!);
-		const notes = dedent(lines.slice(i + 1, end).map((l) => l.replace(/\r$/, '')));
+		// Text: lines below the task up to the first marked note.
+		let text_end = i + 1;
+		while (text_end < end && !NOTE_LINE.test(lines[text_end]!)) text_end++;
+		const { text: first, fields } = inline_fields(m[2]!);
+		const more = dedent(lines.slice(i + 1, text_end).map((l) => l.replace(/\r$/, '').trimEnd())).filter((l) => l !== '');
+		const text = [first, ...more].filter((l) => l !== '').join('\n');
+		const notes = dedent(lines.slice(text_end, end).map((l) => l.replace(/\r$/, '')));
 		result.push({
 			line: i,
 			raw: line,
 			end,
 			state: STATES[m[1]!]!,
 			text,
+			text_end,
 			created: date_field(fields, 'created'),
 			answered_on: date_field(fields, 'answered'),
 			archived_on: date_field(fields, 'archived'),
@@ -122,4 +141,9 @@ export function is_active(request: PrayerRequest, today: string): boolean {
 /** Since when a request is to ask about: the `ask` date, else the deadline. */
 export function ask_since(request: PrayerRequest): string | null {
 	return request.state === 'ask' ? request.ask_on : request.deadline;
+}
+
+/** First line of a request text, for menus, titles and one-line places. */
+export function first_line(text: string): string {
+	return text.split('\n', 1)[0]!;
 }

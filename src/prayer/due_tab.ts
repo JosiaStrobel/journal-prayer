@@ -4,8 +4,8 @@ import { display_date } from '../shared/dates';
 import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import { type ListGroup, pick_random_next } from './overview';
-import type { PrayerRequest } from './requests';
-import { render_person, state_text } from './subject_parts';
+import { first_line, type PrayerRequest } from './requests';
+import { render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
 
 /** What the due tab needs from the overview. */
@@ -133,7 +133,7 @@ export function render_detail(
 	for (const request of subject.asks) {
 		const box = card.createDiv({ cls: 'journal-prayer-request is-ask' });
 		setIcon(box.createSpan({ cls: 'journal-prayer-card-person-icon' }), ask_icon());
-		box.createSpan({ text: t('prayer.view.ask_hint', { text: request.text }) });
+		box.createSpan({ text: t('prayer.view.ask_hint', { text: first_line(request.text) }) });
 	}
 	on_press(card, () => {}, hold);
 	return render_impressions(el, subject, ctx);
@@ -185,11 +185,12 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 /** Field of one open request: text, deadline and notes; tap or hold = its menu. */
 function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at: PressPoint) => void): void {
 	const box = el.createDiv({ cls: 'journal-prayer-request' });
-	const line = box.createDiv({ cls: 'journal-prayer-request-text', text: request.text });
+	const line = box.createDiv({ cls: 'journal-prayer-request-text', text: first_line(request.text) });
 	if (request.deadline) {
 		const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
 		line.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
 	}
+	render_text_more(box, request.text);
 	const notes = request.notes.filter((n) => n.trim() !== '');
 	if (notes.length > 0) {
 		const list = box.createDiv({ cls: 'journal-prayer-card-notes' });

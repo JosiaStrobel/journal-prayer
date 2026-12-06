@@ -70,6 +70,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] `add-prayer-request` mit Auswahl der Gebets-Notiz (`src/prayer/prayer_note_pick.ts`), Knöpfe „New prayer note“/„Add request“ in der Übersicht – Desktop getestet
 - [x] „Due“ als Namenskacheln mit Detail (Back, Prayed, Random next, More; `src/prayer/due_tab.ts`, `pick_random_next` mit Tests), „All“ mit aufklappbaren Karten; Kartenmenü nach `subject_menu.ts`, gemeinsame Teile `subject_parts.ts`, Tab „All“ in `all_tab.ts`; Detail ohne Tabs/Knöpfe, gelb nach „Prayed“, Felder je Anliegen; Kachel-Layout umschaltbar (pro Gerät); Eindrücke (`src/prayer/impressions.ts` mit Tests, `## Impressions` + Tagebuch-Zeile, `format.md`) – Desktop getestet
 
+- [x] Anliegen bearbeiten („Edit …“: Text, Deadline, Update mit Tagebuch-Zeile; `edit_request_modal.ts`, `edit_request`/`update_journal_lines` in `request_edit.ts`) und mehrzeilige Anliegen (`requests.ts`: `text_end`, `first_line`) – Desktop getestet
+- [ ] Notizen mit Emoji-Kennzeichen (`NOTE_MARKS`: 🔄 Update, ✅ Erhörung, 🗃️ Ablegen), ungekennzeichnete eingerückte Zeilen = Text; Anzeige weiterer Zeilen (`render_text_more`), `format.md` – Desktop getestet
+- [ ] Listen im Textfeld (`list_text.ts` mit Tests, `list_textarea.ts`), „Add update …“ als eigener Menüeintrag (aus „Edit …“ herausgenommen) – Desktop getestet
+
 ## Notizen zur Sitzung
 
 - 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
@@ -82,6 +86,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt in `~/Downloads/Backup_05-12-26_00-17.json` (persönliche Daten, nicht ins Repo).
 
+- 2026-12-06: Anliegen bearbeiten, Updates, mehrzeilige Anliegen abgestimmt und umgesetzt. Erkenntnis: Die eingerückten Zeilen des Prayer-Mate-Imports sind Anliegen-Text, keine Notizen; deshalb Notizen mit Emoji-Kennzeichen. Ältere Abschluss-Notizen ohne Emoji gelten jetzt als Text (bei Bedarf von Hand kennzeichnen). Build, Lint, 178 Tests ohne Meldungen. Desktop getestet.
+
 ## Bekannte Probleme
 
 - `keep_menus_below` (Anliegen-Menü über dem Kartenmenü) nutzt das interne `Menu.dom`; fehlt es nach einem Obsidian-Update, schließt das Kartenmenü beim Tippen ins Anliegen-Menü wieder wie früher.
@@ -89,7 +95,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Offen
 
 - In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Edit prayer note …“).
+- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Edit prayer note …“), Listen-Knöpfe und Enter im Textfeld von „Add request“/„Edit …“ (Android-Tastatur).
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt

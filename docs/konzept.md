@@ -110,7 +110,8 @@ prayer-cycle: 1w
 - `prayer-list`: Gruppe in der Übersicht (Familie, Freunde, Gemeinde, Mission …).
 - `prayer-cycle`: Dauer wie in Ripe (`1d`, `3d`, `1w`, `2w`, `1m`) oder Wochentage, englisch abgekürzt (`mon, thu`; `mon tue wed thu fri sat sun`).
 - Anliegen als Aufgaben-Zeilen mit Inline-Feldern im Ripe-Stil, Feldnamen englisch
-  (`created`, `answered`); eingerückte Zeilen darunter = Notizen zum Anliegen bzw. zur Erhörung.
+  (`created`, `answered`); eingerückte Zeilen darunter = weiterer Text, gekennzeichnete Zeilen
+  (`- 🔄`/`- ✅`/`- 🗃️`) = Notizen (siehe „Anliegen bearbeiten und mehrzeilig“).
 - Text oberhalb/unterhalb der Liste bleibt dem Nutzer; das Plugin ändert nur die betroffenen Zeilen.
 
 **Personen:** Ist die Personen-Notiz eine MOC-Ordnernotiz (`children`), trägt das Plugin die
@@ -235,7 +236,7 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   ersten erhörten, sonst am Ende der Notiz.
 - **Erhört abhaken:** im Menü der Karte ein Eintrag je offenem Anliegen („Erhört: <Text>“), dann
   Fenster mit optionaler Notiz zur Erhörung. `[ ]` → `[x]`, `[answered:: <heute>]` ans Zeilenende,
-  Notiz als eingerückte `- `-Zeile unter die vorhandenen Notizen (deren Einrückung, sonst Tab).
+  Notiz als eingerückte Zeile `- ✅ <heute> …` unter Text und Notizen (deren Einrückung, sonst Tab).
   Geschrieben wird nur, wenn die Zeile beim Schreiben noch denselben Text hat (sonst Hinweis).
 - **Zeile im Tagebuch:** an den Abschnitt `prayer` der heutigen Tagebuch-Notiz (Abschnitt/Datei bei
   Bedarf anlegen): `- ✅ Erhört: [[prayer_anna|Gebet: Anna]] – Neue Arbeitsstelle`, Link per
@@ -283,6 +284,33 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
   „Back to active“ (`[?]` → `[ ]` ohne `ask`; abgelaufene Deadline wird entfernt).
 - **Hinweis im Tab „All“** (nicht in „Due“): blasse Zeile „Ask: <Text>“ je Anliegen zum Nachfragen.
 - Abschließen entfernt `ask`; Zurücknehmen aus „Answered“ entfernt `answered`/`archived`/`ask`.
+
+**Anliegen bearbeiten und mehrzeilig (abgestimmt 2026-12-06):**
+
+- **Text und Notizen:** Alle eingerückten Zeilen unter der Aufgabe (mit oder ohne `- `, auch
+  verschachtelt) gehören zum Text des Anliegens, bis zur ersten Zeile mit Kennzeichen. Notizen
+  schreibt nur das Plugin, als eingerückte Zeile mit Emoji und Datum: `- 🔄 YYYY-MM-DD` Update,
+  `- ✅ YYYY-MM-DD` Notiz zur Erhörung, `- 🗃️ YYYY-MM-DD` Grund beim Ablegen; ab der ersten
+  gekennzeichneten Zeile ist alles Notiz. Emoji statt Tag: keine Einträge in Obsidians Tag-Liste,
+  passt zu den Tagebuch-Zeilen. Grund: Die weiteren Zeilen der Prayer-Mate-Cards sind Teil des
+  Anliegens (oft Aufzählungen), keine Notizen; so passt der Import ohne Umstellung. Ältere,
+  ungekennzeichnete Abschluss-Notizen gelten jetzt als Text (nicht automatisch unterscheidbar
+  vom Import; bei Bedarf von Hand kennzeichnen).
+- **Anzeige:** erste Zeile wie bisher, weitere Zeilen darunter (Listenpunkte mit •, Verschachtelung
+  eingerückt); Menüs und Fenstertitel nur die erste Zeile. Tagebuch-Zeilen nennen die erste Zeile.
+- **Mehrzeilig anlegen:** „Add request“ hat ein mehrzeiliges Feld (Strg/Cmd+Enter = Hinzufügen);
+  weitere Zeilen mit Tab eingerückt, relative Einrückung bleibt.
+- **Listen im Textfeld** („Add request“, „Edit …“): Listenpunkte erscheinen als `• ` (gespeichert
+  als `- `). Enter in einem Punkt beginnt einen neuen, Enter in einem leeren Punkt rückt aus bzw.
+  beendet die Liste; Knöpfe „List on/off“, „Indent“, „Outdent“ über dem Feld (Tablet ohne
+  Tab-Taste), am PC auch Tab/Shift+Tab. Die erste Zeile (Aufgabe) wird nie Listenpunkt.
+- **Bearbeiten:** „Edit …“ im Anliegen-Menü (offene Anliegen) und im Tab „Ask“: Fenster mit Text und
+  Deadline. Geändert werden nur Zeilen, die sich ändern (Felder wandern bei geändertem Text ans
+  Zeilenende).
+- **Update:** eigener Eintrag „Add update …“ daneben (Fenster mit mehrzeiligem Feld). Update als
+  `- 🔄 YYYY-MM-DD Text` unter die vorhandenen Notizen (weitere Zeilen eingerückt) und als Zeile
+  `- 🔄 [[prayer_anna|Gebet: Anna]] – <erste Zeile des Anliegens>: <Update>` im Abschnitt `prayer`
+  des heutigen Tagebuchs. „Set deadline …“ bleibt als schneller Eintrag.
 
 ## Diarium-Import
 
@@ -341,8 +369,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
   („Gebet: Lydia (SOBS Leute)“). Vom Nutzer angelegte Dateien gleichen Namens bekommen ebenfalls
   ein Suffix statt überschrieben zu werden. Reihenfolge fest (Kategorie, dann Subject nach
   `ordering`), damit ein zweiter Lauf dieselben Dateien trifft.
-- **Card → Anliegen:** erste Zeile `- [ ] Text [created:: <Datum>]`, weitere Zeilen als
-  eingerückte Notizen (`\t- …`, führendes `- ` entfernt, Leerzeilen entfallen). Archivierte Cards
+- **Card → Anliegen:** erste Zeile `- [ ] Text [created:: <Datum>]`, weitere Zeilen eingerückt
+  (`\t- …`, führendes `- ` entfernt, Leerzeilen entfallen); sie gelten als Text des Anliegens. Archivierte Cards
   → `[x]` mit `[answered:: <archivedDate>]`. Offene zuerst (nach `createdDate`), dann archivierte
   (nach `archivedDate`).
 - **Gebetstexte:** In den Kategorien „Biblical Prayers“ und „Meine Beziehung zu Gott“ (Konstante im

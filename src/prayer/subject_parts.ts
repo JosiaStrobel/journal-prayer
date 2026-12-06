@@ -4,6 +4,7 @@ import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import type { LinkedPerson, Subject } from './subjects';
+import { first_line } from './requests';
 
 /** Short state: prayed today, paused, due, or the next due date. */
 export function state_text(subject: Subject): string {
@@ -26,16 +27,32 @@ export function render_person(app: App, el: HTMLElement, person: LinkedPerson, h
 	on_press(name, () => void app.workspace.getLeaf('tab').openFile(target), hold);
 }
 
+/** Further lines of a request text below its first line; list markers shown as bullets. */
+export function render_text_more(el: HTMLElement, text: string): void {
+	const lines = text.split('\n').slice(1);
+	if (lines.length === 0) return;
+	const box = el.createDiv({ cls: 'journal-prayer-request-more' });
+	for (const line of lines) {
+		const indent = /^[ \t]*/.exec(line)![0].replace(/ {2}/g, '\t').replace(/ /g, '').length;
+		const body = line.trim();
+		const m = /^(?:[-*+]|\d+[.)])(?:[ \t]+\[.\])?[ \t]+(.*)$/.exec(body);
+		const row = box.createDiv({ cls: `journal-prayer-request-line is-level-${Math.min(indent, 3)}` });
+		if (m) row.addClass('is-item');
+		row.setText(m ? m[1]! : body);
+	}
+}
+
 /** Open requests with their deadline. */
 export function render_requests(el: HTMLElement, subject: Subject): void {
 	if (subject.open.length === 0) return;
 	const list = el.createEl('ul', { cls: 'journal-prayer-card-requests' });
 	for (const request of subject.open) {
-		const li = list.createEl('li', { text: request.text });
+		const li = list.createEl('li', { text: first_line(request.text) });
 		if (request.deadline) {
 			const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
 			li.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
 		}
+		render_text_more(li, request.text);
 	}
 }
 
@@ -44,6 +61,6 @@ export function render_asks(el: HTMLElement, subject: Subject): void {
 	for (const request of subject.asks) {
 		const row = el.createDiv({ cls: 'journal-prayer-card-ask' });
 		setIcon(row.createSpan({ cls: 'journal-prayer-card-person-icon' }), ask_icon());
-		row.createSpan({ text: t('prayer.view.ask_hint', { text: request.text }) });
+		row.createSpan({ text: t('prayer.view.ask_hint', { text: first_line(request.text) }) });
 	}
 }

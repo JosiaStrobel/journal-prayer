@@ -5,7 +5,8 @@ import { on_press } from '../views/press';
 import { matches_query, sort_answered } from './overview';
 import type { ClosedState } from './request_edit';
 import type { RequestActions } from './request_actions';
-import type { PrayerRequest } from './requests';
+import { first_line, type PrayerRequest } from './requests';
+import { render_text_more } from './subject_parts';
 import { request_search_texts, type Subject } from './subjects';
 
 /** Local-storage key of the collapsed sections; per device, not in the synced data.json. */
@@ -90,12 +91,13 @@ export class AnsweredTab {
 		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
 		const icon = head.createSpan({ cls: `journal-prayer-card-check is-${state}` });
 		setIcon(icon, state === 'answered' ? 'check-circle-2' : 'archive');
-		head.createSpan({ cls: 'journal-prayer-card-title', text: request.text });
+		head.createSpan({ cls: 'journal-prayer-card-title', text: first_line(request.text) });
 		const on = state === 'answered' ? request.answered_on : request.archived_on;
 		head.createSpan({
 			cls: 'journal-prayer-card-state',
 			text: on ? display_date(on, getLanguage()) : t('prayer.view.no_date'),
 		});
+		render_text_more(card, request.text);
 		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
 		const notes = request.notes.filter((n) => n.trim() !== '');
 		if (notes.length > 0) {

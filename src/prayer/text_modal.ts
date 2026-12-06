@@ -1,5 +1,7 @@
 import { type App, Modal, Setting } from 'obsidian';
 import { t } from '../i18n';
+import { from_bullets } from './list_text';
+import { attach_list_editing } from './list_textarea';
 
 /** Texts of a one-line input dialog. */
 export interface TextModalOptions {
@@ -12,6 +14,10 @@ export interface TextModalOptions {
 	date_label?: string;
 	/** True if the input may be empty. */
 	optional: boolean;
+	/** Several lines: a text area, Enter = new line, Ctrl/Cmd+Enter = submit. */
+	multiline?: boolean;
+	/** With `multiline`: list editing (`• ` items, list buttons); the value comes back as Markdown. */
+	lists?: boolean;
 }
 
 /** One-line input dialog, shown at the top on mobile; `on_done` runs once on submit. */
@@ -31,11 +37,22 @@ export class TextModal extends Modal {
 	onOpen(): void {
 		this.containerEl.addClass('journal-prayer-top-modal');
 		this.setTitle(this.options.title);
-		const row = new Setting(this.contentEl).addText((text) => {
-			text.setPlaceholder(this.options.placeholder).onChange((value) => (this.value = value));
-			text.inputEl.addClass('journal-prayer-modal-input');
-			window.setTimeout(() => text.inputEl.focus(), 0);
-		});
+		const row = new Setting(this.contentEl);
+		if (this.options.multiline === true) {
+			row.addTextArea((area) => {
+				area.setPlaceholder(this.options.placeholder).onChange((value) => (this.value = value));
+				area.inputEl.rows = 3;
+				area.inputEl.addClass('journal-prayer-modal-input');
+				if (this.options.lists === true) attach_list_editing(area.inputEl);
+				window.setTimeout(() => area.inputEl.focus(), 0);
+			});
+		} else {
+			row.addText((text) => {
+				text.setPlaceholder(this.options.placeholder).onChange((value) => (this.value = value));
+				text.inputEl.addClass('journal-prayer-modal-input');
+				window.setTimeout(() => text.inputEl.focus(), 0);
+			});
+		}
 		if (this.options.label !== '') row.setName(this.options.label);
 		else row.settingEl.addClass('journal-prayer-modal-wide');
 		if (this.options.date_label !== undefined) {
@@ -50,7 +67,7 @@ export class TextModal extends Modal {
 				.setCta()
 				.onClick(() => this.submit()),
 		);
-		this.scope.register([], 'Enter', (event) => {
+		this.scope.register(this.options.multiline === true ? ['Mod'] : [], 'Enter', (event) => {
 			event.preventDefault();
 			this.submit();
 		});
@@ -63,7 +80,7 @@ export class TextModal extends Modal {
 	/** Hand over the input; keeps the dialog open if a required input is empty. */
 	private submit(): void {
 		if (this.submitted) return;
-		const value = this.value.trim();
+		const value = (this.options.lists === true ? from_bullets(this.value) : this.value).trim();
 		if (value === '' && !this.options.optional) {
 			this.contentEl.querySelector('.journal-prayer-modal-error')?.remove();
 			this.contentEl.createDiv({ cls: 'journal-prayer-modal-error', text: t('prayer.request.required') });

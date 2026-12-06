@@ -6,26 +6,32 @@ import { ask_icon } from '../views/icons';
 import { keep_menus_below } from '../views/menu_tooltips';
 import { note_title, prayer_name } from './note_suggest';
 import { DateModal } from './date_modal';
+import { EditRequestModal } from './edit_request_modal';
 import {
 	add_request,
 	answered_journal_lines,
 	type ClosedState,
 	close_request,
+	edit_request,
 	mark_ask,
+	type RequestChanges,
 	reopen_request,
 	set_deadline,
 	switch_closed,
+	update_journal_lines,
 } from './request_edit';
 import { add_impression, impression_journal_line } from './impressions';
-import type { PrayerRequest } from './requests';
+import { first_line, type PrayerRequest } from './requests';
 import { TextModal } from './text_modal';
 
 /** Longest request text shown in menus and titles. */
 const SHORT_TEXT_CHARS = 40;
 
-/** Request text shortened for menus and dialog titles. */
+/** First line of a request text, shortened for menus and dialog titles. */
 export function short_text(text: string): string {
-	return text.length > SHORT_TEXT_CHARS ? `${text.slice(0, SHORT_TEXT_CHARS - 1)}…` : text;
+	const line = first_line(text);
+	if (line.length > SHORT_TEXT_CHARS) return `${line.slice(0, SHORT_TEXT_CHARS - 1)}…`;
+	return line.length < text.length ? `${line} …` : line;
 }
 
 /** Adding, closing, moving to "ask", deadlines and reopening of prayer requests in prayer notes. */
@@ -46,6 +52,8 @@ export class RequestActions {
 				button: t('prayer.request.add_button'),
 				date_label: t('prayer.request.deadline_label'),
 				optional: false,
+				multiline: true,
+				lists: true,
 			},
 			(text, deadline) => void this.write(file, (current) => add_request(current, text, format_date(new Date()), deadline)),
 		).open();
@@ -59,6 +67,24 @@ export class RequestActions {
 		const menu = new Menu();
 		let keep = true;
 		menu.onHide(() => after(keep));
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.edit_request'))
+				.setIcon('pencil')
+				.onClick(() => {
+					keep = false;
+					this.ask_edit(file, request);
+				}),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.add_update'))
+				.setIcon('message-square-plus')
+				.onClick(() => {
+					keep = false;
+					this.ask_update(file, request);
+				}),
+		);
 		menu.addItem((item) =>
 			item
 				.setTitle(t('prayer.view.answer_item'))
@@ -100,6 +126,29 @@ export class RequestActions {
 		menu.showAtPosition(at);
 		keep_menus_below(menu);
 		return menu;
+	}
+
+	/** Edit text and deadline. */
+	ask_edit(file: TFile, request: PrayerRequest): void {
+		new EditRequestModal(this.app, t('prayer.request.edit_title', { text: short_text(request.text) }), request, (changes) => {
+			void this.edit(file, request, changes);
+		}).open();
+	}
+
+	/** Ask for an update; it goes below the request and into today's journal. */
+	ask_update(file: TFile, request: PrayerRequest): void {
+		new TextModal(
+			this.app,
+			{
+				title: t('prayer.request.update_title', { text: short_text(request.text) }),
+				label: '',
+				placeholder: t('prayer.request.update_placeholder'),
+				button: t('prayer.request.update_button'),
+				optional: false,
+				multiline: true,
+			},
+			(update) => void this.edit(file, request, { update }),
+		).open();
 	}
 
 	/** Ask for an optional note, then close the request as answered or archived. */
@@ -169,6 +218,16 @@ export class RequestActions {
 		return true;
 	}
 
+	/** Write the edit; an update gets a journal line. */
+	private async edit(file: TFile, request: PrayerRequest, changes: RequestChanges): Promise<void> {
+		const today = format_date(new Date());
+		const edited = await this.write(file, (current) => edit_request(current, request.line, request.raw, request.text, changes, today));
+		if (!edited || (changes.update ?? '').trim() === '') return;
+		const text = changes.text ?? request.text;
+		const link = this.app.fileManager.generateMarkdownLink(file, this.journal.path_of(today), undefined, note_title(this.app, file));
+		await this.journal.append_to_day(today, PRAYER_SECTION, update_journal_lines(link, text, changes.update ?? ''));
+	}
+
 	/** Close the request; if answered, append a line to today's journal. */
 	private async close(file: TFile, request: PrayerRequest, state: ClosedState, note: string): Promise<void> {
 		const today = format_date(new Date());
@@ -187,7 +246,10 @@ export class RequestActions {
 		let applied = false;
 		try {
 			// Check before writing, so an unchanged note is not written at all.
-			if (edit(await this.app.vault.read(file)) !== null) {
+			const before = await this.app.vault.read(file);
+			const preview = edit(before);
+			if (preview === before) return true;
+			if (preview !== null) {
 				await this.app.vault.process(file, (current) => {
 					const next = edit(current);
 					applied = next !== null;

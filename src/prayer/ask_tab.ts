@@ -4,7 +4,8 @@ import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { on_press } from '../views/press';
 import type { RequestActions } from './request_actions';
-import { ask_since, type PrayerRequest } from './requests';
+import { ask_since, first_line, type PrayerRequest } from './requests';
+import { render_text_more } from './subject_parts';
 import { matches_query } from './overview';
 import { request_search_texts, type Subject } from './subjects';
 
@@ -54,13 +55,14 @@ export class AskTab {
 		const card = el.createDiv({ cls: 'journal-prayer-card' });
 		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
 		setIcon(head.createSpan({ cls: 'journal-prayer-card-check is-ask' }), ask_icon());
-		head.createSpan({ cls: 'journal-prayer-card-title', text: request.text });
+		head.createSpan({ cls: 'journal-prayer-card-title', text: first_line(request.text) });
 		const since = ask_since(request);
 		const date = since ? display_date(since, getLanguage(), { day: 'numeric', month: 'short' }) : t('prayer.view.no_date');
 		head.createSpan({
 			cls: 'journal-prayer-card-state',
 			text: request.state === 'open' && since ? t('prayer.view.deadline_on', { date }) : date,
 		});
+		render_text_more(card, request.text);
 		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
 		const notes = request.notes.filter((n) => n.trim() !== '');
 		if (notes.length > 0) {
@@ -77,6 +79,18 @@ export class AskTab {
 						.setTitle(t('prayer.view.open_note'))
 						.setIcon('file-text')
 						.onClick(() => void this.open_at(subject.file, request.line)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.edit_request'))
+						.setIcon('pencil')
+						.onClick(() => this.actions.ask_edit(subject.file, request)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(t('prayer.view.add_update'))
+						.setIcon('message-square-plus')
+						.onClick(() => this.actions.ask_update(subject.file, request)),
 				);
 				menu.addItem((item) =>
 					item

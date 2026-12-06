@@ -145,6 +145,32 @@
 	font-weight: var(--font-semibold);
 }
 
+/* Further lines of a request text; list items with a bullet, nested ones indented. */
+.journal-prayer-request-more {
+	margin-top: var(--size-2-1);
+}
+
+.journal-prayer-request-line.is-item {
+	position: relative;
+	padding-inline-start: var(--size-4-4);
+}
+
+.journal-prayer-request-line.is-item::before {
+	content: '•';
+	position: absolute;
+	inset-inline-start: var(--size-4-1);
+	color: var(--text-muted);
+}
+
+.journal-prayer-request-line.is-level-1 {
+	margin-inline-start: var(--size-4-4);
+}
+
+.journal-prayer-request-line.is-level-2,
+.journal-prayer-request-line.is-level-3 {
+	margin-inline-start: var(--size-4-8);
+}
+
 .journal-prayer-card-state {
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
@@ -257,6 +283,39 @@
 	padding-inline-start: var(--size-4-3);
 	border-inline-start: 2px solid var(--background-modifier-border);
 	color: var(--text-muted);
+}
+
+.journal-prayer-list-bar {
+	display: flex;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-list-bar .clickable-icon {
+	padding: var(--size-4-2);
+}
+
+.journal-prayer-list-area {
+	tab-size: 4;
+}
+
+.setting-item-control:has(> .journal-prayer-list-bar) {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.journal-prayer-modal-stacked {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-modal-stacked .setting-item-control,
+.journal-prayer-modal-stacked textarea {
+	width: 100%;
+}
+
+.journal-prayer-modal-wide textarea {
+	width: 100%;
 }
 
 .journal-prayer-modal-wide .setting-item-info {

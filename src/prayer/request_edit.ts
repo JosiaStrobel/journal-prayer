@@ -1,6 +1,6 @@
 import { body_start } from '../shared/frontmatter';
 import { impressions_heading_line } from './impressions';
-import { parse_requests, type PrayerRequest, type RequestState } from './requests';
+import { first_line, NOTE_MARKS, parse_requests, type PrayerRequest, type RequestState } from './requests';
 
 /** Line-wise edits of prayer requests; every function returns the whole new text. */
 
@@ -8,6 +8,8 @@ const LIST_ITEM = /^[ \t]*[-*+][ \t]/;
 const CHECKBOX = /^([-*+][ \t]+\[)([ xX?-])(\])/;
 const STATE_FIELDS = /[ \t]*\[(?:answered|archived|ask)::[^\]]*\]/g;
 const DEADLINE_FIELD = /[ \t]*\[deadline::[^\]]*\]/g;
+const TASK_PREFIX = /^([-*+][ \t]+\[[^\]]\][ \t]?)(.*)$/;
+const FIELD = /\[[a-z][a-z0-9-]*::[^\]]*\]/g;
 
 /** A closed state; its field name equals the state. */
 export type ClosedState = 'answered' | 'archived';
@@ -17,6 +19,29 @@ const MARK: Record<RequestState, string> = { open: ' ', ask: '?', answered: 'x',
 /** One line of free text: line breaks become spaces, surrounding blanks trimmed. */
 export function one_line(text: string): string {
 	return text.replace(/[\r\n]+/g, ' ').trim();
+}
+
+/** Lines of a multi-line text, trimmed, blank lines dropped. */
+export function text_lines(text: string): string[] {
+	return text
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter((l) => l !== '');
+}
+
+/**
+ * Lines of a request text: the first trimmed, further lines keep their indentation relative to
+ * each other (common indentation removed); blank lines dropped.
+ */
+export function request_text_lines(text: string): string[] {
+	const lines = text
+		.split(/\r?\n/)
+		.map((l) => l.trimEnd())
+		.filter((l) => l.trim() !== '');
+	if (lines.length === 0) return [];
+	const rest = lines.slice(1);
+	const cut = Math.min(...rest.map((l) => /^[ \t]*/.exec(l)![0].length));
+	return [lines[0]!.trim(), ...rest.map((l) => l.slice(cut))];
 }
 
 /** Line ending `\r` if the text uses CRLF, else empty. */
@@ -30,7 +55,8 @@ function insert(lines: readonly string[], at: number, new_lines: readonly string
 }
 
 /**
- * Add an open request `- [ ] text [created:: date]` (plus `[deadline:: …]` if given): after the
+ * Add an open request `- [ ] text [created:: date]` (plus `[deadline:: …]` if given; further
+ * lines of the text indented by a tab below it): after the
  * last open request and its notes, else before the first other one, else at the end of the note
  * or before its impressions section (blank line after other text).
  */
@@ -38,11 +64,12 @@ export function add_request(text: string, request: string, date: string, deadlin
 	const cr = eol(text);
 	const lines = text.split('\n');
 	const due = deadline !== null ? ` [deadline:: ${deadline}]` : '';
-	const line = `- [ ] ${one_line(request)} [created:: ${date}]${due}${cr}`;
+	const [first = '', ...more] = request_text_lines(request);
+	const block = [`- [ ] ${first} [created:: ${date}]${due}${cr}`, ...more.map((l) => `\t${l}${cr}`)];
 	const requests = parse_requests(lines);
 	const open = requests.filter((r) => r.state === 'open');
-	if (open.length > 0) return insert(lines, open[open.length - 1]!.end, [line]);
-	if (requests.length > 0) return insert(lines, requests[0]!.line, [line]);
+	if (open.length > 0) return insert(lines, open[open.length - 1]!.end, block);
+	if (requests.length > 0) return insert(lines, requests[0]!.line, block);
 	const start = body_start(lines);
 	// Before the impressions section, if the note has one.
 	const stop = impressions_heading_line(lines) ?? lines.length;
@@ -51,11 +78,11 @@ export function add_request(text: string, request: string, date: string, deadlin
 	const gap = last >= start && !LIST_ITEM.test(lines[last]!) ? [cr] : [];
 	if (stop < lines.length) {
 		const blanks = lines.slice(last + 1, stop);
-		return [...lines.slice(0, last + 1), ...gap, line, ...(blanks.length > 0 ? blanks : [cr]), ...lines.slice(stop)].join('\n');
+		return [...lines.slice(0, last + 1), ...gap, ...block, ...(blanks.length > 0 ? blanks : [cr]), ...lines.slice(stop)].join('\n');
 	}
 	const rest = lines.slice(last + 1);
-	// Keep a final newline: trailing blank lines stay after the new line.
-	return [...lines.slice(0, last + 1), ...gap, line, ...(rest.length > 0 ? rest : [''])].join('\n');
+	// Keep a final newline: trailing blank lines stay after the new lines.
+	return [...lines.slice(0, last + 1), ...gap, ...block, ...(rest.length > 0 ? rest : [''])].join('\n');
 }
 
 /** The request whose task line is still `raw`: at `line` if unchanged, else the only other match. */
@@ -85,7 +112,7 @@ function with_state(raw: string, state: RequestState, date: string | null): stri
 
 /**
  * Close a request as answered (`[x]`) or archived (`[-]`) with `[<state>:: date]` at the end of
- * the line (existing closing fields are replaced) and an optional note line below its notes.
+ * the line (existing closing fields are replaced) and an optional note `- ✅|🗃️ date text` below its notes.
  * Null if the request is not found.
  */
 export function close_request(
@@ -104,7 +131,7 @@ export function close_request(
 	next[request.line] = with_state(request.raw, state, date) + cr;
 	const body = one_line(note);
 	if (body === '') return next.join('\n');
-	return insert(next, request.end, [`${note_indent(lines, request)}- ${body}${cr}`]);
+	return insert(next, request.end, [`${note_indent(lines, request)}- ${NOTE_MARKS[state]} ${date} ${body}${cr}`]);
 }
 
 /**
@@ -152,14 +179,85 @@ export function set_deadline(text: string, line: number, raw: string, date: stri
 	const lines = text.split('\n');
 	const request = find_request(lines, line, raw);
 	if (!request) return null;
-	const without = request.raw.replace(DEADLINE_FIELD, '').trimEnd();
-	lines[request.line] = (date === null ? without : `${without} [deadline:: ${date}]`) + cr;
+	lines[request.line] = with_deadline(request.raw, date) + cr;
 	return lines.join('\n');
+}
+
+/** Task line with a new first text line; checkbox and inline fields stay (fields at the end). */
+function with_text(raw: string, first: string): string {
+	const m = TASK_PREFIX.exec(raw);
+	if (!m) return raw;
+	const fields = m[2]!.match(FIELD) ?? [];
+	return [m[1]! + first, ...fields].join(' ');
+}
+
+/** Task line with deadline `date`, or without one (null). */
+function with_deadline(raw: string, date: string | null): string {
+	const without = raw.replace(DEADLINE_FIELD, '').trimEnd();
+	return date === null ? without : `${without} [deadline:: ${date}]`;
+}
+
+/** Changes of the edit dialog; omitted = unchanged. */
+export interface RequestChanges {
+	/** New text, may have several lines; must not be blank. */
+	text?: string;
+	/** New deadline, null = none. */
+	deadline?: string | null;
+	/** Update to add below the notes as `- 🔄 date text` (further lines indented); blank = none. */
+	update?: string;
+}
+
+/**
+ * Edit a request: text (first line on the task line, fields kept; further lines indented below),
+ * deadline, and an update `- 🔄 date text` below its notes. Only changed lines are replaced. Null if
+ * the request is not found, its text is no longer `expected`, or the new text is blank.
+ */
+export function edit_request(
+	text: string,
+	line: number,
+	raw: string,
+	expected: string,
+	changes: RequestChanges,
+	date: string,
+): string | null {
+	const cr = eol(text);
+	const lines = text.split('\n');
+	const request = find_request(lines, line, raw);
+	if (!request || request.text !== expected) return null;
+	const indent = note_indent(lines, request);
+	let task = request.raw;
+	let body = lines.slice(request.line + 1, request.text_end);
+	if (changes.text !== undefined) {
+		const parts = request_text_lines(changes.text);
+		if (parts.length === 0) return null;
+		if (parts.join('\n') !== request.text) {
+			task = with_text(task, parts[0]!);
+			body = parts.slice(1).map((l) => `${indent}${l}${cr}`);
+		}
+	}
+	if (changes.deadline !== undefined && changes.deadline !== request.deadline) task = with_deadline(task, changes.deadline);
+	const update = text_lines(changes.update ?? '');
+	const added =
+		update.length === 0 ? [] : [`${indent}- ${NOTE_MARKS.update} ${date} ${update[0]!}${cr}`, ...update.slice(1).map((l) => `${indent}  ${l}${cr}`)];
+	return [
+		...lines.slice(0, request.line),
+		task === request.raw ? lines[request.line]! : task + cr,
+		...body,
+		...lines.slice(request.text_end, request.end),
+		...added,
+		...lines.slice(request.end),
+	].join('\n');
+}
+
+/** Journal lines for an update: `- 🔄 <link> – <request>: <update>`, further lines indented. */
+export function update_journal_lines(link: string, request: string, update: string): string[] {
+	const [first = '', ...more] = text_lines(update);
+	return [`- 🔄 ${link} – ${first_line(request)}: ${first}`, ...more.map((l) => `  ${l}`)];
 }
 
 /** Journal lines for an answered request: `- ✅ <label>: <link> – <text>` and the note indented. */
 export function answered_journal_lines(label: string, link: string, request: string, note = ''): string[] {
-	const lines = [`- ✅ ${label}: ${link} – ${one_line(request)}`];
+	const lines = [`- ✅ ${label}: ${link} – ${first_line(request)}`];
 	const body = one_line(note);
 	if (body !== '') lines.push(`\t- ${body}`);
 	return lines;
