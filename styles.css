@@ -444,15 +444,36 @@
 	border-color: rgba(var(--color-yellow-rgb), 0.7);
 }
 
-.journal-prayer-detail-bar {
+/* Detail: column, so the button bar sits at the bottom of the view even with little content */
+.journal-prayer-overview.is-due-detail {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-2);
+	flex-direction: column;
+	padding-bottom: 0;
+}
+
+.journal-prayer-overview.is-due-detail > * {
+	flex-shrink: 0;
+}
+
+.journal-prayer-overview.is-due-detail .journal-prayer-impressions {
 	margin-bottom: var(--size-4-3);
 }
 
-.journal-prayer-detail-bar .journal-prayer-action:first-child {
-	margin-inline-end: auto;
+/* At the bottom of the view; sticks there while scrolling */
+.journal-prayer-detail-bar {
+	position: sticky;
+	bottom: 0;
+	margin-top: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) 0;
+	border-top: var(--border-width) solid var(--background-modifier-border);
+	background-color: var(--background-primary);
+}
+
+.journal-prayer-detail-bar .journal-prayer-detail-more {
+	margin-inline-start: auto;
 }
 
 .journal-prayer-detail {

@@ -21,6 +21,14 @@ export function item_color(item: MenuItem, color: IconColor): void {
 	dom_of(item)?.addClass(`journal-prayer-icon-${color}`);
 }
 
+/** Add an item with title, icon and an optional icon color (null = theme color). */
+export function add_menu_item(menu: Menu, title: string, icon: string, color: IconColor | null, run: () => void): void {
+	menu.addItem((item) => {
+		item.setTitle(title).setIcon(icon).onClick(run);
+		if (color) item_color(item, color);
+	});
+}
+
 /**
  * Make item tooltips of `menu` reachable on mobile: holding an item shows its tooltip, and the
  * click that ends the long press does not run the item. Without the menu element, nothing happens.

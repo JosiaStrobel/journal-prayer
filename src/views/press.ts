@@ -12,11 +12,11 @@ export interface PressPoint {
 }
 
 /**
- * Tap and hold on an element: a tap (or click) runs `tap`; holding with finger or pen, or a
+ * Tap and hold on an element: a tap (or click) runs `tap` with its position; holding with finger or pen, or a
  * right click, runs `hold`. A click only counts after a press on this element, so a redraw after
  * holding does not trigger the element that is now under the finger.
  */
-export function on_press(el: HTMLElement, tap: () => void, hold: (at: PressPoint) => void): void {
+export function on_press(el: HTMLElement, tap: (at: PressPoint) => void, hold: (at: PressPoint) => void): void {
 	let timer: number | null = null;
 	let start: PressPoint | null = null;
 	let pressed = false;
@@ -52,11 +52,11 @@ export function on_press(el: HTMLElement, tap: () => void, hold: (at: PressPoint
 		cancel();
 		pressed = false;
 	});
-	el.addEventListener('click', () => {
+	el.addEventListener('click', (evt) => {
 		const run = pressed && !held;
 		pressed = false;
 		held = false;
-		if (run) tap();
+		if (run) tap({ x: evt.clientX, y: evt.clientY });
 	});
 	el.addEventListener('contextmenu', (evt) => {
 		evt.preventDefault();

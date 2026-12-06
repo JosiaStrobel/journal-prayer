@@ -1,7 +1,9 @@
-import { type App, getLanguage, Menu, setIcon, type TFile } from 'obsidian';
+import { type App, getLanguage, Menu, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { display_date } from '../shared/dates';
-import { on_press } from '../views/press';
+import { ask_icon } from '../views/icons';
+import { add_menu_item } from '../views/menu_tooltips';
+import { on_press, type PressPoint } from '../views/press';
 import { matches_query, sort_answered } from './overview';
 import type { ClosedState } from './request_edit';
 import type { RequestActions } from './request_actions';
@@ -85,7 +87,7 @@ export class AnsweredTab {
 		this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, collapsed: [...collapsed] });
 	}
 
-	/** One closed request: text, date, subject and notes; tap = open at the line, hold = menu. */
+	/** One closed request: text, date, subject and notes; tap = open at the line (mobile: menu, it has "Open note"), hold = menu. */
 	private render_card(el: HTMLElement, subject: Subject, request: PrayerRequest, state: ClosedState): void {
 		const card = el.createDiv({ cls: 'journal-prayer-card' });
 		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
@@ -104,31 +106,25 @@ export class AnsweredTab {
 			const box = card.createDiv({ cls: 'journal-prayer-card-notes' });
 			for (const note of notes) box.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
 		}
+		const show_menu = (at: PressPoint): void => {
+			const menu = new Menu();
+			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, request.line));
+			const to_archived = state === 'answered';
+			add_menu_item(
+				menu,
+				t(to_archived ? 'prayer.view.switch_to_archived' : 'prayer.view.switch_to_answered'),
+				to_archived ? 'archive' : 'check-circle-2',
+				to_archived ? 'yellow' : 'green',
+				() => void this.actions.switch(subject.file, request),
+			);
+			add_menu_item(menu, t('prayer.view.ask_later'), ask_icon(), 'orange', () => void this.actions.ask_later(subject.file, request));
+			add_menu_item(menu, t('prayer.view.take_back'), 'undo-2', null, () => void this.actions.reopen(subject.file, request));
+			menu.showAtPosition(at);
+		};
 		on_press(
 			card,
-			() => void this.open_at(subject.file, request.line),
-			(at) => {
-				const menu = new Menu();
-				menu.addItem((item) =>
-					item
-						.setTitle(t('prayer.view.open_note'))
-						.setIcon('file-text')
-						.onClick(() => void this.open_at(subject.file, request.line)),
-				);
-				menu.addItem((item) =>
-					item
-						.setTitle(t(state === 'answered' ? 'prayer.view.switch_to_archived' : 'prayer.view.switch_to_answered'))
-						.setIcon(state === 'answered' ? 'archive' : 'check-circle-2')
-						.onClick(() => void this.actions.switch(subject.file, request)),
-				);
-				menu.addItem((item) =>
-					item
-						.setTitle(t('prayer.view.take_back'))
-						.setIcon('undo-2')
-						.onClick(() => void this.actions.reopen(subject.file, request)),
-				);
-				menu.showAtPosition(at);
-			},
+			(at) => (Platform.isMobile ? show_menu(at) : void this.open_at(subject.file, request.line)),
+			show_menu,
 		);
 	}
 

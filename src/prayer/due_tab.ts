@@ -82,9 +82,9 @@ export function render_tiles(
 }
 
 /**
- * Detail of one subject: buttons (back, prayed, random next, menu), heading, person, one field per
- * open request and per request to ask about, impressions. Tap on a request = its menu; hold on the
- * card = card menu. Returns the impression field.
+ * Detail of one subject: heading, person, one field per open request and per request to ask
+ * about, impressions, then the button bar at the bottom of the view. Tap on a request = its menu;
+ * hold on the card = card menu. Returns the impression field.
  */
 export function render_detail(
 	el: HTMLElement,
@@ -92,26 +92,6 @@ export function render_detail(
 	shown: readonly Subject[],
 	ctx: DueContext,
 ): HTMLTextAreaElement {
-	const bar = el.createDiv({ cls: 'journal-prayer-detail-bar' });
-	const button = (icon: string, label: string, run: (evt: MouseEvent) => void): HTMLButtonElement => {
-		const b = bar.createEl('button', { cls: 'journal-prayer-action' });
-		setIcon(b.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
-		b.createSpan({ text: label });
-		b.addEventListener('click', run);
-		return b;
-	};
-	button('arrow-left', t('prayer.view.back'), () => ctx.show(null));
-	const prayed = button(
-		subject.prayed_today ? 'undo-2' : 'check-circle-2',
-		t(subject.prayed_today ? 'prayer.view.take_back_prayer' : 'prayer.view.mark_prayed'),
-		() => ctx.toggle(subject),
-	);
-	if (!subject.prayed_today) prayed.addClass('mod-cta');
-	const next = pick_random_next(shown, is_open_today, (s) => s.file.path === subject.file.path);
-	const random = button('shuffle', t('prayer.view.random_next'), () => next && ctx.show(next));
-	random.disabled = next === null;
-	button(first_icon('ellipsis', 'more-horizontal'), t('prayer.view.more'), (evt) => ctx.menu(subject, { x: evt.clientX, y: evt.clientY }));
-
 	// Colored once prayed for today.
 	const card = el.createDiv({ cls: 'journal-prayer-card journal-prayer-detail' });
 	card.toggleClass('is-prayed', subject.prayed_today);
@@ -130,7 +110,35 @@ export function render_detail(
 		box.createSpan({ text: t('prayer.view.ask_hint', { text: first_line(request.text) }) });
 	}
 	on_press(card, () => {}, hold);
-	return render_impressions(el, subject, ctx);
+	const input = render_impressions(el, subject, ctx);
+	render_detail_bar(el, subject, shown, ctx);
+	return input;
+}
+
+/** Bar at the bottom of the view: back, prayed, random next on the left, "more" on the right. */
+function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Subject[], ctx: DueContext): void {
+	const bar = el.createDiv({ cls: 'journal-prayer-detail-bar' });
+	const button = (icon: string, label: string, run: (evt: MouseEvent) => void): HTMLButtonElement => {
+		const b = bar.createEl('button', { cls: 'journal-prayer-action' });
+		setIcon(b.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
+		b.createSpan({ text: label });
+		b.addEventListener('click', run);
+		return b;
+	};
+	button('arrow-left', t('prayer.view.back'), () => ctx.show(null));
+	const prayed = button(
+		subject.prayed_today ? 'undo-2' : 'check-circle-2',
+		t(subject.prayed_today ? 'prayer.view.take_back_prayer' : 'prayer.view.mark_prayed'),
+		() => ctx.toggle(subject),
+	);
+	if (!subject.prayed_today) prayed.addClass('mod-cta');
+	const next = pick_random_next(shown, is_open_today, (s) => s.file.path === subject.file.path);
+	const random = button('shuffle', t('prayer.view.random_next'), () => next && ctx.show(next));
+	random.disabled = next === null;
+	const more = button(first_icon('ellipsis', 'more-horizontal'), t('prayer.view.more'), (evt) =>
+		ctx.menu(subject, { x: evt.clientX, y: evt.clientY }),
+	);
+	more.addClass('journal-prayer-detail-more');
 }
 
 /** Text field with "Save" for a new impression, then the last ones; returns the field. */

@@ -206,6 +206,7 @@ export class PrayerView extends ItemView {
 		};
 		// The detail stays while its note exists, even if it is no longer due (e.g. paused).
 		const detail = this.subjects.find((s) => s.file.path === this.detail);
+		el.toggleClass('is-due-detail', detail !== undefined);
 		if (detail) {
 			return render_detail(el, detail, shown, ctx);
 		}
