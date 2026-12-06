@@ -62,6 +62,7 @@ export class PrayerView extends ItemView {
 		this.all = new AllTab(this.app, settings, {
 			heading: (el, list) => this.render_heading(el, list),
 			menu: (subject, at) => void this.menus.show(subject, at),
+			request_menu: (subject, request, at) => void this.actions.show_request_menu(subject.file, request, at, () => {}),
 		});
 	}
 

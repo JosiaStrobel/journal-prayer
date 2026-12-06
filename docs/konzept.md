@@ -273,8 +273,9 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
   dafür nichts (keine Hintergrund-Schreibvorgänge, keine Sync-Konflikte). Auf den Karten blass
   „bis <Datum>“ hinter dem Anliegen.
 - **Menü der Karte:** Eintrag je offenem Anliegen „<Text> …“ öffnet ein zweites Menü an derselben
-  Stelle: „Answered …“ / „Archive …“ (Fenster mit optionaler Notiz; ersetzt das Fenster mit zwei
-  Knöpfen), „Ask later“ (schreibt sofort), „Set deadline …“ (Datumsfenster mit „Remove“). Das
+  Stelle: „Edit …“, „Add update …“, „Ask later“ (nur offene, schreibt sofort), „Answered …“ /
+  „Archive …“ (Fenster mit optionaler Notiz; ersetzt das Fenster mit zwei Knöpfen); Symbole farbig.
+  Die Deadline wird in „Edit …“ gesetzt oder entfernt (kein eigener Eintrag mehr, 2026-12-06). Das
   Kartenmenü bleibt dahinter offen (sofort neu geöffnet) und schließt erst, wenn im Anliegen-Menü
   etwas gewählt wird; es ist immer nur ein Anliegen-Menü offen (Muster bible-annotating).
 - **Anlegen:** Fenster „Add request“ mit optionalem Datumsfeld für die Deadline.
@@ -310,7 +311,7 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
 - **Update:** eigener Eintrag „Add update …“ daneben (Fenster mit mehrzeiligem Feld). Update als
   `- 🔄 YYYY-MM-DD Text` unter die vorhandenen Notizen (weitere Zeilen eingerückt) und als Zeile
   `- 🔄 [[prayer_anna|Gebet: Anna]] – <erste Zeile des Anliegens>: <Update>` im Abschnitt `prayer`
-  des heutigen Tagebuchs. „Set deadline …“ bleibt als schneller Eintrag.
+  des heutigen Tagebuchs.
 
 ## Diarium-Import
 

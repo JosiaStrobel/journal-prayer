@@ -71,8 +71,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] „Due“ als Namenskacheln mit Detail (Back, Prayed, Random next, More; `src/prayer/due_tab.ts`, `pick_random_next` mit Tests), „All“ mit aufklappbaren Karten; Kartenmenü nach `subject_menu.ts`, gemeinsame Teile `subject_parts.ts`, Tab „All“ in `all_tab.ts`; Detail ohne Tabs/Knöpfe, gelb nach „Prayed“, Felder je Anliegen; Kachel-Layout umschaltbar (pro Gerät); Eindrücke (`src/prayer/impressions.ts` mit Tests, `## Impressions` + Tagebuch-Zeile, `format.md`) – Desktop getestet
 
 - [x] Anliegen bearbeiten („Edit …“: Text, Deadline, Update mit Tagebuch-Zeile; `edit_request_modal.ts`, `edit_request`/`update_journal_lines` in `request_edit.ts`) und mehrzeilige Anliegen (`requests.ts`: `text_end`, `first_line`) – Desktop getestet
-- [ ] Notizen mit Emoji-Kennzeichen (`NOTE_MARKS`: 🔄 Update, ✅ Erhörung, 🗃️ Ablegen), ungekennzeichnete eingerückte Zeilen = Text; Anzeige weiterer Zeilen (`render_text_more`), `format.md` – Desktop getestet
-- [ ] Listen im Textfeld (`list_text.ts` mit Tests, `list_textarea.ts`), „Add update …“ als eigener Menüeintrag (aus „Edit …“ herausgenommen) – Desktop getestet
+- [x] Notizen mit Emoji-Kennzeichen (`NOTE_MARKS`: 🔄 Update, ✅ Erhörung, 🗃️ Ablegen), ungekennzeichnete eingerückte Zeilen = Text; Anzeige weiterer Zeilen (`render_text_more`), `format.md` – Desktop getestet
+- [x] Listen im Textfeld (`list_text.ts` mit Tests, `list_textarea.ts`), „Add update …“ als eigener Menüeintrag (aus „Edit …“ herausgenommen) – Desktop getestet
+- [x] Tab „All“: Knopf „Expand all“/„Collapse all“ über den Karten (`render_toggle_all` in `all_tab.ts`; beim Suchen ausgeblendet, Zustand nur solange die Ansicht offen ist) – Desktop getestet
+- [ ] Tab „All“: Anliegen in aufgeklappten Karten antippbar (Tippen/Gedrückthalten = Anliegen-Menü; `press_request` in `subject_parts.ts`, auch von „Due“ genutzt) – Desktop testen
+- [x] Farbige Symbole im Anliegen-Menü (`item_color` in `menu_tooltips.ts`, Klassen `journal-prayer-icon-<farbe>`; braucht internes `MenuItem.dom`, sonst grau) – Desktop getestet
+- [ ] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop testen
 
 ## Notizen zur Sitzung
 
@@ -91,6 +95,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Bekannte Probleme
 
 - `keep_menus_below` (Anliegen-Menü über dem Kartenmenü) nutzt das interne `Menu.dom`; fehlt es nach einem Obsidian-Update, schließt das Kartenmenü beim Tippen ins Anliegen-Menü wieder wie früher.
+- `item_color` (farbige Symbole im Anliegen-Menü) nutzt das interne `MenuItem.dom`; fehlt es, bleiben die Symbole grau.
 
 ## Offen
 

@@ -173,16 +173,6 @@ export function mark_ask(text: string, line: number, raw: string, date: string):
 	return lines.join('\n');
 }
 
-/** Set (`date`) or remove (null) the deadline of a request. Null if not found. */
-export function set_deadline(text: string, line: number, raw: string, date: string | null): string | null {
-	const cr = eol(text);
-	const lines = text.split('\n');
-	const request = find_request(lines, line, raw);
-	if (!request) return null;
-	lines[request.line] = with_deadline(request.raw, date) + cr;
-	return lines.join('\n');
-}
-
 /** Task line with a new first text line; checkbox and inline fields stay (fields at the end). */
 function with_text(raw: string, first: string): string {
 	const m = TASK_PREFIX.exec(raw);

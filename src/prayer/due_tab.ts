@@ -5,7 +5,7 @@ import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import { type ListGroup, pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
-import { render_person, render_text_more, state_text } from './subject_parts';
+import { press_request, render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
 
 /** What the due tab needs from the overview. */
@@ -196,15 +196,5 @@ function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at:
 		const list = box.createDiv({ cls: 'journal-prayer-card-notes' });
 		for (const note of notes) list.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
 	}
-	// Keep presses on the request away from the card (hold there = card menu).
-	for (const type of ['pointerdown', 'click', 'contextmenu'] as const)
-		box.addEventListener(type, (evt) => evt.stopPropagation());
-	on_press(
-		box,
-		() => {
-			const rect = box.getBoundingClientRect();
-			open_menu({ x: rect.left, y: rect.bottom });
-		},
-		open_menu,
-	);
+	press_request(box, open_menu);
 }

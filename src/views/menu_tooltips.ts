@@ -13,6 +13,14 @@ export function item_tooltip(item: MenuItem, text: string): void {
 	if (dom) setTooltip(dom, text, { placement: 'left' });
 }
 
+/** Theme colors for menu item icons (`styles.css`: `journal-prayer-icon-<color>`). */
+export type IconColor = 'blue' | 'purple' | 'green' | 'yellow' | 'orange';
+
+/** Color the icon of a menu item; without the item element it stays in the theme's color. */
+export function item_color(item: MenuItem, color: IconColor): void {
+	dom_of(item)?.addClass(`journal-prayer-icon-${color}`);
+}
+
 /**
  * Make item tooltips of `menu` reachable on mobile: holding an item shows its tooltip, and the
  * click that ends the long press does not run the item. Without the menu element, nothing happens.

@@ -4,7 +4,7 @@ import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import type { LinkedPerson, Subject } from './subjects';
-import { first_line } from './requests';
+import { first_line, type PrayerRequest } from './requests';
 
 /** Short state: prayed today, paused, due, or the next due date. */
 export function state_text(subject: Subject): string {
@@ -42,17 +42,40 @@ export function render_text_more(el: HTMLElement, text: string): void {
 	}
 }
 
-/** Open requests with their deadline. */
-export function render_requests(el: HTMLElement, subject: Subject): void {
+/**
+ * Tap or hold on a request opens its menu (tap: below the element). Presses stay away from the
+ * card, where tap = expand and hold = card menu.
+ */
+export function press_request(el: HTMLElement, open_menu: (at: PressPoint) => void): void {
+	for (const type of ['pointerdown', 'click', 'contextmenu'] as const)
+		el.addEventListener(type, (evt) => evt.stopPropagation());
+	on_press(
+		el,
+		() => {
+			const rect = el.getBoundingClientRect();
+			open_menu({ x: rect.left, y: rect.bottom });
+		},
+		open_menu,
+	);
+}
+
+/** Open requests with their deadline; tap or hold opens the request menu. */
+export function render_requests(
+	el: HTMLElement,
+	subject: Subject,
+	request_menu: (request: PrayerRequest, at: PressPoint) => void,
+): void {
 	if (subject.open.length === 0) return;
 	const list = el.createEl('ul', { cls: 'journal-prayer-card-requests' });
 	for (const request of subject.open) {
-		const li = list.createEl('li', { text: first_line(request.text) });
+		const li = list.createEl('li', { cls: 'journal-prayer-card-request' });
+		li.createSpan({ text: first_line(request.text) });
 		if (request.deadline) {
 			const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
 			li.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
 		}
 		render_text_more(li, request.text);
+		press_request(li, (at) => request_menu(request, at));
 	}
 }
 

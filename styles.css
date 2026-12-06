@@ -215,6 +215,20 @@
 	color: var(--text-muted);
 }
 
+.journal-prayer-card-request {
+	padding: var(--size-2-1) var(--size-4-1);
+	border-radius: var(--radius-s);
+	cursor: var(--cursor);
+}
+
+.journal-prayer-card-request:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.is-mobile .journal-prayer-card-request {
+	padding-block: var(--size-4-1);
+}
+
 .journal-prayer-empty {
 	color: var(--text-muted);
 }
@@ -421,7 +435,8 @@
 	border-color: rgba(var(--color-yellow-rgb), 0.5);
 }
 
-.journal-prayer-due-bar {
+.journal-prayer-due-bar,
+.journal-prayer-all-bar {
 	display: flex;
 	justify-content: flex-end;
 }
@@ -476,4 +491,25 @@
 .journal-prayer-impression-date {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
+}
+
+/* Colored icons in menus (request menu) */
+.menu-item.journal-prayer-icon-blue .menu-item-icon {
+	color: var(--color-blue);
+}
+
+.menu-item.journal-prayer-icon-purple .menu-item-icon {
+	color: var(--color-purple);
+}
+
+.menu-item.journal-prayer-icon-green .menu-item-icon {
+	color: var(--color-green);
+}
+
+.menu-item.journal-prayer-icon-yellow .menu-item-icon {
+	color: var(--color-yellow);
+}
+
+.menu-item.journal-prayer-icon-orange .menu-item-icon {
+	color: var(--color-orange);
 }

@@ -7,7 +7,6 @@ import {
 	find_request,
 	mark_ask,
 	reopen_request,
-	set_deadline,
 	switch_closed,
 	update_journal_lines,
 } from './request_edit';
@@ -131,12 +130,6 @@ describe('deadline and ask', () => {
 		expect(add_request('', 'Prüfung', '2026-12-05', '2026-12-12')).toBe(
 			'- [ ] Prüfung [created:: 2026-12-05] [deadline:: 2026-12-12]\n',
 		);
-	});
-
-	it('sets, replaces and removes a deadline', () => {
-		const raw = '- [ ] A [deadline:: 2026-12-01] [created:: 2026-11-01]';
-		expect(set_deadline(`${raw}\n`, 0, raw, '2026-12-12')).toBe('- [ ] A [created:: 2026-11-01] [deadline:: 2026-12-12]\n');
-		expect(set_deadline(`${raw}\r\n`, 0, raw, null)).toBe('- [ ] A [created:: 2026-11-01]\r\n');
 	});
 
 	it('moves to ask and closes from there', () => {

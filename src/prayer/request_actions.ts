@@ -3,9 +3,8 @@ import { t } from '../i18n';
 import { type Journal, PRAYER_SECTION } from '../journal/journal';
 import { format_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
-import { keep_menus_below } from '../views/menu_tooltips';
+import { type IconColor, item_color, keep_menus_below } from '../views/menu_tooltips';
 import { note_title, prayer_name } from './note_suggest';
-import { DateModal } from './date_modal';
 import { EditRequestModal } from './edit_request_modal';
 import {
 	add_request,
@@ -16,7 +15,6 @@ import {
 	mark_ask,
 	type RequestChanges,
 	reopen_request,
-	set_deadline,
 	switch_closed,
 	update_journal_lines,
 } from './request_edit';
@@ -67,62 +65,23 @@ export class RequestActions {
 		const menu = new Menu();
 		let keep = true;
 		menu.onHide(() => after(keep));
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.edit_request'))
-				.setIcon('pencil')
-				.onClick(() => {
-					keep = false;
-					this.ask_edit(file, request);
-				}),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.add_update'))
-				.setIcon('message-square-plus')
-				.onClick(() => {
-					keep = false;
-					this.ask_update(file, request);
-				}),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.answer_item'))
-				.setIcon('check-circle-2')
-				.onClick(() => {
-					keep = false;
-					this.ask_close(file, request, 'answered');
-				}),
-		);
-		menu.addItem((item) =>
-			item
-				.setTitle(t('prayer.view.archive_item'))
-				.setIcon('archive')
-				.onClick(() => {
-					keep = false;
-					this.ask_close(file, request, 'archived');
-				}),
-		);
-		if (request.state === 'open') {
-			menu.addItem((item) =>
-				item
-					.setTitle(t('prayer.view.ask_later'))
-					.setIcon(ask_icon())
+		const add = (title: string, icon: string, color: IconColor, run: () => void): void => {
+			menu.addItem((item) => {
+				item.setTitle(title)
+					.setIcon(icon)
 					.onClick(() => {
 						keep = false;
-						void this.ask_later(file, request);
-					}),
-			);
-			menu.addItem((item) =>
-				item
-					.setTitle(t('prayer.view.set_deadline'))
-					.setIcon('calendar-clock')
-					.onClick(() => {
-						keep = false;
-						this.ask_deadline(file, request);
-					}),
-			);
-		}
+						run();
+					});
+				item_color(item, color);
+			});
+		};
+		add(t('prayer.view.edit_request'), 'pencil', 'blue', () => this.ask_edit(file, request));
+		add(t('prayer.view.add_update'), 'message-square-plus', 'purple', () => this.ask_update(file, request));
+		if (request.state === 'open')
+			add(t('prayer.view.ask_later'), ask_icon(), 'orange', () => void this.ask_later(file, request));
+		add(t('prayer.view.answer_item'), 'check-circle-2', 'green', () => this.ask_close(file, request, 'answered'));
+		add(t('prayer.view.archive_item'), 'archive', 'yellow', () => this.ask_close(file, request, 'archived'));
 		menu.showAtPosition(at);
 		keep_menus_below(menu);
 		return menu;
@@ -173,16 +132,6 @@ export class RequestActions {
 		if (await this.write(file, (current) => mark_ask(current, request.line, request.raw, today))) {
 			new Notice(t('notice.request_asked'));
 		}
-	}
-
-	/** Ask for a deadline and set or remove it. */
-	ask_deadline(file: TFile, request: PrayerRequest): void {
-		new DateModal(
-			this.app,
-			t('prayer.request.deadline_title', { text: short_text(request.text) }),
-			request.deadline,
-			(date) => void this.write(file, (current) => set_deadline(current, request.line, request.raw, date)),
-		).open();
 	}
 
 	/** Back from "ask" into prayer: `[ ]`, a passed deadline is removed. */
