@@ -817,3 +817,223 @@
 .journal-prayer-date-ghost {
 	visibility: hidden;
 }
+
+/* Journal overview: calendar */
+.journal-prayer-tab.is-calendar .journal-prayer-tab-icon {
+	color: var(--color-green);
+}
+
+.journal-prayer-overview {
+	position: relative;
+}
+
+.journal-prayer-cal-year {
+	display: flex;
+	align-items: baseline;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-cal-year-count,
+.journal-prayer-cal-month-count {
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	color: var(--text-faint);
+}
+
+.journal-prayer-cal-months {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: var(--size-4-4) var(--size-4-3);
+}
+
+.journal-prayer-cal-small-title {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-bottom: var(--size-2-2);
+	padding: var(--size-2-2) var(--size-2-3);
+	background: transparent;
+	box-shadow: none;
+	text-align: start;
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+}
+
+.journal-prayer-cal-small-title:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.journal-prayer-cal-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.journal-prayer-cal-weekday {
+	text-align: center;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.journal-prayer-cal-day {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-smaller);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+}
+
+.journal-prayer-cal-day.is-open {
+	cursor: var(--cursor);
+	color: var(--text-muted);
+}
+
+.journal-prayer-cal-day.is-open:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.journal-prayer-cal-day.has-entry,
+.journal-prayer-cal-day.has-entry:hover {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.journal-prayer-cal-day.is-today {
+	outline: 2px solid var(--text-normal);
+	outline-offset: -2px;
+	font-weight: var(--font-bold);
+}
+
+.journal-prayer-cal-day.has-dot::after {
+	content: '';
+	position: absolute;
+	bottom: 2px;
+	left: 50%;
+	width: 4px;
+	height: 4px;
+	margin-left: -2px;
+	border-radius: 50%;
+	background-color: currentColor;
+}
+
+/* Large month grid: navigation bar like the tab bar, month name at most a quarter of the width */
+.journal-prayer-cal-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	padding: var(--size-2-1);
+	margin-bottom: var(--size-4-3);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+}
+
+.journal-prayer-cal-nav button {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-2-2) var(--size-4-1);
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+}
+
+.journal-prayer-cal-nav button:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.journal-prayer-cal-nav .journal-prayer-cal-nav-title {
+	flex: 0 1 25%;
+	max-width: 25%;
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+}
+
+.journal-prayer-cal-nav .journal-prayer-cal-nav-button.is-year {
+	color: var(--color-green);
+}
+
+.journal-prayer-cal-nav-title,
+.journal-prayer-cal-nav-today {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-grid {
+	gap: var(--size-2-2);
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-day {
+	flex-direction: column;
+	justify-content: flex-start;
+	aspect-ratio: auto;
+	min-height: 4rem;
+	padding: var(--size-2-2);
+	border: var(--border-width) solid var(--background-modifier-border);
+	font-size: var(--font-ui-small);
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-day.is-empty {
+	border-color: transparent;
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-day.has-entry,
+.journal-prayer-cal-large .journal-prayer-cal-day.has-entry:hover {
+	background-color: hsla(var(--interactive-accent-hsl), 0.2);
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-day.has-dot::after {
+	display: none;
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-number {
+	align-self: flex-start;
+}
+
+.journal-prayer-cal-icons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 2px;
+	margin-top: var(--size-2-2);
+	overflow: hidden;
+}
+
+.journal-prayer-cal-icons .journal-prayer-entry-icon {
+	--icon-size: var(--icon-xs);
+}
+
+.journal-prayer-cal-month-count {
+	margin-top: var(--size-4-2);
+	text-align: end;
+}
+
+/* Field below a calendar day */
+.journal-prayer-popup {
+	position: absolute;
+	top: var(--popup-top);
+	left: var(--popup-left);
+	z-index: var(--layer-popover);
+	width: min(24rem, 100%);
+	padding: var(--size-2-2);
+	border-radius: var(--radius-m);
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-l);
+}
+
+.journal-prayer-popup .journal-prayer-entry {
+	margin-bottom: 0;
+}

@@ -34,6 +34,8 @@ export interface PluginSettings {
 	personTag: string;
 	/** moment.js format of short dates in lists and buttons, e.g. `dd DD.MM.YY` → "Mo 03.12.26". */
 	dateFormat: string;
+	/** Show "On this day" above the calendar of the journal overview. */
+	showOnThisDay: boolean;
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerMocNote: '',
 	personTag: 'person',
 	dateFormat: 'dd DD.MM.YY',
+	showOnThisDay: false,
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -138,6 +141,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.dateFormat === 'string' && clean_line(raw.dateFormat) !== '') {
 		settings.dateFormat = clean_line(raw.dateFormat);
 	}
+	if (typeof raw.showOnThisDay === 'boolean') settings.showOnThisDay = raw.showOnThisDay;
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}

@@ -104,7 +104,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 16c `journal_view.ts` (Tabs Timeline/Search, Zustand pro Gerät), `entry_card.ts`, `search_tab.ts`, `src/views/paged_list.ts` (30 je Seite, Nachladen beim Scrollen), `period_range` mit Tests, Befehl `open-journal-overview`, Ribbon – Desktop getestet
   - [x] Knopf zur Journal-Übersicht vorn in der Tagebuch-Leiste und Tagesansicht (`add_overview_button` in `section_buttons.ts`, Leiste jetzt in jeder Tagebuch-Notiz) – Desktop getestet
   - [x] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Desktop getestet
-  - [ ] 16d Calendar und „An diesem Tag“
+  - [x] 16d Calendar und „On this day“ (Variante C, abgestimmt 2026-12-07): `src/journal/calendar.ts` (`month_weeks`, `shift_month`, `calendar_years`, `on_this_day`, Tests), `calendar_month.ts` (kleine Monate, großes Raster), `calendar_tab.ts`, `src/views/anchor_popup.ts` (Feld unter dem Tag), `PagedList` mit Seitengröße, `fill()` lädt nach, bis die Ansicht gefüllt ist ; Einstellung `showOnThisDay` (Standard aus), Monatsleiste ersetzt im Monatsraster die Tab-Leiste – Desktop getestet, Tablet offen
 
 ## Notizen zur Sitzung
 
@@ -136,4 +136,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-16c in Obsidian testen und mit 16b committen, danach 16d (Calendar und „An diesem Tag“). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).
+16d auf dem Tablet testen (kleine Tage gut zu treffen? Gedrückthalten → Feld, Namen der Symbole in der Monatsleiste). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).

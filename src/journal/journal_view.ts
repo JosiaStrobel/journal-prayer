@@ -1,11 +1,13 @@
-/** Journal overview: timeline of all entries and full-text search; editing stays in the editor. */
+/** Journal overview: timeline of all entries, calendar and full-text search; editing stays in the editor. */
 
 import { type App, ItemView, Platform, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
-import { t } from '../i18n';
+import { type MessageKey, t } from '../i18n';
 import type { PluginSettings } from '../settings';
+import { AnchorPopup } from '../views/anchor_popup';
 import { first_icon, journal_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
 import { PagedList } from '../views/paged_list';
+import { CalendarTab, type CalendarState } from './calendar_tab';
 import type { JournalEntry } from './entry';
 import { type CardContext, render_entry_card } from './entry_card';
 import type { Journal } from './journal';
@@ -16,18 +18,25 @@ import { SearchTab, type SearchState } from './search_tab';
 /** View type of the journal overview. */
 export const JOURNAL_VIEW_TYPE = 'journal-prayer-journal-overview';
 
-type Tab = 'timeline' | 'search';
+type Tab = 'timeline' | 'calendar' | 'search';
 
-const TABS: readonly Tab[] = ['timeline', 'search'];
+const TABS: readonly Tab[] = ['timeline', 'calendar', 'search'];
 
-/** Device state (local storage): last tab and search filters. */
+/** Icon and label key of each tab. */
+const TAB_ICONS: Record<Tab, [() => string, MessageKey]> = {
+	timeline: [() => first_icon('history', 'clock'), 'journal.view.timeline'],
+	calendar: [() => first_icon('calendar-days', 'calendar'), 'journal.view.calendar'],
+	search: [() => 'search', 'journal.view.search'],
+};
+
+/** Device state (local storage): last tab, search filters and calendar mode. */
 const KEY = 'journal-prayer-journal-overview';
 const SCHEMA_VERSION = 1;
 
 /** Distance from the end of the content at which the next page is drawn, in px. */
 const MORE_MARGIN_PX = 800;
 
-/** Journal overview with the tabs "Timeline" and "Search". */
+/** Journal overview with the tabs "Timeline", "Calendar" and "Search". */
 export class JournalView extends ItemView {
 	private tab: Tab = 'timeline';
 	private entries: JournalEntry[] | null = null;
@@ -35,6 +44,9 @@ export class JournalView extends ItemView {
 	private readonly timeline: PagedList<JournalEntry>;
 	private readonly search: SearchTab;
 	private readonly search_state: SearchState = { query: '', sections: [], period: 'all', similar_always: false };
+	private readonly calendar: CalendarTab;
+	private readonly calendar_state: CalendarState = { mode: 'year', on_this_day_open: true };
+	private readonly popup: AnchorPopup;
 	private stop_listening: (() => void) | null = null;
 
 	constructor(
@@ -57,6 +69,14 @@ export class JournalView extends ItemView {
 			render_entry_card(el, entry, this.ctx);
 		});
 		this.search = new SearchTab(this.ctx, this.search_state, () => this.save_state());
+		this.popup = new AnchorPopup(this.contentEl, 'journal-prayer-popup');
+		const show_on_this_day = (): boolean => settings().showOnThisDay;
+		const save = (): void => this.save_state();
+		this.calendar = new CalendarTab(this.ctx, this.calendar_state, save, this.contentEl, this.popup, {
+			show_on_this_day,
+			redraw: () => this.render(),
+			add_tab_button: (bar, tab, labels) => this.tab_button(bar, tab, labels, true),
+		});
 		this.load_state();
 	}
 
@@ -74,7 +94,9 @@ export class JournalView extends ItemView {
 
 	async onOpen(): Promise<void> {
 		this.stop_listening = this.index.on_change(() => void this.reload());
-		this.registerDomEvent(this.contentEl, 'scroll', () => this.on_scroll());
+		this.registerDomEvent(this.contentEl, 'scroll', () => this.fill());
+		this.registerDomEvent(this.contentEl, 'pointerdown', (evt) => this.popup.pointer_down(evt), { capture: true });
+		this.registerDomEvent(this.contentEl, 'click', (evt) => this.popup.click(evt), { capture: true });
 		this.render();
 		await this.reload();
 	}
@@ -83,6 +105,10 @@ export class JournalView extends ItemView {
 		this.stop_listening?.();
 		this.stop_listening = null;
 		this.search.cancel();
+	}
+
+	onResize(): void {
+		this.fill();
 	}
 
 	getState(): Record<string, unknown> {
@@ -115,51 +141,61 @@ export class JournalView extends ItemView {
 	private render(keep_place = false): void {
 		const el = this.contentEl;
 		const scroll = el.scrollTop;
-		const keep = keep_place ? (this.tab === 'timeline' ? this.timeline.count : this.search.count) : 0;
+		const keep = keep_place ? this.current().count : 0;
 		el.empty();
+		this.popup.forget();
 		el.addClass('journal-prayer-overview');
-		this.render_tab_bar(el);
+		// The month grid of the calendar has its own bar with the other tabs.
+		if (this.tab !== 'calendar' || this.calendar_state.mode !== 'month') this.render_tab_bar(el);
 		if (this.entries === null) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.loading') });
 			return;
 		}
 		if (this.tab === 'search') this.search.render(el, this.entries, keep);
+		else if (this.tab === 'calendar') this.calendar.render(el, this.entries, keep);
 		else if (this.entries.length === 0) el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.no_entries') });
 		else this.timeline.render(el.createDiv(), this.entries, keep);
 		if (keep_place) el.scrollTop = scroll;
+		this.fill();
+	}
+
+	/** Paged content of the current tab. */
+	private current(): { count: number; more(): boolean } {
+		if (this.tab === 'search') return this.search;
+		return this.tab === 'calendar' ? this.calendar : this.timeline;
 	}
 
 	/** Compact tab bar like in the prayer overview; on narrow mobile bars only icons (hold = label). */
 	private render_tab_bar(el: HTMLElement): void {
 		const bar = el.createDiv({ cls: 'journal-prayer-tabs' });
-		const tabs: [Tab, string, string][] = [
-			['timeline', first_icon('history', 'clock'), t('journal.view.timeline')],
-			['search', 'search', t('journal.view.search')],
-		];
 		const labels = Platform.isMobile ? new LongPressLabels(bar, '.journal-prayer-tab[aria-label]') : null;
-		for (const [tab, icon, label] of tabs) {
-			const button = bar.createEl('button', { cls: `journal-prayer-tab is-${tab}` });
-			if (labels) button.setAttr('aria-label', label);
-			button.toggleClass('is-active', tab === this.tab);
-			setIcon(button.createSpan({ cls: 'journal-prayer-tab-icon' }), icon);
-			button.createSpan({ cls: 'journal-prayer-tab-label', text: label });
-			button.addEventListener('click', () => {
-				if (labels?.consume_click()) return;
-				if (tab === this.tab) return;
-				this.tab = tab;
-				this.save_state();
-				this.render();
-				this.contentEl.scrollTop = 0;
-			});
-		}
+		for (const tab of TABS) this.tab_button(bar, tab, labels, false);
 	}
 
-	/** Draw the next page when the end of the content comes near. */
-	private on_scroll(): void {
+	/** Button of a tab; `icon_only` (in the month bar of the calendar) with the label as tooltip. */
+	private tab_button(bar: HTMLElement, tab: Tab, labels: LongPressLabels | null, icon_only: boolean): void {
+		const [icon, label] = TAB_ICONS[tab];
+		const button = bar.createEl('button', { cls: `journal-prayer-tab is-${tab}` });
+		if (labels || icon_only) button.setAttr('aria-label', t(label));
+		button.toggleClass('is-active', tab === this.tab);
+		setIcon(button.createSpan({ cls: 'journal-prayer-tab-icon' }), icon());
+		if (!icon_only) button.createSpan({ cls: 'journal-prayer-tab-label', text: t(label) });
+		button.addEventListener('click', () => {
+			if (labels?.consume_click()) return;
+			if (tab === this.tab) return;
+			this.tab = tab;
+			this.save_state();
+			this.render();
+			this.contentEl.scrollTop = 0;
+		});
+	}
+
+	/** Draw further pages while the end of the content is near (also when it does not fill the view). */
+	private fill(): void {
 		const el = this.contentEl;
-		if (el.scrollTop + el.clientHeight < el.scrollHeight - MORE_MARGIN_PX) return;
-		if (this.tab === 'timeline') this.timeline.more();
-		else this.search.more();
+		while (el.clientHeight > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - MORE_MARGIN_PX) {
+			if (!this.current().more()) return;
+		}
 	}
 
 	/** Restore tab and search filters of this device. */
@@ -171,11 +207,22 @@ export class JournalView extends ItemView {
 		if (Array.isArray(s.sections)) this.search_state.sections = s.sections.filter((id): id is string => typeof id === 'string');
 		if (is_period(s.period)) this.search_state.period = s.period;
 		if (typeof s.similar_always === 'boolean') this.search_state.similar_always = s.similar_always;
+		if (s.calendar_mode === 'year' || s.calendar_mode === 'month') this.calendar_state.mode = s.calendar_mode;
+		if (typeof s.on_this_day_open === 'boolean') this.calendar_state.on_this_day_open = s.on_this_day_open;
 	}
 
 	private save_state(): void {
 		const { sections, period, similar_always } = this.search_state;
-		this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, tab: this.tab, sections, period, similar_always });
+		const { mode: calendar_mode, on_this_day_open } = this.calendar_state;
+		this.app.saveLocalStorage(KEY, {
+			schemaVersion: SCHEMA_VERSION,
+			tab: this.tab,
+			sections,
+			period,
+			similar_always,
+			calendar_mode,
+			on_this_day_open,
+		});
 	}
 }
 

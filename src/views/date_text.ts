@@ -48,3 +48,23 @@ export function render_short_date(el: HTMLElement, date: string): void {
 		}
 	}
 }
+
+/** First weekday of the week in Obsidian's language, 0 = Sunday. */
+export function week_start(): number {
+	return moment_fn.localeData().firstDayOfWeek();
+}
+
+/** Short weekday names from the first weekday of the week, e.g. "Mo" … "So". */
+export function weekday_names(): string[] {
+	return moment_fn.weekdaysMin(true);
+}
+
+/** Name of a month `YYYY-MM`, e.g. "Dezember" or with the year "Dezember 2026". */
+export function month_name(month: string, with_year = false): string {
+	return moment_fn(month, 'YYYY-MM').format(with_year ? 'MMMM YYYY' : 'MMMM');
+}
+
+/** Long date `YYYY-MM-DD` for labels, e.g. "Montag, 7. Dezember 2026". */
+export function long_date(date: string): string {
+	return moment_fn(date, 'YYYY-MM-DD').format('dddd, LL');
+}

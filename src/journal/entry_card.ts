@@ -98,8 +98,8 @@ function render_snippet(card: HTMLElement, snippet: Snippet, sections: readonly 
 	if (snippet.cut_end) el.appendText('…');
 }
 
-/** Open the entry of a date in a new tab. */
-async function open_entry(ctx: CardContext, date: string, split = false): Promise<void> {
+/** Open the entry of a date in a new tab (without a note: the day view). */
+export async function open_entry(ctx: CardContext, date: string, split = false): Promise<void> {
 	await ctx.journal.open_day(date, ctx.app.workspace.getLeaf(split ? 'split' : 'tab'));
 }
 

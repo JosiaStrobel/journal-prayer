@@ -96,6 +96,15 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
   Notiz, Gedrückthalten ein Menü. Stückweise nachladen beim Scrollen.
 - **Calendar:** Monatsraster, Tage mit Eintrag markiert; Tippen öffnet den Tag (ohne Notiz die
   Tagesansicht). Darunter „An diesem Tag“: dasselbe Datum in früheren Jahren.
+  Umsetzung (16d, abgestimmt 2026-12-07, Variante C): Tab zwischen Timeline und Search.
+  Jahresübersicht mit 12 kleinen Monaten je Jahr, neueste Jahre oben, weitere beim Scrollen;
+  Tippen auf den Monatsnamen öffnet das große Monatsraster (‹ ›, „Today“, zurück zur Jahresübersicht).
+  Tage mit Eintrag gefüllt (Akzentfarbe), Punkt für Tage mit Traum, heute umrandet; Woche nach der
+  moment-Locale. Tippen öffnet den Tag in neuem Tab (ohne Notiz die Tagesansicht, nur bis heute),
+  Gedrückthalten/Rechtsklick zeigt die Karte des Eintrags in einem Feld unter dem Tag (schließt beim
+  Tippen daneben). „On this day“ aufklappbar oben im Tab (Zustand pro Gerät), nur mit Einstellung
+  `showOnThisDay` (Standard aus, 2026-12-07). Monatsleiste ersetzt im Monatsraster die Tab-Leiste
+  (Timeline, Jahresübersicht, ‹, Monat, ›, „Today“, Search), Monatsname höchstens ein Viertel der Breite.
 - **Search:** Volltext, Filter nach Abschnitt (Mehrfachauswahl), Zeitraum und Jahr. Treffer als
   Karten mit hervorgehobenem Ausschnitt, gruppiert nach Jahr (2026-12-07, statt Monat). Gebetszeilen (Erhörungen, Eindrücke)
   über den Filter „Gebet“, kein eigener Filter.

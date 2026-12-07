@@ -60,7 +60,7 @@ export class SettingsTab extends PluginSettingTab {
 		];
 	}
 
-	/** Display group: format of short dates with a live sample. */
+	/** Display group: format of short dates with a live sample, "On this day" in the calendar. */
 	private display_definition(): SettingDefinitionItem {
 		return {
 			type: 'group',
@@ -69,6 +69,11 @@ export class SettingsTab extends PluginSettingTab {
 				{
 					name: t('settings.date_format.name'),
 					render: (setting: Setting) => this.render_date_format(setting),
+				},
+				{
+					name: t('settings.on_this_day.name'),
+					desc: t('settings.on_this_day.desc'),
+					control: { type: 'toggle', key: 'showOnThisDay' },
 				},
 			],
 		};
