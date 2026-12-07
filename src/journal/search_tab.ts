@@ -1,11 +1,13 @@
 /** Tab "Search" of the journal overview: full text, section and period filters, hits by year, similar entries. */
 
-import { debounce, DropdownComponent, SearchComponent, setIcon, setTooltip } from 'obsidian';
+import { debounce, DropdownComponent, Platform, SearchComponent, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import { PagedList } from '../views/paged_list';
 import { type CardContext, render_entry_card } from './entry_card';
 import { section_icon } from '../views/icons';
+import { LongPressLabels } from '../views/long_press_labels';
+import { BarFit } from './section_buttons';
 import type { JournalEntry } from './entry';
 import { entry_years, type Period, period_range, search_entries, type SearchHit } from './journal_search';
 import { SIMILAR_BELOW, similar_entries } from './similar_search';
@@ -25,6 +27,9 @@ interface ListItem {
 	similar: boolean;
 }
 
+/** Chips whose label shows when held on mobile: all while the filter row shows icons only. */
+const CHIP_LABEL_SELECTOR = '.journal-prayer-filters.is-compact .journal-prayer-chip[aria-label]';
+
 /** Delay between typing and searching. */
 const SEARCH_DELAY_MS = 250;
 
@@ -34,6 +39,8 @@ export class SearchTab {
 	private entries: readonly JournalEntry[] = [];
 	private results: HTMLElement | null = null;
 	private input: HTMLInputElement | null = null;
+	/** Labels of the chips only while the filter row fits in one line, like the journal bar. */
+	private readonly fit = new BarFit();
 
 	constructor(
 		private readonly ctx: CardContext,
@@ -62,7 +69,9 @@ export class SearchTab {
 		});
 		this.input = search.inputEl;
 		if (refocus) search.inputEl.focus();
-		this.render_filters(el.createDiv({ cls: 'journal-prayer-filters' }));
+		const filters = el.createDiv({ cls: 'journal-prayer-filters' });
+		this.render_filters(filters);
+		this.fit.watch(filters);
 		this.results = el.createDiv();
 		this.search(keep);
 	}
@@ -77,39 +86,48 @@ export class SearchTab {
 		return this.list.count;
 	}
 
-	/** Cancel a pending search (view closes). */
+	/** Cancel a pending search and stop measuring (view closes). */
 	cancel(): void {
 		this.schedule_search.cancel();
+		this.fit.disconnect();
 	}
 
 	private readonly schedule_search = debounce(() => this.search(), SEARCH_DELAY_MS, true);
 
-	/** Section chips (multiple choice) and the period dropdown. */
+	/**
+	 * Section chips (multiple choice, icons and colors as in the journal bar), the "Similar" chip and
+	 * the period dropdown; icons only if the row does not fit in one line.
+	 */
 	private render_filters(el: HTMLElement): void {
-		for (const def of this.ctx.sections) {
-			const chip = el.createEl('button', { cls: `journal-prayer-chip is-${def.id}` });
-			setIcon(chip.createSpan({ cls: 'journal-prayer-chip-icon' }), section_icon(def.id));
-			chip.createSpan({ text: def.heading });
-			chip.toggleClass('is-active', this.state.sections.includes(def.id));
+		const labels = Platform.isMobile ? new LongPressLabels(el, CHIP_LABEL_SELECTOR) : null;
+		const add_chip = (cls: string, icon: string, text: string, on_click: () => void): HTMLButtonElement => {
+			const chip = el.createEl('button', { cls: `journal-prayer-chip ${cls}` });
+			setIcon(chip.createSpan({ cls: 'journal-prayer-chip-icon' }), icon);
+			chip.createSpan({ cls: 'journal-prayer-chip-label', text });
 			chip.addEventListener('click', () => {
+				if (!labels?.consume_click()) on_click();
+			});
+			return chip;
+		};
+		for (const def of this.ctx.sections) {
+			const chip = add_chip(`is-section-${def.id}`, section_icon(def.id), def.heading, () => {
 				const on = !this.state.sections.includes(def.id);
 				this.state.sections = on ? [...this.state.sections, def.id] : this.state.sections.filter((id) => id !== def.id);
 				chip.toggleClass('is-active', on);
 				this.save();
 				this.search();
 			});
+			chip.setAttr('aria-label', def.heading);
+			chip.toggleClass('is-active', this.state.sections.includes(def.id));
 		}
-		const similar = el.createEl('button', { cls: 'journal-prayer-chip is-similar' });
-		setIcon(similar.createSpan({ cls: 'journal-prayer-chip-icon' }), 'sparkles');
-		similar.createSpan({ text: t('journal.view.similar_chip') });
-		setTooltip(similar, t('journal.view.similar_chip_tooltip'));
-		similar.toggleClass('is-active', this.state.similar_always);
-		similar.addEventListener('click', () => {
+		const similar = add_chip('is-similar', 'sparkles', t('journal.view.similar_chip'), () => {
 			this.state.similar_always = !this.state.similar_always;
 			similar.toggleClass('is-active', this.state.similar_always);
 			this.save();
 			this.search();
 		});
+		setTooltip(similar, t('journal.view.similar_chip_tooltip'));
+		similar.toggleClass('is-active', this.state.similar_always);
 		const period = new DropdownComponent(el.createDiv({ cls: 'journal-prayer-period' }))
 			.addOption('all', t('journal.view.period_all'))
 			.addOption('30d', t('journal.view.period_30d'))

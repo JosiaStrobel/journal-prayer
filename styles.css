@@ -934,32 +934,64 @@
 
 .journal-prayer-filters {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--size-4-2);
 	margin-bottom: var(--size-4-3);
 }
 
+/* Icons only (labels do not fit in one line, like the journal bar); still wrap on very narrow screens */
+.journal-prayer-filters.is-compact {
+	flex-wrap: wrap;
+}
+
+.journal-prayer-filters.is-compact .journal-prayer-chip-label {
+	display: none;
+}
+
 .journal-prayer-chip {
+	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-1);
 	padding: var(--size-2-2) var(--size-4-2);
+	border: var(--border-width) solid transparent;
 	border-radius: var(--radius-l);
 	background-color: var(--background-secondary);
 	box-shadow: none;
 	color: var(--text-muted);
+	white-space: nowrap;
 }
 
+.is-mobile .journal-prayer-filters.is-compact .journal-prayer-chip {
+	min-width: var(--input-height);
+	justify-content: center;
+}
+
+/* Active: tinted, so the colored icons stay readable */
 .journal-prayer-chip.is-active {
-	background-color: var(--interactive-accent);
-	color: var(--text-on-accent);
+	border-color: var(--interactive-accent);
+	background-color: hsla(var(--interactive-accent-hsl), 0.2);
+	color: var(--text-normal);
+}
+
+.journal-prayer-period {
+	flex: 0 0 auto;
 }
 
 .journal-prayer-chip-icon {
 	display: flex;
 	--icon-size: var(--icon-s);
+	color: var(--text-accent);
 }
+
+/* Same colors as the journal bar and .journal-prayer-entry-icon */
+.journal-prayer-chip.is-section-dream .journal-prayer-chip-icon { color: var(--color-purple); }
+.journal-prayer-chip.is-section-thoughts .journal-prayer-chip-icon { color: var(--color-yellow); }
+.journal-prayer-chip.is-section-prayer .journal-prayer-chip-icon { color: var(--color-red); }
+.journal-prayer-chip.is-section-bible .journal-prayer-chip-icon { color: var(--color-blue); }
+.journal-prayer-chip.is-section-evening .journal-prayer-chip-icon { color: var(--color-orange); }
+.journal-prayer-chip.is-similar .journal-prayer-chip-icon { color: var(--color-purple); }
 
 .journal-prayer-result-count {
 	color: var(--text-muted);
