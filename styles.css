@@ -160,8 +160,10 @@
 	margin-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
 }
 
-/* Floating buttons: only they are lifted; a margin on the panel would cut off the editor's text */
+/* Floating buttons: placed on the screen like Obsidian's navbar, so only its height counts (the
+   editor's panel already ends higher; a margin on it would cut off the editor's text) */
 .is-phone:is(.is-floating-nav, .auto-full-screen) .journal-prayer-bar.is-floating {
+	position: fixed;
 	bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
 }
 
