@@ -648,3 +648,112 @@
 .menu-item.journal-prayer-icon-orange .menu-item-icon {
 	color: var(--color-orange);
 }
+
+/* Journal overview */
+.journal-prayer-tab.is-timeline .journal-prayer-tab-icon {
+	color: var(--color-blue);
+}
+
+.journal-prayer-tab.is-search .journal-prayer-tab-icon {
+	color: var(--color-purple);
+}
+
+.journal-prayer-entry {
+	cursor: pointer;
+	margin-bottom: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+.journal-prayer-entry:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.journal-prayer-entry-head {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-entry-date {
+	flex: 1 1 auto;
+	font-weight: var(--font-semibold);
+}
+
+.journal-prayer-entry-icons {
+	display: flex;
+	gap: var(--size-2-2);
+	color: var(--text-muted);
+}
+
+.journal-prayer-entry-icon {
+	display: flex;
+	--icon-size: var(--icon-s);
+}
+
+.journal-prayer-entry-icon.is-dream { color: var(--color-purple); }
+.journal-prayer-entry-icon.is-thoughts { color: var(--color-yellow); }
+.journal-prayer-entry-icon.is-prayer { color: var(--color-red); }
+.journal-prayer-entry-icon.is-bible { color: var(--color-blue); }
+.journal-prayer-entry-icon.is-evening { color: var(--color-orange); }
+
+.journal-prayer-entry-preview {
+	margin-top: var(--size-2-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+}
+
+.journal-prayer-entry-preview mark {
+	background-color: var(--text-highlight-bg);
+	color: var(--text-normal);
+}
+
+.journal-prayer-entry-section {
+	font-weight: var(--font-semibold);
+}
+
+.journal-prayer-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+
+.journal-prayer-chip {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	padding: var(--size-2-2) var(--size-4-2);
+	border-radius: var(--radius-l);
+	background-color: var(--background-secondary);
+	box-shadow: none;
+	color: var(--text-muted);
+}
+
+.journal-prayer-chip.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.journal-prayer-chip-icon {
+	display: flex;
+	--icon-size: var(--icon-s);
+}
+
+.journal-prayer-result-count {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-2);
+}
+
+/* Button to the journal overview, first in the bar */
+.journal-prayer-nav-button.is-overview {
+	color: var(--color-blue);
+}

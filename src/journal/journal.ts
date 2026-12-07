@@ -32,7 +32,7 @@ export class Journal {
 	private entries: { folder: string; dates: string[] } | null = null;
 
 	constructor(
-		private readonly app: App,
+		readonly app: App,
 		private readonly settings: () => PluginSettings,
 	) {}
 

@@ -12,9 +12,11 @@ import {
 } from '@codemirror/view';
 import { editorInfoField, Platform } from 'obsidian';
 import { t } from '../i18n';
+import { LongPressLabels } from '../views/long_press_labels';
 import { BIBLE_SECTION, type Journal } from './journal';
 import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
-import { render_section_buttons } from './section_buttons';
+import { open_journal_view } from './journal_view';
+import { type BarNav, render_section_buttons } from './section_buttons';
 
 /** Path of the journal note shown in an editor, or null for other files. */
 function journal_file(state: EditorState, journal: Journal): string | null {
@@ -43,11 +45,8 @@ function section_bar(journal: Journal): Extension {
 	const create: PanelConstructor = (view) => new SectionBar(view, journal);
 	const shown = (state: EditorState): boolean => {
 		const path = journal_file(state, journal);
-		if (path === null) return false;
-		if (journal.bible_section !== undefined || journal.missing(state.doc.toJSON()).length > 0) return true;
-		const date = journal.date_of(path);
-		const { prev, next } = date ? journal.neighbours(date) : { prev: null, next: null };
-		return prev !== null || next !== null;
+		// Always shown in journal notes: it has the button to the journal overview.
+		return path !== null;
 	};
 	return showPanel.compute(['doc', editorInfoField], (state) => (shown(state) ? create : null));
 }
@@ -59,6 +58,7 @@ class SectionBar implements Panel {
 	readonly top = !Platform.isPhone;
 
 	private readonly keyboard_observer: MutationObserver | null = null;
+	private readonly labels = Platform.isMobile ? new LongPressLabels(this.dom, '.is-overview[aria-label]') : null;
 
 	constructor(
 		view: EditorView,
@@ -97,7 +97,12 @@ class SectionBar implements Panel {
 			: [];
 		const path = journal_file(view.state, this.journal);
 		const date = path ? this.journal.date_of(path) : null;
-		const nav = date ? { ...this.journal.neighbours(date), go: (d: string) => void this.journal.open_day(d) } : null;
+		const nav: BarNav = {
+			...(date ? this.journal.neighbours(date) : { prev: null, next: null }),
+			go: (d: string) => void this.journal.open_day(d),
+			overview: () => void open_journal_view(this.journal.app),
+			labels: this.labels,
+		};
 		render_section_buttons(this.dom, missing, (id) => this.insert(view, id), actions, nav);
 	}
 

@@ -95,8 +95,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Menü „⋯“ in der Tab-Leiste (`open_more_menu`): New prayer note, Add request, Expand/Collapse all („All“), Kachel-Layout („Due“); Knopfzeilen entfernt – Desktop getestet
 - Teilschritt 16 (Journal-Übersicht, laut Konzept; nicht zu verwechseln mit „Eindrücke weitergeben“ oben):
   - [x] 16a `src/journal/entry.ts` (`parse_entry`: Klartext je Abschnitt, Anhänge, `entry_preview`, `attachment_kinds`), `src/journal/journal_search.ts` (`search_entries` mit Abschnitt/Zeitraum, Ausschnitt mit Markierungen, `group_by_month`), `fold`/`fold_indexed` nach `src/shared/fold.ts` (Tests)
-  - [ ] 16b Index im Vault (lazy, Cache nach `mtime`, Vault-Events)
-  - [ ] 16c Ansicht mit Timeline und Search, Befehl, Ribbon, i18n
+  - [x] 16b `src/journal/entry_cache.ts` (Cache nach `mtime`, neu bei geänderten Abschnitten, Pause alle 50 Dateien; Tests), `journal_index.ts` (erst bei `entries()` nach `onLayoutReady`, `cachedRead`, Vault-Events → `forget` + `on_change` entprellt 1 s); in `main.ts` angelegt, noch ungenutzt – in Obsidian erst mit 16c testbar
+  - [x] 16c `journal_view.ts` (Tabs Timeline/Search, Zustand pro Gerät), `entry_card.ts`, `search_tab.ts`, `src/views/paged_list.ts` (30 je Seite, Nachladen beim Scrollen), `period_range` mit Tests, Befehl `open-journal-overview`, Ribbon – Desktop getestet
+  - [x] Knopf zur Journal-Übersicht vorn in der Tagebuch-Leiste und Tagesansicht (`add_overview_button` in `section_buttons.ts`, Leiste jetzt in jeder Tagebuch-Notiz) – Desktop getestet
   - [ ] 16d Calendar und „An diesem Tag“
 
 ## Notizen zur Sitzung
@@ -127,4 +128,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 16b (Journal-Index im Vault, siehe Konzept „Journal-Übersicht“). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).
+16c in Obsidian testen und mit 16b committen, danach 16d (Calendar und „An diesem Tag“). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).

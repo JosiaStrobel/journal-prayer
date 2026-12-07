@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEntry } from './entry';
-import { find_marks, group_by_month, search_entries, type SearchFilter } from './journal_search';
+import { entry_years, find_marks, group_by_month, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
 
 const ENTRIES: JournalEntry[] = [
 	{ date: '2026-01-05', sections: [{ id: 'thoughts', text: 'Spaziergang am Fluss' }], attachments: [] },
@@ -79,5 +79,19 @@ describe('group_by_month', () => {
 			{ month: '2026-02', items: ['2026-02-10', '2026-02-01'] },
 			{ month: '2026-01', items: ['2026-01-05'] },
 		]);
+	});
+});
+
+describe('period_range', () => {
+	it('maps periods to inclusive date ranges', () => {
+		expect(period_range('all', '2026-12-07')).toEqual({ from: null, to: null });
+		expect(period_range('30d', '2026-12-07')).toEqual({ from: '2026-11-08', to: '2026-12-07' });
+		expect(period_range('12m', '2026-12-07')).toEqual({ from: '2025-12-08', to: '2026-12-07' });
+		expect(period_range('2025', '2026-12-07')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
+	});
+
+	it('validates stored values and lists years', () => {
+		expect([is_period('12m'), is_period('2024'), is_period('7d'), is_period(2024)]).toEqual([true, true, false, false]);
+		expect(entry_years(ENTRIES)).toEqual(['2026', '2025']);
 	});
 });

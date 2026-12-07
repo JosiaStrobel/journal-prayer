@@ -1,4 +1,6 @@
 import { getLanguage, setIcon, setTooltip } from 'obsidian';
+import { journal_icon } from '../views/icons';
+import type { LongPressLabels } from '../views/long_press_labels';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
 import { display_date } from './journal_path';
@@ -9,11 +11,16 @@ export interface BarAction {
 	on_click: () => void;
 }
 
-/** Previous and next existing entry; a tap calls `go` with the date. */
+/**
+ * Previous and next existing entry (a tap calls `go` with the date) and the button to the journal
+ * overview; `labels` shows its label on mobile when held.
+ */
 export interface BarNav {
 	prev: string | null;
 	next: string | null;
 	go: (date: string) => void;
+	overview?: () => void;
+	labels?: LongPressLabels | null;
 }
 
 /** Add a button that keeps the editor focused, so the keyboard on mobile does not close and reopen. */
@@ -41,8 +48,19 @@ function add_nav_button(el: HTMLElement, date: string, next: boolean, go: (date:
 	setTooltip(button, t(next ? 'day.next_entry' : 'day.prev_entry'));
 }
 
+/** Icon-only button to the journal overview. */
+function add_overview_button(el: HTMLElement, open: () => void, labels: LongPressLabels | null): void {
+	const label = t('command.open_journal_overview');
+	const button = add_button(el, 'journal-prayer-nav-button is-overview is-icon-only', '', () => {
+		if (!labels?.consume_click()) open();
+	});
+	setIcon(button.createSpan({ cls: 'journal-prayer-nav-icon' }), journal_icon());
+	button.setAttr('aria-label', label);
+	if (!labels) setTooltip(button, label);
+}
+
 /**
- * Fill `el` with the previous-entry button, one button per section (a tap calls `on_pick` with
+ * Fill `el` with the overview button, with the previous-entry button, one button per section (a tap calls `on_pick` with
  * its id), the actions and the next-entry button.
  */
 export function render_section_buttons(
@@ -53,6 +71,7 @@ export function render_section_buttons(
 	nav: BarNav | null = null,
 ): void {
 	el.empty();
+	if (nav?.overview) add_overview_button(el, nav.overview, nav.labels ?? null);
 	if (nav?.prev) add_nav_button(el, nav.prev, false, nav.go);
 	for (const section of sections) {
 		add_button(el, 'journal-prayer-section-button', section.heading, () => on_pick(section.id));

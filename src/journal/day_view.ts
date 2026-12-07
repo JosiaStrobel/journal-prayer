@@ -1,7 +1,9 @@
-import { getLanguage, ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { getLanguage, ItemView, Platform, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { display_date, format_date, is_date } from './journal_path';
+import { LongPressLabels } from '../views/long_press_labels';
+import { open_journal_view } from './journal_view';
 import { render_section_buttons } from './section_buttons';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
@@ -70,7 +72,12 @@ export class DayView extends ItemView {
 			this.journal.sections,
 			(id) => void this.journal.create_with_section(this.date, id, this.leaf),
 			actions,
-			{ ...this.journal.neighbours(this.date), go: (date) => void this.journal.open_day(date, this.leaf) },
+			{
+				...this.journal.neighbours(this.date),
+				go: (date) => void this.journal.open_day(date, this.leaf),
+				overview: () => void open_journal_view(this.app),
+				labels: Platform.isMobile ? new LongPressLabels(bar, '.is-overview[aria-label]') : null,
+			},
 		);
 	}
 }

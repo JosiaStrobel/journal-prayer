@@ -4,6 +4,9 @@ import { set_language, t } from './i18n';
 import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
+import { JournalIndex } from './journal/journal_index';
+import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
+import { journal_icon } from './views/icons';
 import { format_date } from './journal/journal_path';
 import { PrayerLogStore } from './prayer/prayer_log_store';
 import { ask_add_request } from './prayer/prayer_note_pick';
@@ -17,6 +20,7 @@ import { SettingsTab } from './settings_tab';
 export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	journal = new Journal(this.app, () => this.settings);
+	readonly journal_index = new JournalIndex(this.app, this.journal);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 	requests = new RequestActions(this.app, this.journal);
 	readonly ai_format = new FormatWriter(this.app, () => this.settings);
@@ -27,6 +31,8 @@ export default class MainPlugin extends Plugin {
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal));
 		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, () => this.save_settings(), this.prayer_log, this.requests));
+		this.registerView(JOURNAL_VIEW_TYPE, (leaf) => new JournalView(leaf, this.journal, this.journal_index, () => this.settings));
+		this.addRibbonIcon(journal_icon(), t('command.open_journal_overview'), () => void open_journal_view(this.app));
 		this.addRibbonIcon(prayer_icon(), t('command.open_prayer_overview'), () => void open_prayer_view(this.app));
 		this.registerEditorExtension(journal_editor_extensions(this.journal));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.journal.schedule_clean_up()));
@@ -35,6 +41,11 @@ export default class MainPlugin extends Plugin {
 			id: 'open-today',
 			name: t('command.open_today'),
 			callback: () => void this.journal.open_day(format_date(new Date())),
+		});
+		this.addCommand({
+			id: 'open-journal-overview',
+			name: t('command.open_journal_overview'),
+			callback: () => void open_journal_view(this.app),
 		});
 		this.addCommand({
 			id: 'open-prayer-overview',
@@ -62,6 +73,7 @@ export default class MainPlugin extends Plugin {
 		});
 		this.ai_format.attach(this);
 		this.journal.attach(this);
+		this.journal_index.attach(this);
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md' || in_prayer_folder(this.settings, file)) return;
@@ -102,6 +114,9 @@ export default class MainPlugin extends Plugin {
 		this.ai_format.schedule();
 		for (const leaf of this.app.workspace.getLeavesOfType(PRAYER_VIEW_TYPE)) {
 			if (leaf.view instanceof PrayerView) void leaf.view.refresh();
+		}
+		for (const leaf of this.app.workspace.getLeavesOfType(JOURNAL_VIEW_TYPE)) {
+			if (leaf.view instanceof JournalView) void leaf.view.refresh();
 		}
 	}
 }

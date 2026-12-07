@@ -1,5 +1,6 @@
 /** Full-text search in journal entries with filters, snippets and grouping by month. */
 
+import { add_days, add_months } from '../shared/dates';
 import { fold, fold_indexed, query_words } from '../shared/fold';
 import type { EntrySection, JournalEntry } from './entry';
 
@@ -124,4 +125,25 @@ export function group_by_month<T>(items: readonly T[], date_of: (item: T) => str
 		else groups.push({ month, items: [item] });
 	}
 	return groups;
+}
+
+/** Period of the search: all, the last 30 days, the last 12 months, or a year (`YYYY`). */
+export type Period = 'all' | '30d' | '12m' | `${number}`;
+
+/** Date range of a period relative to `today`; null bounds are open. */
+export function period_range(period: Period, today: string): { from: string | null; to: string | null } {
+	if (period === '30d') return { from: add_days(today, -29), to: today };
+	if (period === '12m') return { from: add_days(add_months(today, -12), 1), to: today };
+	if (/^\d{4}$/.test(period)) return { from: `${period}-01-01`, to: `${period}-12-31` };
+	return { from: null, to: null };
+}
+
+/** True for a valid period value (e.g. read from local storage). */
+export function is_period(value: unknown): value is Period {
+	return value === 'all' || value === '30d' || value === '12m' || (typeof value === 'string' && /^\d{4}$/.test(value));
+}
+
+/** Years of the entries, newest first. */
+export function entry_years(entries: readonly JournalEntry[]): string[] {
+	return [...new Set(entries.map((e) => e.date.slice(0, 4)))].sort().reverse();
 }

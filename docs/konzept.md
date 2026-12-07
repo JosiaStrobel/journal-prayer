@@ -97,6 +97,10 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
 - **Search:** Volltext, Filter nach Abschnitt (Mehrfachauswahl), Zeitraum und Jahr. Treffer als
   Karten mit hervorgehobenem Ausschnitt, gruppiert nach Monat. Gebetszeilen (Erhörungen, Eindrücke)
   über den Filter „Gebet“, kein eigener Filter.
+  Umsetzung (16c, 2026-12-07): Abschnitte als Chips (Mehrfachauswahl), Zeitraum und Jahr in einer
+  Auswahl (gesamter Zeitraum, letzte 30 Tage, letzte 12 Monate, einzelne Jahre); ohne Suchwort und
+  Filter nur ein Hinweis statt aller Einträge. Tippen auf eine Karte öffnet die Notiz in neuem Tab,
+  Gedrückthalten: Notiz öffnen, rechts daneben öffnen (nicht am Handy), Link kopieren.
 - **Index:** pro Eintrag Datum, Abschnitte mit Text, Anhänge; erst beim Öffnen der Ansicht nach
   `onLayoutReady` aufgebaut (`cachedRead`), Cache nach `mtime`, bei Vault-Events nur die geänderte
   Datei neu. Nur im Speicher, nichts in `data.json`. Zustand pro Gerät (letzter Tab, Filter) per
