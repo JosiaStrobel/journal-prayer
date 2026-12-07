@@ -244,6 +244,8 @@ const de: Messages = {
 	'journal.view.apply': 'Übernehmen',
 	'journal.view.no_entry_on_day': 'Kein Eintrag an diesem Tag.',
 	'journal.view.create_entry': 'Eintrag anlegen',
+	'journal.voice_note': 'Aufnehmen',
+	'journal.voice_note_tooltip': 'Hier eine Sprachnotiz aufnehmen (voice-notes)',
 };
 
 export default de;

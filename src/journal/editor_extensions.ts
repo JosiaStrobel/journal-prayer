@@ -10,10 +10,11 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from '@codemirror/view';
-import { editorInfoField, Platform } from 'obsidian';
+import { type App, editorInfoField, Platform, setIcon } from 'obsidian';
 import { t } from '../i18n';
 import { LongPressLabels } from '../views/long_press_labels';
 import { BIBLE_SECTION, type Journal } from './journal';
+import { can_record, record_at, VOICE_NOTE_SECTION } from './voice_note';
 import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
 import { open_journal_view } from './journal_view';
 import { bible_reading_icon } from '../views/icons';
@@ -180,18 +181,43 @@ class SectionBar implements Panel {
 
 // ---------------------------------------------------------------- hints
 
-/** Grey hint text in the first line below an empty section heading. */
+/**
+ * Grey hint text in the first line below an empty section heading; with `record` also a button that
+ * starts a voice note of voice-notes at this place.
+ */
 class HintWidget extends WidgetType {
-	constructor(private readonly text: string) {
+	constructor(
+		private readonly text: string,
+		private readonly record: App | null,
+	) {
 		super();
 	}
 
 	eq(other: HintWidget): boolean {
-		return other.text === this.text;
+		return other.text === this.text && (other.record === null) === (this.record === null);
 	}
 
-	toDOM(): HTMLElement {
-		return createSpan({ cls: 'journal-prayer-hint', text: this.text });
+	toDOM(view: EditorView): HTMLElement {
+		const el = createSpan({ cls: 'journal-prayer-hint', text: this.text });
+		const app = this.record;
+		if (!app) return el;
+		const button = el.createEl('button', {
+			cls: 'journal-prayer-hint-record',
+			attr: { 'aria-label': t('journal.voice_note_tooltip') },
+		});
+		setIcon(button.createSpan({ cls: 'journal-prayer-hint-record-icon' }), 'mic');
+		button.createSpan({ text: t('journal.voice_note') });
+		// Keep the editor from moving the cursor or opening the keyboard on press.
+		button.addEventListener('mousedown', (evt) => evt.preventDefault());
+		button.addEventListener('click', (evt) => {
+			evt.preventDefault();
+			record_at(app, view, view.posAtDOM(el));
+		});
+		return el;
+	}
+
+	ignoreEvent(): boolean {
+		return true;
 	}
 }
 
@@ -207,7 +233,8 @@ function section_hints(journal: Journal): Extension {
 			// Needs an (empty) line below the heading inside the section.
 			if (!section.empty || hint === '' || section.line + 1 >= section.end) continue;
 			const pos = doc.line(section.line + 2).from;
-			ranges.push(Decoration.widget({ widget: new HintWidget(hint), side: 1 }).range(pos));
+			const record = section.id === VOICE_NOTE_SECTION && can_record(journal.app) ? journal.app : null;
+			ranges.push(Decoration.widget({ widget: new HintWidget(hint, record), side: 1 }).range(pos));
 		}
 		return Decoration.set(ranges);
 	};

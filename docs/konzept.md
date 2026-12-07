@@ -22,7 +22,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 | Plugin | Kopplung |
 |---|---|
 | MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
-| voice-notes | Sprachnachricht am Abend: zunächst von Hand (Cursor in den Abschnitt, voice-notes → **Einfügen**); später evtl. kleine API `record_into(file, heading)` in voice-notes |
+| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Später evtl. kleine API in voice-notes, wenn auch ohne offenen Editor aufgenommen werden soll |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
 
 ## Tagebuch

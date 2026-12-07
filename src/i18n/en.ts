@@ -242,6 +242,8 @@ const en = {
 	'journal.view.apply': 'Apply',
 	'journal.view.no_entry_on_day': 'No entry on this day.',
 	'journal.view.create_entry': 'Create entry',
+	'journal.voice_note': 'Record',
+	'journal.voice_note_tooltip': 'Record a voice note here (voice-notes)',
 } as const;
 
 export type MessageKey = keyof typeof en;

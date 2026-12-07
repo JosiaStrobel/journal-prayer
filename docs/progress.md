@@ -14,13 +14,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 1d `open-today` und Tagesansicht (`src/journal/day_view.ts`, `journal.ts`) – Desktop getestet
   - [x] 1e Hinweistexte (Decoration, `editor_extensions.ts`) – Desktop getestet
   - [x] 1f Leere eingefügte Überschriften entfernen (`journal.ts`, `remove_empty_section`) – Desktop getestet
-  - [ ] Test auf dem Tablet
+  - [x] Test auf dem Tablet (2026-12-07)
 - [x] Teilschritt 2 (Gedanken mit Uhrzeit) zurückgestellt (2026-12-04); Standard-Hinweis „Gedanken“: „Was beschäftigt dich?“
 - Teilschritt 3 (Bibellese):
   - [x] 3a Reine Funktionen mit Tests: `src/journal/bible_reading.ts`, `plan_append`/`append_to_section` in `sections.ts`
   - [x] 3b Quellen im Vault: `src/journal/bible_sources.ts` (Leseprotokolle, Lese-Notizen der Pläne)
   - [x] 3c Knopf „Bibellese“ in Leiste und Tagesansicht – Desktop getestet
-  - [ ] Test auf dem Tablet
+  - [x] Test auf dem Tablet (2026-12-07)
 - Teilschritt 4 (Gebet a):
   - [x] 4a Reine Funktionen mit Tests: `src/prayer/requests.ts`, `cycle.ts`, `note_name.ts`, `prayer_note.ts`
   - [x] 4b Einstellungen `prayerFolder`, `prayerLists`, `prayerCycle`, `prayerMocNote`
@@ -42,14 +42,14 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
   - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault `josias_notes` (2026-12-05): 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; vorhandene `2026-12-04.md` unberührt. Danach Gesamtexport 2020–2026: 407 Notizen, 65 Anhänge; leere Vorlagen-Überschriften entfallen, Zuordnung um alte Varianten ergänzt (49 Tests).
   - [x] 7e Nachtrag 2026-12-07: Vorlagen-Überschriften ohne Fettdruck mit Doppelpunkt („Traum:“, ab 2026-04), neu „Gott“ → Gebet, „Danke Gott“ → Tagesrückblick (66 Tests); in `josias_notes` 80 unveränderte importierte Notizen neu geschrieben, keine Vorlagen-Zeilen mehr übrig
-- [x] Abschnitt `evening` umbenannt: „Abend“ → „Tagesrückblick“, Hinweis „Wie war dein Tag? Wofür bist du dankbar?“ (Standard, `data.json` in beiden Vaults, 33 Notizen in `josias_notes`, Test-Vault) – in Obsidian noch prüfen; in `josias_notes` noch nicht committet
+- [x] Abschnitt `evening` umbenannt: „Abend“ → „Tagesrückblick“, Hinweis „Wie war dein Tag? Wofür bist du dankbar?“ (Standard, `data.json` in beiden Vaults, 33 Notizen in `josias_notes`, Test-Vault) – in Obsidian geprüft; in `josias_notes` committet
 - Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
   - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
   - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
 - Teilschritt 10 (Prayer-Mate-Import, abgestimmt 2026-12-05):
   - [x] 10a `tools/prayermate_backup.py` (Backup lesen, Notiz-/Protokolltext), pytest
   - [x] 10b `tools/prayermate_import.py` (Trockenlauf, Suffixe, Bericht), pytest
-  - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import in `josias_notes` (39 Notizen + `prayer-log/prayer-mate.md`, dort noch nicht committet)
+  - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import in `josias_notes` (39 Notizen + `prayer-log/prayer-mate.md`, dort committet)
 - Teilschritt 11 (Person nachträglich verknüpfen, abgestimmt 2026-12-05):
   - [x] Menüeintrag der Karte (kein Befehl), Auswahlfenster (`src/prayer/subject_link.ts`); Suche als `find_notes`, Link mit `title` als Anzeigetext (auch beim Anlegen) – Desktop getestet
 - Teilschritt 12 (Tag für Personen, abgestimmt 2026-12-05):
@@ -86,7 +86,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Tab „Answered“: „Add closing note …“ im Menü (`add_closing_note` in `request_edit.ts` mit Tests; `- ✅`/`- 🗃️`, keine Tagebuch-Zeile) – Desktop getestet
 - [x] Knöpfe vorheriger/nächster Eintrag in Leiste und Tagesansicht (`adjacent_dates` mit Tests, `Journal.neighbours` mit Cache, `BarNav` in `section_buttons.ts`) – getestet
 - [x] Tagebuch-Leiste am Handy unten statt oben (`SectionBar.top = !Platform.isPhone`), über der schwebenden Navigationsleiste, bei offener Tastatur ausgeblendet (`--keyboard-height` per MutationObserver) – Handy getestet
-- [ ] Kompakte Tab-Leiste mit farbigen Symbolen, „Due“ statt „Due today“, Mobil nur Symbole bei schmaler Leiste (`render_tab_bar` in `prayer_view.ts`) – Desktop getestet, Tablet offen
+- [x] Kompakte Tab-Leiste mit farbigen Symbolen, „Due“ statt „Due today“, Mobil nur Symbole bei schmaler Leiste (`render_tab_bar` in `prayer_view.ts`) – Desktop und Tablet getestet
 - [x] „Ask“/„Answered“: auf Mobile öffnet kurzes Tippen das Menü statt der Notiz (Notiz über „Open note“; `on_press` gibt `tap` die Position mit) – Tablet getestet
 - [x] „Answered“: Menüeintrag „Ask later“ (`ask_later`, entfernt `answered`/`archived`) – getestet
 - [x] Farbige Symbole auch in den Menüs von „Ask“/„Answered“ (`add_menu_item` in `menu_tooltips.ts`) – getestet
@@ -104,19 +104,20 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 16c `journal_view.ts` (Tabs Timeline/Search, Zustand pro Gerät), `entry_card.ts`, `search_tab.ts`, `src/views/paged_list.ts` (30 je Seite, Nachladen beim Scrollen), `period_range` mit Tests, Befehl `open-journal-overview`, Ribbon – Desktop getestet
   - [x] Knopf zur Journal-Übersicht vorn in der Tagebuch-Leiste und Tagesansicht (`add_overview_button` in `section_buttons.ts`, Leiste jetzt in jeder Tagebuch-Notiz) – Desktop getestet
   - [x] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Desktop getestet
-  - [x] 16d Calendar und „On this day“ (Variante C, abgestimmt 2026-12-07): `src/journal/calendar.ts` (`month_weeks`, `shift_month`, `calendar_years`, `on_this_day`, Tests), `calendar_month.ts` (kleine Monate, großes Raster), `calendar_tab.ts`, `src/views/anchor_popup.ts` (Feld unter dem Tag), `PagedList` mit Seitengröße, `fill()` lädt nach, bis die Ansicht gefüllt ist ; Einstellung `showOnThisDay` (Standard aus), Monatsleiste ersetzt im Monatsraster die Tab-Leiste – Desktop getestet, Tablet offen
+  - [x] 16d Calendar und „On this day“ (Variante C, abgestimmt 2026-12-07): `src/journal/calendar.ts` (`month_weeks`, `shift_month`, `calendar_years`, `on_this_day`, Tests), `calendar_month.ts` (kleine Monate, großes Raster), `calendar_tab.ts`, `src/views/anchor_popup.ts` (Feld unter dem Tag), `PagedList` mit Seitengröße, `fill()` lädt nach, bis die Ansicht gefüllt ist ; Einstellung `showOnThisDay` (Standard aus), Monatsleiste ersetzt im Monatsraster die Tab-Leiste – Desktop und Tablet getestet
   - [x] 16e Knopf „+“ rechts in Tab-Leiste und Monatsleiste (Today, Yesterday, Choose date …; `src/journal/new_entry.ts`, `src/views/date_modal.ts`), Befehl `open-day` – getestet
   - [x] 16f Zeitraum „Custom …“ in der Search (`custom_period`/`custom_bounds` in `journal_search.ts` mit Tests): Tag oder von–bis, einzelner Tag ohne Eintrag zeigt „Create entry“ – getestet
 
 - Teilschritt 17 (Anzeige der Journal-Notizen, abgestimmt 2026-12-07):
   - [x] 17a Properties ausblenden (`src/journal/note_display.ts`, Einstellung `hideJournalProperties`, CSS-Variablen `--metadata-display-*`) – Desktop getestet
   - [x] 17b Langer Titel mit Wochentag statt Inline title (`show_title` in `note_display.ts`, Einstellung `titleFormat`, `format_date_as`) – Desktop getestet
-  - [x] 17c Leiste als einzeilige Toolbar: Pfeile außen, Übersicht (grau, mit Zurück-Pfeil) und Einfüge-Knöpfe je in einem Kasten mittig; farbige Symbole wie in der Übersicht (`section_icon` jetzt nur in `icons.ts`, `bible_reading_icon`); Texte nur wenn alles in eine Zeile passt (`BarFit` in `section_buttons.ts`, ResizeObserver, Klasse `is-compact`), sonst Namen per Hovern/Gedrückthalten – Desktop getestet, Tablet offen
-  - [x] 17d Klasse `journal-prayer-note` an jeder Tagebuch-Notiz, Einstellung „Style of journal notes“ (`journalNoteStyle`: Default/Parchment, CSS in `styles.css`, Hell und Dunkel), gilt auch für Journal-Übersicht und Tagesansicht; auch weiße Flächen (Knöpfe, Eingabefelder, Code) in Pergamenttönen – Desktop getestet, Tablet offen; Papierstruktur (SVG-Rauschen inline, Fasern und Flecken), Leisten als Leder (Tagebuch-Leiste, Tabs, Monatsleiste) – Desktop getestet; Symbole kräftiger (Strich 2,25 px, Schatten auf Leder), Knöpfe auf dem Leder im Light Mode transparent (`--interactive-normal`) – Desktop getestet; weiterer Feinschliff möglich (Überschriften-Schrift, Initiale)
+  - [x] 17c Leiste als einzeilige Toolbar: Pfeile außen, Übersicht (grau, mit Zurück-Pfeil) und Einfüge-Knöpfe je in einem Kasten mittig; farbige Symbole wie in der Übersicht (`section_icon` jetzt nur in `icons.ts`, `bible_reading_icon`); Texte nur wenn alles in eine Zeile passt (`BarFit` in `section_buttons.ts`, ResizeObserver, Klasse `is-compact`), sonst Namen per Hovern/Gedrückthalten – Desktop und Tablet getestet
+  - [x] 17d Klasse `journal-prayer-note` an jeder Tagebuch-Notiz, Einstellung „Style of journal notes“ (`journalNoteStyle`: Default/Parchment, CSS in `styles.css`, Hell und Dunkel), gilt auch für Journal-Übersicht und Tagesansicht; auch weiße Flächen (Knöpfe, Eingabefelder, Code) in Pergamenttönen – Desktop und Tablet getestet; Papierstruktur (SVG-Rauschen inline, Fasern und Flecken), Leisten als Leder (Tagebuch-Leiste, Tabs, Monatsleiste) – Desktop getestet; Symbole kräftiger (Strich 2,25 px, Schatten auf Leder), Knöpfe auf dem Leder im Light Mode transparent (`--interactive-normal`) – Desktop getestet; weiterer Feinschliff möglich (Überschriften-Schrift, Initiale)
   - [x] Suche: Filter-Chips mit denselben farbigen Symbolen wie die Leiste, nur Symbole wenn die Filterzeile nicht in eine Zeile passt (`BarFit`, Namen per Hovern/Gedrückthalten), aktiv = getönt mit Akzentrahmen – Desktop getestet
   - [x] Leiste am Handy: passen auch die Symbole nicht in eine Zeile, Einfüge-Knöpfe als ein Knopf „+“ mit Menü (`is-collapsed`, `BarFit` misst zweistufig, `section_color` in `icons.ts`) – Handy getestet
   - [x] Leiste am Handy immer über der Navigationsleiste (auch wenn Obsidian sie beim Wischen ausblendet); Pfeile/Übersicht nehmen dem Editor den Fokus (`leave`), damit die Tastatur nicht aufgeht, auch „+“; nach dem Einfügen holt das Aufgehen der Tastatur den Cursor wieder in die Mitte (`recenter_on_keyboard`) – Handy getestet
   - [x] Handy: Leiste durch schwebende runde Knöpfe ersetzt (`is-floating`, Text dazwischen lesbar; Übersicht und „+“ über „nächster Eintrag“) – Handy getestet
+- [x] Sprachnotiz im Tagesrückblick: Knopf „Record“ in der Hinweiszeile (`src/journal/voice_note.ts`, `src/shared/commands.ts`, `HintWidget` in `editor_extensions.ts`), startet `voice-notes:toggle-recording` an dieser Stelle – Desktop und Tablet getestet
 
 ## Notizen zur Sitzung
 
@@ -124,7 +125,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
 
-- 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort noch nicht committet.
+- 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort inzwischen committet.
 
 - 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
 
@@ -142,12 +143,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - Anzeige der Journal-Notizen (17) nutzt Obsidians interne CSS-Variablen `--metadata-display-editing`/`--metadata-display-reading` und die Klasse `.inline-title`; ändern sie sich, sind Properties bzw. Dateiname wieder sichtbar.
 
+- Knopf „Record“ im Tagesrückblick nutzt das interne `app.commands` (`executeCommandById`); fehlt es, erscheint kein Knopf.
+
 ## Offen
 
-- In `PluginDev/.stignore` eingetragen, auf dem Tablet ebenso nachtragen.
-- Tablet-Test gesammelt am Ende (Wunsch 2026-12-04): Teilschritte 1, 3, 4, 5, 6, 8, 11, 12, Personen-Link in „All“, besonders Gedrückthalten in der Gebetsübersicht (auch „Edit prayer note …“), Listen-Knöpfe und Enter im Textfeld von „Add request“/„Edit …“ (Android-Tastatur).
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt
 
-16d auf dem Tablet testen (kleine Tage gut zu treffen? Gedrückthalten → Feld, Namen der Symbole in der Monatsleiste). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).
+Keine offenen Aufgaben. Mögliche Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
