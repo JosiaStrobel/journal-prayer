@@ -113,7 +113,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 17d Klasse `journal-prayer-note` an jeder Tagebuch-Notiz, Einstellung „Style of journal notes“ (`journalNoteStyle`: Default/Parchment, CSS in `styles.css`, Hell und Dunkel), gilt auch für Journal-Übersicht und Tagesansicht; auch weiße Flächen (Knöpfe, Eingabefelder, Code) in Pergamenttönen – Desktop getestet, Tablet offen; Papierstruktur (SVG-Rauschen inline, Fasern und Flecken), Leisten als Leder (Tagebuch-Leiste, Tabs, Monatsleiste) – Desktop getestet; weiterer Feinschliff möglich (Überschriften-Schrift, Initiale)
   - [x] Suche: Filter-Chips mit denselben farbigen Symbolen wie die Leiste, nur Symbole wenn die Filterzeile nicht in eine Zeile passt (`BarFit`, Namen per Hovern/Gedrückthalten), aktiv = getönt mit Akzentrahmen – Desktop getestet
   - [x] Leiste am Handy: passen auch die Symbole nicht in eine Zeile, Einfüge-Knöpfe als ein Knopf „+“ mit Menü (`is-collapsed`, `BarFit` misst zweistufig, `section_color` in `icons.ts`) – Handy getestet
-  - [x] Leiste am Handy immer über der Navigationsleiste (auch wenn Obsidian sie beim Wischen ausblendet); Pfeile/Übersicht nehmen dem Editor den Fokus (`leave`), damit die Tastatur nicht aufgeht – Handy getestet
+  - [x] Leiste am Handy immer über der Navigationsleiste (auch wenn Obsidian sie beim Wischen ausblendet); Pfeile/Übersicht nehmen dem Editor den Fokus (`leave`), damit die Tastatur nicht aufgeht, auch „+“; nach dem Einfügen holt das Aufgehen der Tastatur den Cursor wieder in die Mitte (`recenter_on_keyboard`) – Handy getestet
   - [x] Handy: Leiste durch schwebende runde Knöpfe ersetzt (`is-floating`, Text dazwischen lesbar; Übersicht und „+“ über „nächster Eintrag“) – Handy getestet
 
 ## Notizen zur Sitzung

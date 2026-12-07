@@ -2,7 +2,7 @@ import type { EditorState, Extension, Range } from '@codemirror/state';
 import {
 	Decoration,
 	type DecorationSet,
-	type EditorView,
+	EditorView,
 	type Panel,
 	type PanelConstructor,
 	showPanel,
@@ -52,6 +52,12 @@ function section_bar(journal: Journal): Extension {
 	return showPanel.compute(['doc', editorInfoField], (state) => (shown(state) ? create : null));
 }
 
+/** Time after an insert in which an opening keyboard centers the cursor again. */
+const RECENTER_WINDOW_MS = 2000;
+
+/** Delay of the second centering, after the editor has shrunk for the keyboard. */
+const RECENTER_DELAY_MS = 300;
+
 /** Panel with the buttons of the missing sections and the bible reading. */
 class SectionBar implements Panel {
 	// Phones: at the bottom, where the thumb reaches and the floating view header does not cover it;
@@ -60,6 +66,10 @@ class SectionBar implements Panel {
 	readonly dom = createDiv({ cls: this.top ? 'journal-prayer-bar' : 'journal-prayer-bar is-floating is-compact is-collapsed' });
 
 	private readonly keyboard_observer: MutationObserver | null = null;
+	private keyboard_open = false;
+	/** Editor whose cursor to center again once the keyboard has opened, until `recenter_until_ms`. */
+	private recenter_view: EditorView | null = null;
+	private recenter_until_ms = 0;
 	private readonly labels = Platform.isMobile ? new LongPressLabels(this.dom, BAR_LABEL_SELECTOR) : null;
 	private readonly fit = new BarFit();
 
@@ -83,10 +93,29 @@ class SectionBar implements Panel {
 		this.fit.disconnect();
 	}
 
-	/** Hide the bar while the on-screen keyboard is open. */
+	/** Hide the bar while the on-screen keyboard is open; center the cursor again after an insert. */
 	private sync_keyboard(): void {
 		const height_px = parseFloat(document.documentElement.style.getPropertyValue('--keyboard-height')) || 0;
-		this.dom.toggleClass('is-keyboard-open', height_px > 0);
+		const opened = height_px > 0 && !this.keyboard_open;
+		this.keyboard_open = height_px > 0;
+		this.dom.toggleClass('is-keyboard-open', this.keyboard_open);
+		const view = this.recenter_view;
+		if (!opened || !view || Date.now() > this.recenter_until_ms) return;
+		this.recenter_view = null;
+		// The editor shrinks a moment after the keyboard height is set: center now and once it has.
+		const center = (): void => {
+			if (!view.dom.isConnected) return;
+			view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: 'center' }) });
+		};
+		window.requestAnimationFrame(center);
+		window.setTimeout(center, RECENTER_DELAY_MS);
+	}
+
+	/** Center the cursor again if the keyboard opens soon (it shrinks the editor on mobile). */
+	private recenter_on_keyboard(view: EditorView): void {
+		if (this.top) return;
+		this.recenter_view = view;
+		this.recenter_until_ms = Date.now() + RECENTER_WINDOW_MS;
 	}
 
 	update(update: ViewUpdate): void {
@@ -130,6 +159,7 @@ class SectionBar implements Panel {
 		const from = offset(doc, edit.from);
 		const changes = { from, to: offset(doc, edit.to), insert: edit.text };
 		view.dispatch({ changes, selection: { anchor: from + edit.text.trimEnd().length }, scrollIntoView: true });
+		this.recenter_on_keyboard(view);
 		view.focus();
 	}
 
@@ -142,6 +172,7 @@ class SectionBar implements Panel {
 		const changes = view.state.changes({ from: offset(doc, plan.pos), insert: plan.text });
 		const anchor = changes.apply(doc).line(plan.cursor.line + 1).from;
 		view.dispatch({ changes, selection: { anchor }, scrollIntoView: true });
+		this.recenter_on_keyboard(view);
 		view.focus();
 		this.journal.track(path, id);
 	}

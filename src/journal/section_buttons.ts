@@ -130,7 +130,8 @@ function add_insert_menu_button(
 ): void {
 	const box = el.createDiv({ cls: 'journal-prayer-bar-group is-insert-menu' });
 	const label = t('day.insert_menu');
-	const button = add_button(box, 'journal-prayer-insert-menu-button', 'plus', label, '', () => {
+	// Without blurring, the menu hands the focus back to the editor when it closes (keyboard opens).
+	const button = add_button(box, 'journal-prayer-insert-menu-button', 'plus', label, '', () => leave(box, () => {
 		const menu = new Menu();
 		for (const section of sections) {
 			add_menu_item(menu, section.heading, section_icon(section.id), section_color(section.id), () => on_pick(section.id));
@@ -138,7 +139,7 @@ function add_insert_menu_button(
 		for (const action of actions) add_menu_item(menu, action.label, action.icon, 'cyan', action.on_click);
 		const rect = button.getBoundingClientRect();
 		menu.showAtPosition({ x: rect.left, y: rect.bottom }, button.doc);
-	}, labels);
+	}), labels);
 }
 
 /**
