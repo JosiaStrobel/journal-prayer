@@ -13,6 +13,7 @@ import { type CardContext, render_entry_card } from './entry_card';
 import type { Journal } from './journal';
 import type { JournalIndex } from './journal_index';
 import { is_period } from './journal_search';
+import { show_new_entry_menu } from './new_entry';
 import { SearchTab, type SearchState } from './search_tab';
 
 /** View type of the journal overview. */
@@ -76,6 +77,7 @@ export class JournalView extends ItemView {
 			show_on_this_day,
 			redraw: () => this.render(),
 			add_tab_button: (bar, tab, labels) => this.tab_button(bar, tab, labels, true),
+			add_new_button: (bar, labels) => this.new_button(bar, labels),
 		});
 		this.load_state();
 	}
@@ -170,6 +172,21 @@ export class JournalView extends ItemView {
 		const bar = el.createDiv({ cls: 'journal-prayer-tabs' });
 		const labels = Platform.isMobile ? new LongPressLabels(bar, '.journal-prayer-tab[aria-label]') : null;
 		for (const tab of TABS) this.tab_button(bar, tab, labels, false);
+		this.new_button(bar, labels);
+	}
+
+	/** Button "+" at the right end of a bar: menu with today, yesterday, choose date. */
+	private new_button(bar: HTMLElement, labels: LongPressLabels | null): void {
+		const button = bar.createEl('button', {
+			cls: 'journal-prayer-tab journal-prayer-tab-more journal-prayer-tab-new',
+			attr: { 'aria-label': t('new_entry.button') },
+		});
+		setIcon(button.createSpan({ cls: 'journal-prayer-tab-icon' }), 'plus');
+		button.addEventListener('click', () => {
+			if (labels?.consume_click()) return;
+			const rect = button.getBoundingClientRect();
+			show_new_entry_menu(this.app, this.journal, { x: rect.left, y: rect.bottom });
+		});
 	}
 
 	/** Button of a tab; `icon_only` (in the month bar of the calendar) with the label as tooltip. */

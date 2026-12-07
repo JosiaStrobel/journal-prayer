@@ -1,6 +1,6 @@
 /** Full-text search in journal entries with filters and snippets. */
 
-import { add_days, add_months } from '../shared/dates';
+import { add_days, add_months, is_date } from '../shared/dates';
 import { fold, fold_indexed } from '../shared/fold';
 import type { EntrySection, JournalEntry } from './entry';
 
@@ -138,20 +138,39 @@ function words_in(text: string, words: readonly string[]): string[] {
 }
 
 
-/** Period of the search: all, the last 30 days, the last 12 months, or a year (`YYYY`). */
-export type Period = 'all' | '30d' | '12m' | `${number}`;
+/**
+ * Period of the search: all, the last 30 days, the last 12 months, a year (`YYYY`), a day
+ * (`YYYY-MM-DD`) or a custom range (`YYYY-MM-DD..YYYY-MM-DD`).
+ */
+export type Period = 'all' | '30d' | '12m' | `${number}` | `${number}-${number}-${number}` | `${string}..${string}`;
+
+/** Bounds of a custom period (a day has `to` = `from`), or null for the other periods. */
+export function custom_bounds(period: string): { from: string; to: string } | null {
+	const parts = period.split('..');
+	const from = parts[0] ?? '';
+	const to = parts[1] ?? from;
+	if (parts.length > 2 || !is_date(from) || !is_date(to) || to < from) return null;
+	return { from, to };
+}
+
+/** Custom period of a day or a range (bounds in any order; equal bounds = the day). */
+export function custom_period(from: string, to: string | null): Period {
+	const [a, b] = to === null || to === from ? [from, from] : to < from ? [to, from] : [from, to];
+	return (a === b ? a : `${a}..${b}`) as Period;
+}
 
 /** Date range of a period relative to `today`; null bounds are open. */
 export function period_range(period: Period, today: string): { from: string | null; to: string | null } {
 	if (period === '30d') return { from: add_days(today, -29), to: today };
 	if (period === '12m') return { from: add_days(add_months(today, -12), 1), to: today };
 	if (/^\d{4}$/.test(period)) return { from: `${period}-01-01`, to: `${period}-12-31` };
-	return { from: null, to: null };
+	return custom_bounds(period) ?? { from: null, to: null };
 }
 
 /** True for a valid period value (e.g. read from local storage). */
 export function is_period(value: unknown): value is Period {
-	return value === 'all' || value === '30d' || value === '12m' || (typeof value === 'string' && /^\d{4}$/.test(value));
+	if (typeof value !== 'string') return false;
+	return value === 'all' || value === '30d' || value === '12m' || /^\d{4}$/.test(value) || custom_bounds(value) !== null;
 }
 
 /** Years of the entries, newest first. */

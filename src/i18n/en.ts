@@ -228,6 +228,20 @@ const en = {
 	'journal.view.attachment_video': 'Video',
 	'journal.view.attachment_pdf': 'PDF',
 	'journal.view.attachment_other': 'Attachment',
+	'command.open_day': 'Open journal entry for date …',
+	'date_modal.to': 'To',
+	'date_modal.required': 'Choose a date.',
+	'new_entry.button': 'New entry',
+	'new_entry.today': 'Today',
+	'new_entry.yesterday': 'Yesterday',
+	'new_entry.choose': 'Choose date …',
+	'new_entry.choose_title': 'Journal entry for date',
+	'new_entry.open': 'Open',
+	'journal.view.period_custom': 'Custom …',
+	'journal.view.custom_title': 'Day or period',
+	'journal.view.apply': 'Apply',
+	'journal.view.no_entry_on_day': 'No entry on this day.',
+	'journal.view.create_entry': 'Create entry',
 } as const;
 
 export type MessageKey = keyof typeof en;

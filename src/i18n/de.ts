@@ -230,6 +230,20 @@ const de: Messages = {
 	'journal.view.attachment_video': 'Video',
 	'journal.view.attachment_pdf': 'PDF',
 	'journal.view.attachment_other': 'Anhang',
+	'command.open_day': 'Tagebucheintrag für Datum öffnen …',
+	'date_modal.to': 'Bis',
+	'date_modal.required': 'Bitte ein Datum wählen.',
+	'new_entry.button': 'Neuer Eintrag',
+	'new_entry.today': 'Heute',
+	'new_entry.yesterday': 'Gestern',
+	'new_entry.choose': 'Datum wählen …',
+	'new_entry.choose_title': 'Tagebucheintrag für Datum',
+	'new_entry.open': 'Öffnen',
+	'journal.view.period_custom': 'Eigener Zeitraum …',
+	'journal.view.custom_title': 'Tag oder Zeitraum',
+	'journal.view.apply': 'Übernehmen',
+	'journal.view.no_entry_on_day': 'Kein Eintrag an diesem Tag.',
+	'journal.view.create_entry': 'Eintrag anlegen',
 };
 
 export default de;

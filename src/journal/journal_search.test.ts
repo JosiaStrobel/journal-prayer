@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEntry } from './entry';
-import { entry_years, find_marks, query_terms, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
+import { custom_bounds, custom_period, entry_years, find_marks, query_terms, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
 
 const ENTRIES: JournalEntry[] = [
 	{ date: '2026-01-05', sections: [{ id: 'thoughts', text: 'Spaziergang am Fluss' }], attachments: [] },
@@ -72,6 +72,33 @@ describe('search_entries', () => {
 	});
 });
 
+
+describe('custom periods', () => {
+	it('builds a day or a sorted range', () => {
+		expect(custom_period('2023-12-24', null)).toBe('2023-12-24');
+		expect(custom_period('2023-12-24', '2023-12-24')).toBe('2023-12-24');
+		expect(custom_period('2026-08-03', '2026-08-17')).toBe('2026-08-03..2026-08-17');
+		expect(custom_period('2026-08-17', '2026-08-03')).toBe('2026-08-03..2026-08-17');
+	});
+
+	it('reads the bounds back and rejects invalid values', () => {
+		expect(custom_bounds('2023-12-24')).toEqual({ from: '2023-12-24', to: '2023-12-24' });
+		expect(custom_bounds('2026-08-03..2026-08-17')).toEqual({ from: '2026-08-03', to: '2026-08-17' });
+		expect(custom_bounds('2026-08-17..2026-08-03')).toBeNull();
+		expect(custom_bounds('2026-02-30')).toBeNull();
+		expect(custom_bounds('2026-08-03..2026-08-17..2026-09-01')).toBeNull();
+		expect(custom_bounds('2025')).toBeNull();
+		expect(custom_bounds('all')).toBeNull();
+	});
+
+	it('is a valid period with its own range', () => {
+		expect(is_period('2023-12-24')).toBe(true);
+		expect(is_period('2026-08-03..2026-08-17')).toBe(true);
+		expect(is_period('2026-13-01')).toBe(false);
+		expect(period_range('2023-12-24', '2026-12-07')).toEqual({ from: '2023-12-24', to: '2023-12-24' });
+		expect(period_range('2026-08-03..2026-08-17', '2026-12-07')).toEqual({ from: '2026-08-03', to: '2026-08-17' });
+	});
+});
 
 describe('period_range', () => {
 	it('maps periods to inclusive date ranges', () => {

@@ -5,6 +5,7 @@ import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
+import { choose_day } from './journal/new_entry';
 import { JournalNoteDisplay } from './journal/note_display';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
 import { set_date_format } from './views/date_text';
@@ -44,6 +45,11 @@ export default class MainPlugin extends Plugin {
 			id: 'open-today',
 			name: t('command.open_today'),
 			callback: () => void this.journal.open_day(format_date(new Date())),
+		});
+		this.addCommand({
+			id: 'open-day',
+			name: t('command.open_day'),
+			callback: () => choose_day(this.app, this.journal, () => this.app.workspace.getLeaf(false)),
 		});
 		this.addCommand({
 			id: 'open-journal-overview',

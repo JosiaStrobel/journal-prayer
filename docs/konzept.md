@@ -142,6 +142,16 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
   Ähnliche Einträge stehen zeitlich zwischen den Treffern (keine eigene Überschrift), markiert mit
   gestricheltem lila Rahmen, Funkel-Symbol und lila Hervorhebung (exakte Treffer gelb). Treffer-Karten:
   erst der Ausschnitt, darunter rechts Datum und Symbole in gleicher Schriftgröße.
+- **Eintrag anlegen (abgestimmt 2026-12-07, Variante A):** Knopf „+“ rechts in der Tab-Leiste und
+  in der Monatsleiste des Calendar. Tippen öffnet ein Menü: „Today“, „Yesterday“, „Choose date …“
+  (Fenster mit Datumsfeld, am Handy oben, höchstens bis heute). Öffnet den Tag in neuem Tab (Notiz
+  oder Tagesansicht). Dazu Befehl `open-day` mit demselben Fenster.
+- **Suche nach Datum (abgestimmt 2026-12-07, Variante B):** Zeitraum-Auswahl mit Option „Custom …“:
+  Fenster mit zwei Datumsfeldern, das erste ohne Beschriftung, das zweite „To“. Bleibt „To“ leer,
+  gilt nur dieser Tag. Die Auswahl zeigt danach den gewählten Tag bzw. Zeitraum (im Datumsformat der
+  Einstellungen); erneut „Custom …“ ändert ihn. Gespeichert pro Gerät wie die anderen Filter
+  (`YYYY-MM-DD` oder `YYYY-MM-DD..YYYY-MM-DD`). Ein einzelner Tag ohne Eintrag (bis heute) zeigt
+  „Create entry“. Kein Erkennen von Daten im Suchfeld.
 - **Index:** pro Eintrag Datum, Abschnitte mit Text, Anhänge; erst beim Öffnen der Ansicht nach
   `onLayoutReady` aufgebaut (`cachedRead`), Cache nach `mtime`, bei Vault-Events nur die geänderte
   Datei neu. Nur im Speicher, nichts in `data.json`. Zustand pro Gerät (letzter Tab, Filter) per
@@ -557,6 +567,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
     - 16a reine Funktionen mit Tests: Eintrag zerlegen (Abschnitte, Vorschau, Anhänge), Suche mit
       Filtern und Ausschnitt; 16b Index im Vault (lazy, Cache, Vault-Events); 16c Ansicht mit
       Timeline und Search, Befehl, Ribbon, i18n; 16d Calendar und „An diesem Tag“.
+    - 16e Knopf „+“ (Today, Yesterday, Choose date …) und Befehl `open-day`; 16f Zeitraum „Custom …“
+      in der Search (reine Funktionen mit Tests).
 
 ## Offen
 

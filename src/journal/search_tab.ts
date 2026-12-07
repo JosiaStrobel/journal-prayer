@@ -4,12 +4,14 @@ import { debounce, DropdownComponent, Platform, SearchComponent, setIcon, setToo
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import { PagedList } from '../views/paged_list';
-import { type CardContext, render_entry_card } from './entry_card';
+import { type CardContext, open_entry, render_entry_card } from './entry_card';
 import { section_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
 import { BarFit } from './section_buttons';
 import type { JournalEntry } from './entry';
-import { entry_years, type Period, period_range, search_entries, type SearchHit } from './journal_search';
+import { custom_bounds, custom_period, entry_years, type Period, period_range, search_entries, type SearchHit } from './journal_search';
+import { DateModal } from '../views/date_modal';
+import { short_date } from '../views/date_text';
 import { SIMILAR_BELOW, similar_entries } from './similar_search';
 
 /** Filters of the search; all but `query` are kept per device. */
@@ -30,6 +32,9 @@ interface ListItem {
 /** Chips whose label shows when held on mobile: all while the filter row shows icons only. */
 const CHIP_LABEL_SELECTOR = '.journal-prayer-filters.is-compact .journal-prayer-chip[aria-label]';
 
+/** Dropdown value that opens the dialog for a custom day or range. */
+const CUSTOM = 'custom';
+
 /** Delay between typing and searching. */
 const SEARCH_DELAY_MS = 250;
 
@@ -39,6 +44,7 @@ export class SearchTab {
 	private entries: readonly JournalEntry[] = [];
 	private results: HTMLElement | null = null;
 	private input: HTMLInputElement | null = null;
+	private filters: HTMLElement | null = null;
 	/** Labels of the chips only while the filter row fits in one line, like the journal bar. */
 	private readonly fit = new BarFit();
 
@@ -70,6 +76,7 @@ export class SearchTab {
 		this.input = search.inputEl;
 		if (refocus) search.inputEl.focus();
 		const filters = el.createDiv({ cls: 'journal-prayer-filters' });
+		this.filters = filters;
 		this.render_filters(filters);
 		this.fit.watch(filters);
 		this.results = el.createDiv();
@@ -128,6 +135,14 @@ export class SearchTab {
 		});
 		setTooltip(similar, t('journal.view.similar_chip_tooltip'));
 		similar.toggleClass('is-active', this.state.similar_always);
+		this.render_period(el);
+	}
+
+	/**
+	 * Period dropdown: fixed periods, years with entries, the chosen day or range and "Custom …",
+	 * which asks for a day (second date empty) or a range.
+	 */
+	private render_period(el: HTMLElement): void {
 		const period = new DropdownComponent(el.createDiv({ cls: 'journal-prayer-period' }))
 			.addOption('all', t('journal.view.period_all'))
 			.addOption('30d', t('journal.view.period_30d'))
@@ -136,11 +151,50 @@ export class SearchTab {
 		for (const year of years) period.addOption(year, year);
 		// A stored year without entries falls back to "all".
 		if (/^\d{4}$/.test(this.state.period) && !years.includes(this.state.period)) this.state.period = 'all';
+		const bounds = custom_bounds(this.state.period);
+		if (bounds) {
+			const text = bounds.from === bounds.to ? short_date(bounds.from) : `${short_date(bounds.from)} – ${short_date(bounds.to)}`;
+			period.addOption(this.state.period, text);
+		}
+		period.addOption(CUSTOM, t('journal.view.period_custom'));
 		period.setValue(this.state.period).onChange((value) => {
-			this.state.period = value as Period;
-			this.save();
-			this.search();
+			if (value === CUSTOM) {
+				period.setValue(this.state.period);
+				this.ask_custom(bounds);
+				return;
+			}
+			this.set_period(value as Period);
 		});
+	}
+
+	/** Ask for a day or a range; the previous custom period is the start value. */
+	private ask_custom(bounds: { from: string; to: string } | null): void {
+		const today = format_date(new Date());
+		const options = {
+			title: t('journal.view.custom_title'),
+			button: t('journal.view.apply'),
+			range: true,
+			from: bounds?.from ?? today,
+			to: bounds && bounds.to !== bounds.from ? bounds.to : null,
+		};
+		new DateModal(this.ctx.app, options, (from, to) => {
+			this.set_period(custom_period(from, to));
+			this.redraw_filters();
+		}).open();
+	}
+
+	private set_period(period: Period): void {
+		this.state.period = period;
+		this.save();
+		this.search();
+	}
+
+	/** Draw the filter row again (new custom period in the dropdown). */
+	private redraw_filters(): void {
+		const filters = this.filters;
+		if (!filters) return;
+		filters.empty();
+		this.render_filters(filters);
 	}
 
 	/** Run the search and draw the hits; without any filter only a hint. */
@@ -156,7 +210,14 @@ export class SearchTab {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.search_hint') });
 			return;
 		}
-		const filter = { query, sections, ...period_range(period, format_date(new Date())) };
+		const today = format_date(new Date());
+		const day = custom_bounds(period);
+		if (day && day.from === day.to && day.from <= today && !this.entries.some((e) => e.date === day.from)) {
+			this.list.reset();
+			this.render_missing_day(el, day.from);
+			return;
+		}
+		const filter = { query, sections, ...period_range(period, today) };
 		const hits = search_entries(this.entries, filter);
 		const similar = this.state.similar_always || hits.length < SIMILAR_BELOW ? similar_entries(this.entries, filter, new Set(hits.map((h) => h.entry.date))) : [];
 		const count = hits.length === 1 ? t('journal.view.result_count_one') : t('journal.view.result_count', { count: hits.length });
@@ -166,5 +227,13 @@ export class SearchTab {
 			(a, b) => (a.hit.entry.date < b.hit.entry.date ? 1 : a.hit.entry.date > b.hit.entry.date ? -1 : 0),
 		);
 		this.list.render(el.createDiv(), items, keep);
+	}
+
+	/** Chosen day without entry: hint and button to create it. */
+	private render_missing_day(el: HTMLElement, date: string): void {
+		const box = el.createDiv({ cls: 'journal-prayer-empty journal-prayer-missing-day' });
+		box.createDiv({ text: t('journal.view.no_entry_on_day') });
+		const button = box.createEl('button', { cls: 'mod-cta', text: t('journal.view.create_entry') });
+		button.addEventListener('click', () => void open_entry(this.ctx, date));
 	}
 }

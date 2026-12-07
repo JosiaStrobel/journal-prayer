@@ -25,6 +25,8 @@ export interface CalendarHost {
 	redraw(): void;
 	/** Icon button of another tab, for the month bar. */
 	add_tab_button(bar: HTMLElement, tab: 'timeline' | 'search', labels: LongPressLabels | null): void;
+	/** Button "+" for a new entry, for the month bar. */
+	add_new_button(bar: HTMLElement, labels: LongPressLabels | null): void;
 }
 
 /** Years drawn at once in the year overview. */
@@ -120,7 +122,7 @@ export class CalendarTab {
 
 	/**
 	 * Bar in place of the view's tab bar (timeline, year overview, previous, month name, next, today,
-	 * search), then the large grid. On mobile, holding an icon shows its label.
+	 * search, new entry), then the large grid. On mobile, holding an icon shows its label.
 	 */
 	private render_month_view(el: HTMLElement): void {
 		const nav = el.createDiv({ cls: 'journal-prayer-cal-nav' });
@@ -145,6 +147,7 @@ export class CalendarTab {
 			t('journal.view.today'),
 		);
 		this.host.add_tab_button(nav, 'search', labels);
+		this.host.add_new_button(nav, labels);
 		render_large_month(el, this.month, this.month_context());
 		const count = [...this.by_date.keys()].filter((date) => month_of(date) === this.month).length;
 		el.createDiv({ cls: 'journal-prayer-cal-month-count', text: this.count_text(count) });

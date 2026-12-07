@@ -1326,3 +1326,12 @@
 .journal-prayer-popup .journal-prayer-entry {
 	margin-bottom: 0;
 }
+
+/* Search: chosen day without entry */
+.journal-prayer-missing-day {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-2);
+}
