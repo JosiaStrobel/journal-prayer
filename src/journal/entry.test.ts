@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SectionDef } from '../settings';
-import { attachment_kind, attachment_kinds, entry_preview, parse_entry, plain_line, section_ids } from './entry';
+import { attachment_kind, attachment_kinds, entry_preview, parse_entry, plain_line, section_ids, strip_emoji } from './entry';
 
 const DEFS: SectionDef[] = [
 	{ id: 'dream', heading: 'Traum', hint: '' },
@@ -91,5 +91,17 @@ describe('entry_preview', () => {
 		const e = parse_entry('2026-01-01', '## Traum\nEins zwei drei\n## Gedanken\nvier fünf', DEFS);
 		expect(entry_preview(e)).toBe('Eins zwei drei vier fünf');
 		expect(entry_preview(e, 12)).toBe('Eins zwei…');
+	});
+
+	it('leaves out emoji', () => {
+		const e = parse_entry('2026-01-01', '## Gebet\n- ✅ Erhört: Anna – Job\n- 🔄 Tom 👍🏽 gut', DEFS);
+		expect(entry_preview(e)).not.toMatch(/✅|🔄|👍/u);
+	});
+});
+
+describe('strip_emoji', () => {
+	it('removes pictures, keeps text symbols', () => {
+		expect(strip_emoji('✅ Erhört 🗃️ alt 👨‍👩‍👧 Familie 🇩🇪 © 2026')).toBe('Erhört alt Familie © 2026');
+		expect(strip_emoji('ohne Emoji')).toBe('ohne Emoji');
 	});
 });

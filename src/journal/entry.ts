@@ -125,9 +125,17 @@ export function attachment_kinds(entry: JournalEntry): AttachmentKind[] {
 	return (['image', 'audio', 'video', 'pdf', 'other'] as const).filter((k) => kinds.has(k));
 }
 
+// Emoji shown as pictures (✅, 🔄, 🗃️, flags, skin tones, ZWJ sequences); text symbols like © stay.
+const EMOJI = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+
+/** Text without emoji; spaces left behind are merged. */
+export function strip_emoji(text: string): string {
+	return text.replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').trim();
+}
+
 /** Start of the entry's text in one line, cut at a word boundary after `max_chars` with "…". */
 export function entry_preview(entry: JournalEntry, max_chars = 200): string {
-	const text = entry.sections.map((s) => s.text).filter((t) => t !== '').join(' ').replace(/\n/g, ' ');
+	const text = strip_emoji(entry.sections.map((s) => s.text).filter((t) => t !== '').join(' ').replace(/\n/g, ' '));
 	if (text.length <= max_chars) return text;
 	const cut = text.lastIndexOf(' ', max_chars);
 	return `${text.slice(0, cut > max_chars / 2 ? cut : max_chars).trimEnd()}…`;

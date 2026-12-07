@@ -80,6 +80,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Farbige Symbole im Anliegen-Menü (`item_color` in `menu_tooltips.ts`, Klassen `journal-prayer-icon-<farbe>`; braucht internes `MenuItem.dom`, sonst grau) – Desktop getestet
 - [x] Einstellung „Date format“ (`dateFormat`, moment.js, Standard `dd DD.MM.YY`; `src/views/date_text.ts`) für alle kurzen Daten (Journal-Zeitleiste und Suche, Leiste, Gebetsübersicht, Meldung); Zeitleiste mit Jahres-Überschriften – Desktop getestet
 - [x] Daten in der Journal-Übersicht bündig (`render_short_date`, `split_date_format` mit Tests: Wochentag/Monat so breit wie der breiteste Name, Ziffern `tabular-nums`) – Desktop getestet
+- [x] Zeitleiste: Vorschau ohne Emojis (`strip_emoji` in `entry.ts`, Tests) – Desktop getestet
 - [x] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop getestet
 - [x] Gebets-Detail: „More“ als Symbol direkt neben dem Namen statt in der unteren Leiste; Kartenmenü im Detail ohne Anliegen-Einträge; Kartenmenü in „All“ mit „Pray“ (öffnet das Detail, „Back“ führt zurück nach „All“; `open_detail`/`back_tab` in `prayer_view.ts`) – Desktop getestet
 - [x] Tab „Answered“: „Add closing note …“ im Menü (`add_closing_note` in `request_edit.ts` mit Tests; `- ✅`/`- 🗃️`, keine Tagebuch-Zeile) – Desktop getestet
