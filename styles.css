@@ -1,5 +1,22 @@
 /* Plugin styles; use Obsidian CSS variables only. */
 
+/* Journal notes: properties hidden in Live Preview and Reading view (Source mode shows the YAML) */
+/* Obsidian's own rules are more specific and show it via these variables (defined on body) */
+.journal-prayer-hide-properties {
+	--metadata-display-editing: none;
+	--metadata-display-reading: none;
+}
+
+/* Journal notes: own long title instead of the inline title (the own one also has .inline-title for the look) */
+.inline-title.journal-prayer-inline-title-hidden {
+	display: none;
+}
+
+.journal-prayer-title {
+	user-select: text;
+	cursor: default;
+}
+
 /* Section buttons above journal notes and in the day view */
 .journal-prayer-bar {
 	display: flex;

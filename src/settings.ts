@@ -36,6 +36,10 @@ export interface PluginSettings {
 	dateFormat: string;
 	/** Show "On this day" above the calendar of the journal overview. */
 	showOnThisDay: boolean;
+	/** Hide the properties of journal notes in Live Preview and Reading view (Source mode shows them). */
+	hideJournalProperties: boolean;
+	/** moment.js format of the title shown instead of the inline title of journal notes. */
+	titleFormat: string;
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -65,6 +69,8 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	personTag: 'person',
 	dateFormat: 'dd DD.MM.YY',
 	showOnThisDay: false,
+	hideJournalProperties: true,
+	titleFormat: 'dddd, D. MMMM YYYY',
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -142,6 +148,10 @@ export function parse_settings(raw: unknown): PluginSettings {
 		settings.dateFormat = clean_line(raw.dateFormat);
 	}
 	if (typeof raw.showOnThisDay === 'boolean') settings.showOnThisDay = raw.showOnThisDay;
+	if (typeof raw.hideJournalProperties === 'boolean') settings.hideJournalProperties = raw.hideJournalProperties;
+	if (typeof raw.titleFormat === 'string' && clean_line(raw.titleFormat) !== '') {
+		settings.titleFormat = clean_line(raw.titleFormat);
+	}
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}

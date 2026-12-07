@@ -5,6 +5,7 @@ import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
+import { JournalNoteDisplay } from './journal/note_display';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
 import { set_date_format } from './views/date_text';
 import { journal_icon } from './views/icons';
@@ -22,6 +23,7 @@ export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	journal = new Journal(this.app, () => this.settings);
 	readonly journal_index = new JournalIndex(this.app, this.journal);
+	readonly note_display = new JournalNoteDisplay(this.app, this.journal, () => this.settings);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 	requests = new RequestActions(this.app, this.journal);
 	readonly ai_format = new FormatWriter(this.app, () => this.settings);
@@ -75,6 +77,7 @@ export default class MainPlugin extends Plugin {
 		this.ai_format.attach(this);
 		this.journal.attach(this);
 		this.journal_index.attach(this);
+		this.note_display.attach(this);
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md' || in_prayer_folder(this.settings, file)) return;
@@ -114,6 +117,7 @@ export default class MainPlugin extends Plugin {
 		await this.saveData(this.settings);
 		set_date_format(this.settings.dateFormat);
 		this.app.workspace.updateOptions();
+		this.note_display.update();
 		this.ai_format.schedule();
 		for (const leaf of this.app.workspace.getLeavesOfType(PRAYER_VIEW_TYPE)) {
 			if (leaf.view instanceof PrayerView) void leaf.view.refresh();

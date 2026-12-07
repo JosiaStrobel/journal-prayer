@@ -72,6 +72,12 @@ describe('prayer settings', () => {
 		expect(parse_settings({}).showOnThisDay).toBe(false);
 		expect(parse_settings({ showOnThisDay: true }).showOnThisDay).toBe(true);
 		expect(parse_settings({ showOnThisDay: 'yes' }).showOnThisDay).toBe(false);
+		expect(parse_settings({}).hideJournalProperties).toBe(true);
+		expect(parse_settings({ hideJournalProperties: false }).hideJournalProperties).toBe(false);
+		expect(parse_settings({ hideJournalProperties: 'no' }).hideJournalProperties).toBe(true);
+		expect(parse_settings({}).titleFormat).toBe('dddd, D. MMMM YYYY');
+		expect(parse_settings({ titleFormat: ' ' }).titleFormat).toBe('dddd, D. MMMM YYYY');
+		expect(parse_settings({ titleFormat: 'dddd LL' }).titleFormat).toBe('dddd LL');
 		expect(parse_settings({}).personTag).toBe('person');
 		expect(parse_settings({ personTag: ' #Leute ' }).personTag).toBe('Leute');
 		expect(parse_settings({ personTag: '' }).personTag).toBe('');

@@ -106,6 +106,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Desktop getestet
   - [x] 16d Calendar und „On this day“ (Variante C, abgestimmt 2026-12-07): `src/journal/calendar.ts` (`month_weeks`, `shift_month`, `calendar_years`, `on_this_day`, Tests), `calendar_month.ts` (kleine Monate, großes Raster), `calendar_tab.ts`, `src/views/anchor_popup.ts` (Feld unter dem Tag), `PagedList` mit Seitengröße, `fill()` lädt nach, bis die Ansicht gefüllt ist ; Einstellung `showOnThisDay` (Standard aus), Monatsleiste ersetzt im Monatsraster die Tab-Leiste – Desktop getestet, Tablet offen
 
+- Teilschritt 17 (Anzeige der Journal-Notizen, abgestimmt 2026-12-07):
+  - [x] 17a Properties ausblenden (`src/journal/note_display.ts`, Einstellung `hideJournalProperties`, CSS-Variablen `--metadata-display-*`) – Desktop getestet
+  - [x] 17b Langer Titel mit Wochentag statt Inline title (`show_title` in `note_display.ts`, Einstellung `titleFormat`, `format_date_as`) – Desktop getestet
+
 ## Notizen zur Sitzung
 
 - 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
@@ -127,6 +131,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - `keep_menus_below` (Anliegen-Menü über dem Kartenmenü) nutzt das interne `Menu.dom`; fehlt es nach einem Obsidian-Update, schließt das Kartenmenü beim Tippen ins Anliegen-Menü wieder wie früher.
 - `item_color` (farbige Symbole im Anliegen-Menü) nutzt das interne `MenuItem.dom`; fehlt es, bleiben die Symbole grau.
 - Tagebuch-Leiste am Handy nutzt Obsidians interne CSS-Variablen `--keyboard-height` (inline an `<html>`), `--navbar-height`, `--navbar-bottom-offset` und die Klassen `is-floating-nav`/`auto-full-screen`/`is-hidden-nav` (Stand 1.15.1); ändern sie sich, verdeckt die Navigationsleiste die Leiste oder sie bleibt bei offener Tastatur sichtbar.
+
+- Anzeige der Journal-Notizen (17) nutzt Obsidians interne CSS-Variablen `--metadata-display-editing`/`--metadata-display-reading` und die Klasse `.inline-title`; ändern sie sich, sind Properties bzw. Dateiname wieder sichtbar.
 
 ## Offen
 

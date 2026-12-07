@@ -31,6 +31,11 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 
 - `Journal/<Jahr>/<JJJJ-MM-TT>.md`, Ordner als Einstellung `journalFolder` (Standard `Journal`).
 - Frontmatter nur `journal-schema: 1` (später ggf. Felder aus dem Diarium-Import, siehe unten).
+- **Anzeige (entschieden 2026-12-07):** Properties in Journal-Notizen in Live Preview und Reading view
+  ausgeblendet (Einstellung `hideJournalProperties`, Standard an; CSS-Klasse am View-Container,
+  Source mode zeigt das YAML). Statt des Inline title ein eigener, nicht editierbarer langer Titel mit
+  Wochentag (moment.js-Format als Einstellung, Standard `dddd, D. MMMM YYYY`; ohne Inline title kein
+  Titel); Dateiname und Tab-Titel bleiben.
 - Abschnitte als `##`-Überschriften in fester Reihenfolge. Die Abschnitte sind eine Einstellung
   (Liste: interne ID, Überschrift, Hinweistext), Standard:
 

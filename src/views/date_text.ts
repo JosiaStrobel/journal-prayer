@@ -20,6 +20,11 @@ export function short_date(date: string): string {
 	return moment_fn(date, 'YYYY-MM-DD').format(format);
 }
 
+/** Date `YYYY-MM-DD` in a given moment.js format; names follow Obsidian's language. */
+export function format_date_as(date: string, date_format: string): string {
+	return moment_fn(date, 'YYYY-MM-DD').format(date_format);
+}
+
 /** All values a name token can take: 7 weekdays (from a Monday) or 12 months. */
 function name_variants(kind: 'weekday' | 'month', token: string): string[] {
 	const start = moment_fn('2024-01-01', 'YYYY-MM-DD');

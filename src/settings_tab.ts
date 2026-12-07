@@ -68,21 +68,30 @@ export class SettingsTab extends PluginSettingTab {
 			items: [
 				{
 					name: t('settings.date_format.name'),
-					render: (setting: Setting) => this.render_date_format(setting),
+					render: (setting: Setting) => this.render_moment_format(setting, 'dateFormat', t('settings.date_format.desc')),
+				},
+				{
+					name: t('settings.title_format.name'),
+					render: (setting: Setting) => this.render_moment_format(setting, 'titleFormat', t('settings.title_format.desc')),
 				},
 				{
 					name: t('settings.on_this_day.name'),
 					desc: t('settings.on_this_day.desc'),
 					control: { type: 'toggle', key: 'showOnThisDay' },
 				},
+				{
+					name: t('settings.hide_properties.name'),
+					desc: t('settings.hide_properties.desc'),
+					control: { type: 'toggle', key: 'hideJournalProperties' },
+				},
 			],
 		};
 	}
 
 	/** Date format row: moment.js format field, sample of today below the description. */
-	private render_date_format(setting: Setting): void {
+	private render_moment_format(setting: Setting, key: 'dateFormat' | 'titleFormat', text: string): void {
 		const desc = createFragment((frag) => {
-			frag.appendText(t('settings.date_format.desc') + ' ');
+			frag.appendText(text + ' ');
 			frag.createEl('a', { text: t('settings.date_format.syntax'), href: 'https://momentjs.com/docs/#/displaying/format/' });
 			frag.createEl('br');
 			frag.appendText(t('settings.date_format.sample') + ' ');
@@ -91,11 +100,11 @@ export class SettingsTab extends PluginSettingTab {
 		setting.setDesc(desc);
 		setting.addMomentFormat((format) =>
 			format
-				.setDefaultFormat(DEFAULT_SETTINGS.dateFormat)
-				.setValue(this.plugin.settings.dateFormat === DEFAULT_SETTINGS.dateFormat ? '' : this.plugin.settings.dateFormat)
+				.setDefaultFormat(DEFAULT_SETTINGS[key])
+				.setValue(this.plugin.settings[key] === DEFAULT_SETTINGS[key] ? '' : this.plugin.settings[key])
 				.setSampleEl(sample)
 				.onChange(async (value) => {
-					this.plugin.settings = parse_settings({ ...this.plugin.settings, dateFormat: value });
+					this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
 					await this.plugin.save_settings();
 				}),
 		);
