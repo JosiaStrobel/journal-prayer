@@ -82,7 +82,25 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 - Befehl „Heutiger Tagebucheintrag“ (`open-today`).
 - Blättern (entschieden 2026-12-07): In der Leiste links „‹ <Datum>“ zum vorherigen, rechts „<Datum> ›“ zum
   nächsten **vorhandenen** Eintrag (Lücken werden übersprungen), auch in der Tagesansicht; die Leiste
-  erscheint damit in jeder Tagebuch-Notiz mit Nachbarn. Später Kalender bzw. Übersicht wie in Diarium.
+  erscheint damit in jeder Tagebuch-Notiz mit Nachbarn. Übersicht siehe „Journal-Übersicht“.
+
+### Journal-Übersicht (Ansicht)
+
+Abgestimmt 2026-12-07. Eigene Ansicht zum Finden und Überblicken; bearbeitet wird weiter im Editor.
+Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der Gebetsübersicht.
+
+- **Timeline:** Einträge neueste zuerst als Karten: Datum mit Wochentag, Symbole der vorhandenen
+  Abschnitte (Traum, Gedanken, Bibellese, Gebet, Anhänge), 2–3 Zeilen Vorschau. Tippen öffnet die
+  Notiz, Gedrückthalten ein Menü. Stückweise nachladen beim Scrollen.
+- **Calendar:** Monatsraster, Tage mit Eintrag markiert; Tippen öffnet den Tag (ohne Notiz die
+  Tagesansicht). Darunter „An diesem Tag“: dasselbe Datum in früheren Jahren.
+- **Search:** Volltext, Filter nach Abschnitt (Mehrfachauswahl), Zeitraum und Jahr. Treffer als
+  Karten mit hervorgehobenem Ausschnitt, gruppiert nach Monat. Gebetszeilen (Erhörungen, Eindrücke)
+  über den Filter „Gebet“, kein eigener Filter.
+- **Index:** pro Eintrag Datum, Abschnitte mit Text, Anhänge; erst beim Öffnen der Ansicht nach
+  `onLayoutReady` aufgebaut (`cachedRead`), Cache nach `mtime`, bei Vault-Events nur die geänderte
+  Datei neu. Nur im Speicher, nichts in `data.json`. Zustand pro Gerät (letzter Tab, Filter) per
+  `saveLocalStorage`.
 
 ## Gebet
 
@@ -483,6 +501,11 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
     - 14a reine Funktionen mit Tests (`[?]`, `ask`, `deadline`, zum Nachfragen fällig, verschieben,
       Deadline setzen/entfernen, zurück ins Gebet); 14b zweites Menü, Fenster (Notiz, Datum),
       Datumsfeld beim Anlegen; 14c Tab „Ask“, Hinweis in „All“, Deadline auf Karten, `format.md`.
+
+16. Journal-Übersicht (siehe „Journal-Übersicht“).
+    - 16a reine Funktionen mit Tests: Eintrag zerlegen (Abschnitte, Vorschau, Anhänge), Suche mit
+      Filtern und Ausschnitt; 16b Index im Vault (lazy, Cache, Vault-Events); 16c Ansicht mit
+      Timeline und Search, Befehl, Ribbon, i18n; 16d Calendar und „An diesem Tag“.
 
 ## Offen
 
