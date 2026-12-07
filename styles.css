@@ -75,6 +75,11 @@
 	--text-normal: #f7ebd2;
 	--text-muted: #e2cca2;
 	--text-faint: #b89b72;
+	/* Obsidian's button background (wins over the own "transparent"): see-through on the leather */
+	--interactive-normal: transparent;
+	--interactive-hover: rgba(255, 225, 170, 0.14);
+	--input-shadow: none;
+	--input-shadow-hover: none;
 	/* Lighter icon colours for the dark leather */
 	--color-red: #ff7a6e;
 	--color-orange: #f5a95a;
@@ -103,6 +108,19 @@
 
 .journal-prayer-style-parchment .journal-prayer-bar {
 	border-color: rgba(40, 20, 5, 0.6);
+}
+
+/* Icons on the textured leather: thicker lines and a dark shadow, so they stand out from the grain */
+.journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav, .journal-prayer-filters) {
+	--icon-stroke: 2.25px;
+}
+
+.journal-prayer-style-parchment :is(.journal-prayer-bar-icon, .journal-prayer-tab-icon, .journal-prayer-cal-nav svg) {
+	filter: drop-shadow(0 1px 1px rgba(20, 8, 0, 0.75));
+}
+
+.journal-prayer-style-parchment .journal-prayer-bar-button {
+	color: var(--text-normal);
 }
 
 /* Journal notes: own long title instead of the inline title (the own one also has .inline-title for the look) */
