@@ -156,8 +156,13 @@
 
 /* Phone: the floating navbar overlays the editor, so keep the bar above it; always, also while the
    navbar hides on scrolling, so the bar does not jump */
-.is-phone:is(.is-floating-nav, .auto-full-screen) .cm-panels-bottom:has(> .journal-prayer-bar) {
+.is-phone:is(.is-floating-nav, .auto-full-screen) .cm-panels-bottom:has(> .journal-prayer-bar:not(.is-floating)) {
 	margin-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+}
+
+/* Floating buttons: only they are lifted; a margin on the panel would cut off the editor's text */
+.is-phone:is(.is-floating-nav, .auto-full-screen) .journal-prayer-bar.is-floating {
+	bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
 }
 
 /* Phone: no bar, floating round buttons over the text; arrows in the bottom corners, overview and "+"
