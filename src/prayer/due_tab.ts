@@ -1,4 +1,4 @@
-import { type App, setIcon, setTooltip, ToggleComponent } from 'obsidian';
+import { type App, Platform, setIcon, setTooltip, ToggleComponent } from 'obsidian';
 import { t } from '../i18n';
 import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
@@ -123,30 +123,51 @@ export function render_detail(
 		box.createSpan({ text: t('prayer.view.ask_hint', { text: first_line(request.text) }) });
 	}
 	on_press(card, () => {}, hold);
+	render_prayed(el.createDiv({ cls: 'journal-prayer-prayed-row' }), subject, ctx);
 	const input = render_impressions(el, subject, ctx);
 	render_detail_bar(el, subject, shown, ctx);
 	return input;
 }
 
-/** Bar at the bottom of the view: back, prayed, random next. */
-function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Subject[], ctx: DueContext): void {
-	const bar = el.createDiv({ cls: 'journal-prayer-detail-bar' });
-	const button = (icon: string, label: string, run: () => void): HTMLButtonElement => {
-		const b = bar.createEl('button', { cls: 'journal-prayer-action' });
-		setIcon(b.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
-		b.createSpan({ text: label });
-		b.addEventListener('click', run);
-		return b;
-	};
-	button('arrow-left', t('prayer.view.back'), () => ctx.show(null));
-	const prayed = button(
+/** Button with icon and label (icon only with tooltip if `round`). */
+function action_button(
+	el: HTMLElement,
+	icon: string,
+	label: string,
+	run: () => void,
+	round = false,
+): HTMLButtonElement {
+	const b = el.createEl('button', { cls: round ? 'journal-prayer-action is-round' : 'journal-prayer-action' });
+	setIcon(b.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
+	if (round) setTooltip(b, label);
+	else b.createSpan({ text: label });
+	b.addEventListener('click', run);
+	return b;
+}
+
+/** Button "Prayed", or "Take back" once prayed for today. */
+function render_prayed(el: HTMLElement, subject: Subject, ctx: DueContext): void {
+	const prayed = action_button(
+		el,
 		subject.prayed_today ? 'undo-2' : 'check-circle-2',
 		t(subject.prayed_today ? 'prayer.view.take_back_prayer' : 'prayer.view.mark_prayed'),
 		() => ctx.toggle(subject),
 	);
 	if (!subject.prayed_today) prayed.addClass('mod-cta');
+}
+
+/**
+ * Bar at the bottom of the view: back and random next. Mobile: random next at the right;
+ * phone: both as round buttons floating above Obsidian's navbar, which covers the bottom.
+ */
+function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Subject[], ctx: DueContext): void {
+	const floating = Platform.isPhone;
+	const bar = el.createDiv({ cls: 'journal-prayer-detail-bar' });
+	bar.toggleClass('is-spread', Platform.isMobile);
+	bar.toggleClass('is-floating', floating);
+	action_button(bar, 'arrow-left', t('prayer.view.back'), () => ctx.show(null), floating);
 	const next = pick_random_next(shown, is_open_today, (s) => s.file.path === subject.file.path);
-	const random = button('shuffle', t('prayer.view.random_next'), () => next && ctx.show(next));
+	const random = action_button(bar, 'shuffle', t('prayer.view.random_next'), () => next && ctx.show(next), floating);
 	random.disabled = next === null;
 }
 

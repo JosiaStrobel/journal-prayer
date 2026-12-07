@@ -387,6 +387,11 @@
 	padding-bottom: 40vh;
 }
 
+/* Phone: Obsidian's navbar covers the bottom, so half a page more */
+.is-phone .journal-prayer-overview {
+	padding-bottom: 90vh;
+}
+
 .journal-prayer-action {
 	display: flex;
 	align-items: center;
@@ -786,6 +791,50 @@
 	padding: var(--size-4-2) 0;
 	border-top: var(--border-width) solid var(--background-modifier-border);
 	background-color: var(--background-primary);
+}
+
+/* "Prayed" right below the requests */
+.journal-prayer-prayed-row {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: var(--size-4-3);
+}
+
+/* Mobile: back at the left, random next at the right */
+.journal-prayer-detail-bar.is-spread {
+	justify-content: space-between;
+}
+
+/* Phone: no bar, round back (left) and random next (right) floating above Obsidian's navbar */
+.is-phone .journal-prayer-detail-bar.is-floating {
+	flex-wrap: nowrap;
+	padding: 0;
+	border: none;
+	background: none;
+	/* Text between the buttons stays reachable */
+	pointer-events: none;
+}
+
+/* Above the navbar: the view's bottom padding lifts the buttons, as sticky counts the padding of the
+   scroll container (an own bottom offset would add up to twice the height) */
+.is-phone:is(.is-floating-nav, .auto-full-screen) .journal-prayer-overview.is-due-detail {
+	padding-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+}
+
+/* Phone: half a page more to scroll, above the floating buttons (below them it would lift them
+   off the bottom at the end of the view) */
+.is-phone .journal-prayer-overview.is-due-detail .journal-prayer-impressions {
+	margin-bottom: 50vh;
+}
+
+.journal-prayer-action.is-round {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	justify-content: center;
+	border-radius: 50%;
+	box-shadow: var(--shadow-s);
+	pointer-events: auto;
 }
 
 /* Mobile: hidden while typing an impression, so it does not ride up with the keyboard */

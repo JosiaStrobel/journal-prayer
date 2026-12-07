@@ -91,6 +91,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] „Answered“: Menüeintrag „Ask later“ (`ask_later`, entfernt `answered`/`archived`) – getestet
 - [x] Farbige Symbole auch in den Menüs von „Ask“/„Answered“ (`add_menu_item` in `menu_tooltips.ts`) – getestet
 - [x] „Due“-Detail: Anliegen oben, Knopfleiste unten (links Back/Prayed/Random, rechts More; `render_detail_bar`, sticky, Klasse `is-due-detail`) – Desktop und Tablet getestet, Handy offen; Abstand unten (halber Obsidian-Standard, `--size-4-4`): Leiste am PC von der Statusleiste leicht verdeckt, bewusst so gelassen
+- [x] „Due“-Detail: „Prayed“ rechts unter den Anliegen (`render_prayed`, alle Plattformen); Leiste nur noch Back und Random next, mobil Random next rechts (`is-spread`), Handy als runde schwebende Knöpfe über der Navigationsleiste (`is-floating`); Handy: in Gebets- und Journal-Übersicht eine halbe Seite mehr zum Weiterscrollen (90vh statt 40vh, im Detail unter den Eindrücken) – Handy getestet (Desktop, Tablet, Handy)
 - Teilschritt 16 (Eindrücke weitergeben, abgestimmt 2026-12-06):
   - [x] 16a `impressions.ts`: `share`/`shared_on`, `add_impression(…, share)`, `mark_shared`, `unmark_share` mit Tests
   - [x] 16b Schalter „To pass on“ neben „Save“ im „Due“-Detail, Markierung in der Eindrucksliste – Desktop getestet
