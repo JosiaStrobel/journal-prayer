@@ -70,6 +70,7 @@ export class DayView extends ItemView {
 			this.journal.sections,
 			(id) => void this.journal.create_with_section(this.date, id, this.leaf),
 			actions,
+			{ ...this.journal.neighbours(this.date), go: (date) => void this.journal.open_day(date, this.leaf) },
 		);
 	}
 }

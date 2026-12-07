@@ -52,6 +52,8 @@ const en = {
 	'settings.device_name.desc': 'File name of this device\'s prayer log; stored only on this device.',
 	'command.open_today': "Today's journal entry",
 	'day.empty': 'No entry yet. Pick a section to start.',
+	'day.prev_entry': 'Previous entry',
+	'day.next_entry': 'Next entry',
 	'notice.create_failed': 'Could not create the journal entry.',
 	'settings.group.journal': 'Journal',
 	'settings.journal_folder.name': 'Journal folder',

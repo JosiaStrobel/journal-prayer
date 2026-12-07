@@ -1,10 +1,10 @@
-import { type App, debounce, getLanguage, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
+import { type App, type Component, debounce, getLanguage, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings, SectionDef } from '../settings';
 import { ensure_folder } from '../shared/vault';
 import { bible_reading_lines } from './bible_reading';
 import { day_passages, day_reading_notes } from './bible_sources';
-import { display_date, journal_date, journal_path } from './journal_path';
+import { adjacent_dates, display_date, journal_date, journal_path } from './journal_path';
 import {
 	append_to_section,
 	apply_insert,
@@ -28,10 +28,37 @@ export class Journal {
 	/** Sections inserted by the plugin per note path, removed again if left empty. */
 	private readonly inserted = new Map<string, Set<string>>();
 
+	/** Ascending dates of the existing notes, built on demand for `folder`. */
+	private entries: { folder: string; dates: string[] } | null = null;
+
 	constructor(
 		private readonly app: App,
 		private readonly settings: () => PluginSettings,
 	) {}
+
+	/** Drop the cached entry list whenever a journal note appears, disappears or is renamed. */
+	attach(component: Component): void {
+		const changed = (...paths: string[]): void => {
+			if (paths.some((path) => this.is_journal(path))) this.entries = null;
+		};
+		component.registerEvent(this.app.vault.on('create', (file) => changed(file.path)));
+		component.registerEvent(this.app.vault.on('delete', (file) => changed(file.path)));
+		component.registerEvent(this.app.vault.on('rename', (file, old_path) => changed(file.path, old_path)));
+	}
+
+	/** Previous and next existing entry around a date (null if none). */
+	neighbours(date: string): { prev: string | null; next: string | null } {
+		const folder = this.settings().journalFolder;
+		if (this.entries?.folder !== folder) {
+			const dates = this.app.vault
+				.getMarkdownFiles()
+				.map((file) => this.date_of(file.path))
+				.filter((d): d is string => d !== null)
+				.sort();
+			this.entries = { folder, dates };
+		}
+		return adjacent_dates(this.entries.dates, date);
+	}
 
 	/** Configured sections. */
 	get sections(): readonly SectionDef[] {

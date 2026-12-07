@@ -80,7 +80,9 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 - Beim Verlassen entfernt das Plugin von ihm eingefügte, leer gebliebene Überschriften.
 
 - Befehl „Heutiger Tagebucheintrag“ (`open-today`).
-- Blättern zu gestern/morgen; später Kalender bzw. Übersicht wie in Diarium.
+- Blättern (entschieden 2026-12-07): In der Leiste links „‹ <Datum>“ zum vorherigen, rechts „<Datum> ›“ zum
+  nächsten **vorhandenen** Eintrag (Lücken werden übersprungen), auch in der Tagesansicht; die Leiste
+  erscheint damit in jeder Tagebuch-Notiz mit Nachbarn. Später Kalender bzw. Übersicht wie in Diarium.
 
 ## Gebet
 

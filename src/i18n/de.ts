@@ -54,6 +54,8 @@ const de: Messages = {
 	'settings.device_name.desc': 'Dateiname des Gebetet-Protokolls dieses Geräts; nur auf diesem Gerät gespeichert.',
 	'command.open_today': 'Heutiger Tagebucheintrag',
 	'day.empty': 'Noch kein Eintrag. Wähle einen Abschnitt, um zu beginnen.',
+	'day.prev_entry': 'Vorheriger Eintrag',
+	'day.next_entry': 'Nächster Eintrag',
 	'notice.create_failed': 'Tagebucheintrag konnte nicht angelegt werden.',
 	'settings.group.journal': 'Tagebuch',
 	'settings.journal_folder.name': 'Tagebuch-Ordner',

@@ -19,3 +19,16 @@ export function journal_date(folder: string, path: string): string | null {
 	const date = name.endsWith('.md') ? name.slice(0, -3) : '';
 	return is_date(date) && date.startsWith(`${year}-`) ? date : null;
 }
+
+/** Neighbouring entries of a date in an ascending list of dates; the date itself need not be in it. */
+export function adjacent_dates(dates: readonly string[], date: string): { prev: string | null; next: string | null } {
+	let lo = 0;
+	let hi = dates.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if ((dates[mid] as string) < date) lo = mid + 1;
+		else hi = mid;
+	}
+	const next_index = dates[lo] === date ? lo + 1 : lo;
+	return { prev: dates[lo - 1] ?? null, next: dates[next_index] ?? null };
+}

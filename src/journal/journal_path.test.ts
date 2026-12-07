@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { add_days, format_date, is_date, journal_date, journal_path } from './journal_path';
+import { add_days, adjacent_dates, format_date, is_date, journal_date, journal_path } from './journal_path';
 
 describe('dates', () => {
 	it('formats the local date', () => {
@@ -30,5 +30,23 @@ describe('journal paths', () => {
 		expect(journal_date('Journal', 'Other/2026/2026-12-03.md')).toBeNull();
 		expect(journal_date('Journal', 'Journal/2026/2026-12-03 Notiz.md')).toBeNull();
 		expect(journal_date('Journal', 'Journal/2026/2026-12-03.canvas')).toBeNull();
+	});
+});
+
+describe('adjacent_dates', () => {
+	const dates = ['2026-01-02', '2026-01-05', '2026-02-01'];
+
+	it('finds the neighbours of an existing entry', () => {
+		expect(adjacent_dates(dates, '2026-01-05')).toEqual({ prev: '2026-01-02', next: '2026-02-01' });
+	});
+
+	it('finds the neighbours of a day without entry', () => {
+		expect(adjacent_dates(dates, '2026-01-10')).toEqual({ prev: '2026-01-05', next: '2026-02-01' });
+	});
+
+	it('returns null at the ends and for an empty list', () => {
+		expect(adjacent_dates(dates, '2026-01-02')).toEqual({ prev: null, next: '2026-01-05' });
+		expect(adjacent_dates(dates, '2026-03-01')).toEqual({ prev: '2026-02-01', next: null });
+		expect(adjacent_dates([], '2026-01-01')).toEqual({ prev: null, next: null });
 	});
 });

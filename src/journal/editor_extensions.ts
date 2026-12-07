@@ -34,13 +34,21 @@ function offset(doc: EditorState['doc'], pos: TextPos): number {
 	return doc.line(pos.line + 1).from + pos.ch;
 }
 
-/** Bar above journal notes (below on phones) with a button per missing section and the bible reading button. */
+/**
+ * Bar above journal notes (below on phones): previous/next entry, a button per missing section
+ * and the bible reading button.
+ */
 function section_bar(journal: Journal): Extension {
 	// Stable constructor, so the panel is kept (not rebuilt) while it stays visible.
 	const create: PanelConstructor = (view) => new SectionBar(view, journal);
-	const shown = (state: EditorState): boolean =>
-		journal_file(state, journal) !== null &&
-		(journal.bible_section !== undefined || journal.missing(state.doc.toJSON()).length > 0);
+	const shown = (state: EditorState): boolean => {
+		const path = journal_file(state, journal);
+		if (path === null) return false;
+		if (journal.bible_section !== undefined || journal.missing(state.doc.toJSON()).length > 0) return true;
+		const date = journal.date_of(path);
+		const { prev, next } = date ? journal.neighbours(date) : { prev: null, next: null };
+		return prev !== null || next !== null;
+	};
 	return showPanel.compute(['doc', editorInfoField], (state) => (shown(state) ? create : null));
 }
 
@@ -76,7 +84,9 @@ class SectionBar implements Panel {
 	}
 
 	update(update: ViewUpdate): void {
-		if (update.docChanged) this.render(update.view);
+		// Also redraw when the editor shows another journal note (kept panel, new neighbours).
+		if (update.docChanged || update.startState.field(editorInfoField, false) !== update.state.field(editorInfoField, false))
+			this.render(update.view);
 	}
 
 	/** Redraw the buttons from the current document. */
@@ -85,7 +95,10 @@ class SectionBar implements Panel {
 		const actions = this.journal.bible_section
 			? [{ label: t('bible.button'), on_click: () => void this.add_bible_reading(view) }]
 			: [];
-		render_section_buttons(this.dom, missing, (id) => this.insert(view, id), actions);
+		const path = journal_file(view.state, this.journal);
+		const date = path ? this.journal.date_of(path) : null;
+		const nav = date ? { ...this.journal.neighbours(date), go: (d: string) => void this.journal.open_day(d) } : null;
+		render_section_buttons(this.dom, missing, (id) => this.insert(view, id), actions, nav);
 	}
 
 	/** Append the day's bible reading to the bible section (inserted first if missing). */

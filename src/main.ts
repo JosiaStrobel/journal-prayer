@@ -61,6 +61,7 @@ export default class MainPlugin extends Plugin {
 			callback: () => void this.write_ai_format(),
 		});
 		this.ai_format.attach(this);
+		this.journal.attach(this);
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md' || in_prayer_folder(this.settings, file)) return;

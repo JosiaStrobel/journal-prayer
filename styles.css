@@ -61,6 +61,32 @@
 	margin-inline-start: auto;
 }
 
+.journal-prayer-nav-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	cursor: var(--cursor);
+	color: var(--text-muted);
+}
+
+.journal-prayer-nav-icon {
+	display: flex;
+}
+
+/* Next entry at the far right, unless the actions already push it there */
+.journal-prayer-nav-button.is-next {
+	margin-inline-start: auto;
+}
+
+.journal-prayer-action-button + .journal-prayer-nav-button.is-next {
+	margin-inline-start: 0;
+}
+
+.is-mobile .journal-prayer-nav-button {
+	min-height: var(--input-height);
+	padding: 0 var(--size-4-3);
+}
+
 .is-mobile .journal-prayer-action-button {
 	min-height: var(--input-height);
 	padding: 0 var(--size-4-4);
