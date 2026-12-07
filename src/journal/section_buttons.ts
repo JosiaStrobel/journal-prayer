@@ -1,9 +1,9 @@
-import { getLanguage, setIcon, setTooltip } from 'obsidian';
+import { setIcon, setTooltip } from 'obsidian';
 import { journal_icon } from '../views/icons';
 import type { LongPressLabels } from '../views/long_press_labels';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
-import { display_date } from './journal_path';
+import { short_date } from '../views/date_text';
 
 /** A button after the section buttons, e.g. "Bible reading". */
 export interface BarAction {
@@ -29,13 +29,6 @@ function add_button(el: HTMLElement, cls: string, text: string, on_click: () => 
 	button.addEventListener('mousedown', (event) => event.preventDefault());
 	button.addEventListener('click', on_click);
 	return button;
-}
-
-/** Short date, e.g. "3. Dez." or "3. Dez. 2025" outside the current year. */
-function short_date(date: string): string {
-	const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-	if (date.slice(0, 4) !== String(new Date().getFullYear())) options.year = 'numeric';
-	return display_date(date, getLanguage(), options);
 }
 
 /** Arrow button to the previous or next entry, with its short date. */

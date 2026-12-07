@@ -1,6 +1,5 @@
-import { type App, getLanguage, setIcon, setTooltip, ToggleComponent } from 'obsidian';
+import { type App, setIcon, setTooltip, ToggleComponent } from 'obsidian';
 import { t } from '../i18n';
-import { display_date } from '../shared/dates';
 import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import type { Impression } from './impressions';
@@ -8,6 +7,7 @@ import { type ListGroup, pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
 import { press_request, render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
+import { short_date } from '../views/date_text';
 
 /** What the due tab needs from the overview. */
 export interface DueContext {
@@ -196,7 +196,7 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 	});
 	for (const impression of subject.impressions.slice(-RECENT_IMPRESSIONS).reverse()) {
 		const item = box.createDiv({ cls: 'journal-prayer-impression' });
-		const date = impression.date ? display_date(impression.date, getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+		const date = impression.date ? short_date(impression.date) : '';
 		if (date) item.createSpan({ cls: 'journal-prayer-impression-date', text: `${date} · ` });
 		item.createSpan({ text: impression.text });
 		const mark = share_mark(impression);
@@ -209,7 +209,7 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 function share_mark(impression: Impression): string {
 	if (impression.share === 'open') return t('prayer.view.impression_open');
 	if (impression.share !== 'shared') return '';
-	const date = impression.shared_on ? display_date(impression.shared_on, getLanguage(), { day: 'numeric', month: 'short' }) : '';
+	const date = impression.shared_on ? short_date(impression.shared_on) : '';
 	return t('prayer.view.impression_shared_on', { date }).trim();
 }
 
@@ -218,7 +218,7 @@ function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at:
 	const box = el.createDiv({ cls: 'journal-prayer-request' });
 	const line = box.createDiv({ cls: 'journal-prayer-request-text', text: first_line(request.text) });
 	if (request.deadline) {
-		const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
+		const date = short_date(request.deadline);
 		line.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
 	}
 	render_text_more(box, request.text);

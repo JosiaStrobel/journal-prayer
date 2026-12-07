@@ -51,7 +51,11 @@ export class JournalView extends ItemView {
 				return settings().sections;
 			},
 		};
-		this.timeline = new PagedList((el, entry) => render_entry_card(el, entry, this.ctx));
+		this.timeline = new PagedList((el, entry, prev) => {
+			const year = entry.date.slice(0, 4);
+			if (prev?.date.slice(0, 4) !== year) el.createEl('h4', { cls: 'journal-prayer-list-heading', text: year });
+			render_entry_card(el, entry, this.ctx);
+		});
 		this.search = new SearchTab(this.ctx, this.search_state, () => this.save_state());
 		this.load_state();
 	}

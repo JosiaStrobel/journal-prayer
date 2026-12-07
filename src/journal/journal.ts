@@ -1,10 +1,11 @@
-import { type App, type Component, debounce, getLanguage, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
+import { type App, type Component, debounce, MarkdownView, normalizePath, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings, SectionDef } from '../settings';
 import { ensure_folder } from '../shared/vault';
 import { bible_reading_lines } from './bible_reading';
 import { day_passages, day_reading_notes } from './bible_sources';
-import { adjacent_dates, display_date, journal_date, journal_path } from './journal_path';
+import { adjacent_dates, journal_date, journal_path } from './journal_path';
+import { short_date } from '../views/date_text';
 import {
 	append_to_section,
 	apply_insert,
@@ -97,7 +98,7 @@ export class Journal {
 		} catch (error) {
 			console.error('journal-prayer: reading the bible reading log failed', error);
 		}
-		if (lines.length === 0) new Notice(t('notice.no_new_reading', { date: display_date(date, getLanguage()) }));
+		if (lines.length === 0) new Notice(t('notice.no_new_reading', { date: short_date(date) }));
 		return lines;
 	}
 

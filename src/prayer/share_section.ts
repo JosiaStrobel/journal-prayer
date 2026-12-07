@@ -1,12 +1,12 @@
-import { type App, getLanguage, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { display_date } from '../shared/dates';
 import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import type { Impression } from './impressions';
 import { matches_query } from './overview';
 import type { RequestActions } from './request_actions';
 import type { Subject } from './subjects';
+import { short_date } from '../views/date_text';
 
 /** An impression to pass on with its subject. */
 export interface ShareItem {
@@ -49,7 +49,7 @@ export class ShareCards {
 		head.createSpan({ cls: 'journal-prayer-card-title', text: impression.text });
 		head.createSpan({
 			cls: 'journal-prayer-card-state',
-			text: impression.date ? display_date(impression.date, getLanguage(), { day: 'numeric', month: 'short' }) : t('prayer.view.no_date'),
+			text: impression.date ? short_date(impression.date) : t('prayer.view.no_date'),
 		});
 		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
 		const show_menu = (at: PressPoint): void => {

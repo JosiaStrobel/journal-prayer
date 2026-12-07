@@ -1,6 +1,5 @@
-import { type App, getLanguage, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
@@ -10,6 +9,7 @@ import type { RequestActions } from './request_actions';
 import { first_line, type PrayerRequest } from './requests';
 import { render_text_more } from './subject_parts';
 import { request_search_texts, type Subject } from './subjects';
+import { short_date } from '../views/date_text';
 
 /** Local-storage key of the collapsed sections; per device, not in the synced data.json. */
 const KEY = 'journal-prayer-answered-sections';
@@ -97,7 +97,7 @@ export class AnsweredTab {
 		const on = state === 'answered' ? request.answered_on : request.archived_on;
 		head.createSpan({
 			cls: 'journal-prayer-card-state',
-			text: on ? display_date(on, getLanguage()) : t('prayer.view.no_date'),
+			text: on ? short_date(on) : t('prayer.view.no_date'),
 		});
 		render_text_more(card, request.text);
 		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });

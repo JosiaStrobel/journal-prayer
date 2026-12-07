@@ -1,6 +1,5 @@
-import { type App, getLanguage, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
@@ -10,6 +9,7 @@ import { ShareCards, share_items, share_matches } from './share_section';
 import { render_text_more } from './subject_parts';
 import { matches_query } from './overview';
 import { request_search_texts, type Subject } from './subjects';
+import { short_date } from '../views/date_text';
 
 /** A request to ask about with its subject. */
 interface AskItem {
@@ -110,7 +110,7 @@ export class AskTab {
 		setIcon(head.createSpan({ cls: 'journal-prayer-card-check is-ask' }), ask_icon());
 		head.createSpan({ cls: 'journal-prayer-card-title', text: first_line(request.text) });
 		const since = ask_since(request);
-		const date = since ? display_date(since, getLanguage(), { day: 'numeric', month: 'short' }) : t('prayer.view.no_date');
+		const date = since ? short_date(since) : t('prayer.view.no_date');
 		head.createSpan({
 			cls: 'journal-prayer-card-state',
 			text: request.state === 'open' && since ? t('prayer.view.deadline_on', { date }) : date,

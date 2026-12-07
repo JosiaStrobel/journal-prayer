@@ -66,6 +66,9 @@ describe('prayer settings', () => {
 	});
 
 	it('cleans the person tag; empty turns it off, inner spaces are invalid', () => {
+		expect(parse_settings({}).dateFormat).toBe('dd DD.MM.YY');
+		expect(parse_settings({ dateFormat: ' ddd D.M.YYYY ' }).dateFormat).toBe('ddd D.M.YYYY');
+		expect(parse_settings({ dateFormat: ' ' }).dateFormat).toBe('dd DD.MM.YY');
 		expect(parse_settings({}).personTag).toBe('person');
 		expect(parse_settings({ personTag: ' #Leute ' }).personTag).toBe('Leute');
 		expect(parse_settings({ personTag: '' }).personTag).toBe('');

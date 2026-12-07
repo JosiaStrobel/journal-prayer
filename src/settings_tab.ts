@@ -19,6 +19,7 @@ export class SettingsTab extends PluginSettingTab {
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const sections = this.plugin.settings.sections;
 		return [
+			this.display_definition(),
 			{
 				type: 'group',
 				heading: t('settings.group.journal'),
@@ -57,6 +58,42 @@ export class SettingsTab extends PluginSettingTab {
 			...this.prayer_definitions(),
 			this.ai_definition(),
 		];
+	}
+
+	/** Display group: format of short dates with a live sample. */
+	private display_definition(): SettingDefinitionItem {
+		return {
+			type: 'group',
+			heading: t('settings.group.display'),
+			items: [
+				{
+					name: t('settings.date_format.name'),
+					render: (setting: Setting) => this.render_date_format(setting),
+				},
+			],
+		};
+	}
+
+	/** Date format row: moment.js format field, sample of today below the description. */
+	private render_date_format(setting: Setting): void {
+		const desc = createFragment((frag) => {
+			frag.appendText(t('settings.date_format.desc') + ' ');
+			frag.createEl('a', { text: t('settings.date_format.syntax'), href: 'https://momentjs.com/docs/#/displaying/format/' });
+			frag.createEl('br');
+			frag.appendText(t('settings.date_format.sample') + ' ');
+		});
+		const sample = desc.createEl('b', { cls: 'u-pop' });
+		setting.setDesc(desc);
+		setting.addMomentFormat((format) =>
+			format
+				.setDefaultFormat(DEFAULT_SETTINGS.dateFormat)
+				.setValue(this.plugin.settings.dateFormat === DEFAULT_SETTINGS.dateFormat ? '' : this.plugin.settings.dateFormat)
+				.setSampleEl(sample)
+				.onChange(async (value) => {
+					this.plugin.settings = parse_settings({ ...this.plugin.settings, dateFormat: value });
+					await this.plugin.save_settings();
+				}),
+		);
 	}
 
 	/** AI group: folder and format file toggle. */

@@ -6,6 +6,7 @@ import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
+import { set_date_format } from './views/date_text';
 import { journal_icon } from './views/icons';
 import { format_date } from './journal/journal_path';
 import { PrayerLogStore } from './prayer/prayer_log_store';
@@ -105,11 +106,13 @@ export default class MainPlugin extends Plugin {
 	/** Load and validate settings from data.json. */
 	async load_settings(): Promise<void> {
 		this.settings = parse_settings(await this.loadData());
+		set_date_format(this.settings.dateFormat);
 	}
 
 	/** Persist the current settings to data.json and refresh open editors. */
 	async save_settings(): Promise<void> {
 		await this.saveData(this.settings);
+		set_date_format(this.settings.dateFormat);
 		this.app.workspace.updateOptions();
 		this.ai_format.schedule();
 		for (const leaf of this.app.workspace.getLeavesOfType(PRAYER_VIEW_TYPE)) {

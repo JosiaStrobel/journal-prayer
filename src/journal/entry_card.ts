@@ -1,15 +1,15 @@
 /** Cards of journal entries for the journal overview: date, section icons, preview or snippet. */
 
-import { type App, getLanguage, Menu, Platform, setIcon, setTooltip } from 'obsidian';
+import { type App, Menu, Platform, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
-import { display_date } from '../shared/dates';
 import { first_icon } from '../views/icons';
 import { item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { type AttachmentKind, attachment_kinds, entry_preview, type JournalEntry, section_ids } from './entry';
 import type { Journal } from './journal';
 import type { Snippet } from './journal_search';
+import { render_short_date } from '../views/date_text';
 
 /** Icon per default section id; other sections get a generic one. */
 export function section_icon(id: string): string {
@@ -31,21 +31,11 @@ const ATTACHMENT_ICONS: Record<AttachmentKind, string> = {
 	other: 'paperclip',
 };
 
-/** Long local date with weekday, e.g. "Monday, December 7, 2026". */
-export function long_date(date: string): string {
-	return display_date(date, getLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-
 /** What the cards need from the view. */
 export interface CardContext {
 	app: App;
 	journal: Journal;
 	sections: readonly SectionDef[];
-}
-
-/** Short local date with weekday, e.g. "Mon, Dec 7, 2026". */
-function short_date(date: string): string {
-	return display_date(date, getLanguage(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /**
@@ -70,7 +60,8 @@ export function render_entry_card(
 		setTooltip(mark, t('journal.view.similar_entry'));
 	}
 	const icons = head.createSpan({ cls: 'journal-prayer-entry-icons' });
-	const date = head.createSpan({ cls: 'journal-prayer-entry-date', text: snippet ? short_date(entry.date) : long_date(entry.date) });
+	const date = head.createSpan({ cls: 'journal-prayer-entry-date' });
+	render_short_date(date, entry.date);
 	// Timeline: date first, icons on the right.
 	if (!snippet) head.prepend(date);
 	const present = section_ids(entry);

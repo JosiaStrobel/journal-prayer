@@ -799,3 +799,21 @@
 	flex: 0 0 auto;
 	font-weight: var(--font-normal);
 }
+
+/* Dates that line up in lists: tabular digits, names as wide as the widest name. */
+.journal-prayer-date {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.journal-prayer-date-name {
+	display: inline-grid;
+}
+
+.journal-prayer-date-name > span {
+	grid-area: 1 / 1;
+}
+
+.journal-prayer-date-ghost {
+	visibility: hidden;
+}

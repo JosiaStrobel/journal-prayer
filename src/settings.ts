@@ -32,6 +32,8 @@ export interface PluginSettings {
 	prayerMocNote: string;
 	/** Tag of person notes (without `#`), listed first in the person search; empty = off. */
 	personTag: string;
+	/** moment.js format of short dates in lists and buttons, e.g. `dd DD.MM.YY` → "Mo 03.12.26". */
+	dateFormat: string;
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
 	personTag: 'person',
+	dateFormat: 'dd DD.MM.YY',
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -132,6 +135,9 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (cycle) settings.prayerCycle = format_cycle(cycle);
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
 	if (typeof raw.personTag === 'string') settings.personTag = clean_tag(raw.personTag) ?? settings.personTag;
+	if (typeof raw.dateFormat === 'string' && clean_line(raw.dateFormat) !== '') {
+		settings.dateFormat = clean_line(raw.dateFormat);
+	}
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}

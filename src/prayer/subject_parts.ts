@@ -1,17 +1,17 @@
-import { type App, getLanguage, setIcon } from 'obsidian';
+import { type App, setIcon } from 'obsidian';
 import { t } from '../i18n';
-import { display_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import type { LinkedPerson, Subject } from './subjects';
 import { first_line, type PrayerRequest } from './requests';
+import { short_date } from '../views/date_text';
 
 /** Short state: prayed today, paused, due, or the next due date. */
 export function state_text(subject: Subject): string {
 	if (subject.prayed_today) return t('prayer.view.prayed_today');
 	if (subject.paused) return t('prayer.view.paused');
 	if (subject.due) return t('prayer.view.due_now');
-	return subject.next ? display_date(subject.next, getLanguage(), { day: 'numeric', month: 'short' }) : '';
+	return subject.next ? short_date(subject.next) : '';
 }
 
 /** Linked person; tap opens the person's note, hold runs `hold`. Presses stay away from the card. */
@@ -71,7 +71,7 @@ export function render_requests(
 		const li = list.createEl('li', { cls: 'journal-prayer-card-request' });
 		li.createSpan({ text: first_line(request.text) });
 		if (request.deadline) {
-			const date = display_date(request.deadline, getLanguage(), { day: 'numeric', month: 'short' });
+			const date = short_date(request.deadline);
 			li.createSpan({ cls: 'journal-prayer-card-deadline', text: ` · ${t('prayer.view.until', { date })}` });
 		}
 		render_text_more(li, request.text);

@@ -458,6 +458,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | Standard-Zyklus | `1w` |
 | `prayerLogFolder` | `prayer-log` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
+| `dateFormat` (Datumsformat, moment.js-Syntax wie bei „Daily notes“, Live-Vorschau) – gilt für alle kurzen Daten in Listen, Karten, Knöpfen und Meldungen; die Überschrift der Tagesansicht bleibt lang (abgestimmt 2026-12-07) | `dd DD.MM.YY` → „Mo 03.12.26“ |
 | `aiFolder` | `.ai-context` |
 | `aiFormatFile` | aus |
 
