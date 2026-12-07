@@ -4,7 +4,8 @@ import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { display_date, format_date, is_date } from './journal_path';
 import { LongPressLabels } from '../views/long_press_labels';
 import { open_journal_view } from './journal_view';
-import { render_section_buttons } from './section_buttons';
+import { BAR_LABEL_SELECTOR, BarFit, render_section_buttons } from './section_buttons';
+import { bible_reading_icon } from '../views/icons';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
 function long_date(date: string): string {
@@ -15,6 +16,7 @@ function long_date(date: string): string {
 /** Placeholder for a day without a note: shows the section buttons; the first one creates the note. */
 export class DayView extends ItemView {
 	private date = format_date(new Date());
+	private readonly fit = new BarFit();
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -45,6 +47,10 @@ export class DayView extends ItemView {
 		this.render();
 	}
 
+	async onClose(): Promise<void> {
+		this.fit.disconnect();
+	}
+
 	getState(): Record<string, unknown> {
 		return { date: this.date };
 	}
@@ -65,7 +71,7 @@ export class DayView extends ItemView {
 		el.createDiv({ cls: 'journal-prayer-day-empty', text: t('day.empty') });
 		const bar = el.createDiv({ cls: 'journal-prayer-bar' });
 		const actions = this.journal.bible_section
-			? [{ label: t('bible.button'), on_click: () => void this.journal.create_with_bible_reading(this.date, this.leaf) }]
+			? [{ label: t('bible.button'), icon: bible_reading_icon(), on_click: () => void this.journal.create_with_bible_reading(this.date, this.leaf) }]
 			: [];
 		render_section_buttons(
 			bar,
@@ -76,8 +82,9 @@ export class DayView extends ItemView {
 				...this.journal.neighbours(this.date),
 				go: (date) => void this.journal.open_day(date, this.leaf),
 				overview: () => void open_journal_view(this.app),
-				labels: Platform.isMobile ? new LongPressLabels(bar, '.is-overview[aria-label]') : null,
+				labels: Platform.isMobile ? new LongPressLabels(bar, BAR_LABEL_SELECTOR) : null,
 			},
 		);
+		this.fit.watch(bar);
 	}
 }

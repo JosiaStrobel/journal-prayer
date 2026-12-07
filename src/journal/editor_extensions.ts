@@ -16,7 +16,8 @@ import { LongPressLabels } from '../views/long_press_labels';
 import { BIBLE_SECTION, type Journal } from './journal';
 import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
 import { open_journal_view } from './journal_view';
-import { type BarNav, render_section_buttons } from './section_buttons';
+import { bible_reading_icon } from '../views/icons';
+import { BAR_LABEL_SELECTOR, type BarNav, BarFit, render_section_buttons } from './section_buttons';
 
 /** Path of the journal note shown in an editor, or null for other files. */
 function journal_file(state: EditorState, journal: Journal): string | null {
@@ -58,13 +59,15 @@ class SectionBar implements Panel {
 	readonly top = !Platform.isPhone;
 
 	private readonly keyboard_observer: MutationObserver | null = null;
-	private readonly labels = Platform.isMobile ? new LongPressLabels(this.dom, '.is-overview[aria-label]') : null;
+	private readonly labels = Platform.isMobile ? new LongPressLabels(this.dom, BAR_LABEL_SELECTOR) : null;
+	private readonly fit = new BarFit();
 
 	constructor(
 		view: EditorView,
 		private readonly journal: Journal,
 	) {
 		this.render(view);
+		this.fit.watch(this.dom);
 		if (!this.top) {
 			// Obsidian mobile sets --keyboard-height inline on <html>; hide the bar while the keyboard is open.
 			this.keyboard_observer = new MutationObserver(() => this.sync_keyboard());
@@ -75,6 +78,7 @@ class SectionBar implements Panel {
 
 	destroy(): void {
 		this.keyboard_observer?.disconnect();
+		this.fit.disconnect();
 	}
 
 	/** Hide the bar while the on-screen keyboard is open. */
@@ -93,7 +97,7 @@ class SectionBar implements Panel {
 	private render(view: EditorView): void {
 		const missing = this.journal.missing(view.state.doc.toJSON());
 		const actions = this.journal.bible_section
-			? [{ label: t('bible.button'), on_click: () => void this.add_bible_reading(view) }]
+			? [{ label: t('bible.button'), icon: bible_reading_icon(), on_click: () => void this.add_bible_reading(view) }]
 			: [];
 		const path = journal_file(view.state, this.journal);
 		const date = path ? this.journal.date_of(path) : null;
@@ -104,6 +108,7 @@ class SectionBar implements Panel {
 			labels: this.labels,
 		};
 		render_section_buttons(this.dom, missing, (id) => this.insert(view, id), actions, nav);
+		this.fit.check();
 	}
 
 	/** Append the day's bible reading to the bible section (inserted first if missing). */

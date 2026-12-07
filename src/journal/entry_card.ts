@@ -3,25 +3,13 @@
 import { type App, Menu, Platform, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
-import { first_icon } from '../views/icons';
+import { section_icon } from '../views/icons';
 import { item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { type AttachmentKind, attachment_kinds, entry_preview, type JournalEntry, section_ids } from './entry';
 import type { Journal } from './journal';
 import type { Snippet } from './journal_search';
 import { render_short_date } from '../views/date_text';
-
-/** Icon per default section id; other sections get a generic one. */
-export function section_icon(id: string): string {
-	switch (id) {
-		case 'dream': return first_icon('moon-star', 'moon');
-		case 'thoughts': return first_icon('lightbulb', 'message-square');
-		case 'prayer': return first_icon('heart-handshake', 'hand-heart', 'heart');
-		case 'bible': return first_icon('book-open', 'book');
-		case 'evening': return first_icon('sunset', 'moon');
-		default: return 'hash';
-	}
-}
 
 const ATTACHMENT_ICONS: Record<AttachmentKind, string> = {
 	image: 'image',

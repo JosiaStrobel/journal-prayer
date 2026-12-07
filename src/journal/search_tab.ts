@@ -4,7 +4,8 @@ import { debounce, DropdownComponent, SearchComponent, setIcon, setTooltip } fro
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import { PagedList } from '../views/paged_list';
-import { type CardContext, render_entry_card, section_icon } from './entry_card';
+import { type CardContext, render_entry_card } from './entry_card';
+import { section_icon } from '../views/icons';
 import type { JournalEntry } from './entry';
 import { entry_years, type Period, period_range, search_entries, type SearchHit } from './journal_search';
 import { SIMILAR_BELOW, similar_entries } from './similar_search';

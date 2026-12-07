@@ -109,6 +109,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Teilschritt 17 (Anzeige der Journal-Notizen, abgestimmt 2026-12-07):
   - [x] 17a Properties ausblenden (`src/journal/note_display.ts`, Einstellung `hideJournalProperties`, CSS-Variablen `--metadata-display-*`) – Desktop getestet
   - [x] 17b Langer Titel mit Wochentag statt Inline title (`show_title` in `note_display.ts`, Einstellung `titleFormat`, `format_date_as`) – Desktop getestet
+  - [x] 17c Leiste als einzeilige Toolbar: Pfeile außen, Übersicht (grau, mit Zurück-Pfeil) und Einfüge-Knöpfe je in einem Kasten mittig; farbige Symbole wie in der Übersicht (`section_icon` jetzt nur in `icons.ts`, `bible_reading_icon`); Texte nur wenn alles in eine Zeile passt (`BarFit` in `section_buttons.ts`, ResizeObserver, Klasse `is-compact`), sonst Namen per Hovern/Gedrückthalten – Desktop getestet, Tablet offen
 
 ## Notizen zur Sitzung
 

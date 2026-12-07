@@ -90,6 +90,16 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 - Blättern (entschieden 2026-12-07): In der Leiste links „‹ <Datum>“ zum vorherigen, rechts „<Datum> ›“ zum
   nächsten **vorhandenen** Eintrag (Lücken werden übersprungen), auch in der Tagesansicht; die Leiste
   erscheint damit in jeder Tagebuch-Notiz mit Nachbarn. Übersicht siehe „Journal-Übersicht“.
+- Leiste als einzeilige Toolbar (2026-12-07): flache Knöpfe mit Symbol und Text; Pfeile ganz links
+  und rechts, Übersicht, Abschnitte und Bibellese mittig dazwischen. Symbole der
+  Standard-Abschnitte fest nach `id` (wie in der Journal-Übersicht: Traum Mond, Gedanken Glühbirne, Gebet Händedruck mit Herz, Bibel Buch,
+  Tagesrückblick Sonnenuntergang), eigene Abschnitte `#`. Symbole farbig wie in der Übersicht
+  (Traum lila, Gedanken gelb, Gebet rot, Bibel blau, Tagesrückblick orange, Bibellese cyan, eigene
+  Abschnitte Akzentfarbe), Pfeile und Übersicht grau. Einfüge-Knöpfe (Abschnitte, Bibellese) in einem
+  gemeinsamen Kasten, Übersicht in einem eigenen gleicher Form,
+  Symbol mit kleinem Pfeil nach links davor (zurück zur Übersicht). Texte (auch die Daten
+  bei vorherigem/nächstem Eintrag) nur, wenn alles in eine Zeile passt, sonst nur Symbole; Name dann
+  per Hovern bzw. Gedrückthalten.
 
 ### Journal-Übersicht (Ansicht)
 

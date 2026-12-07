@@ -20,15 +20,22 @@
 /* Section buttons above journal notes and in the day view */
 .journal-prayer-bar {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-2);
-	padding: var(--size-4-2) var(--size-4-4);
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--size-4-1);
+	padding: var(--size-4-1) var(--size-4-2);
 	background-color: var(--background-primary);
 	border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
 
+/* Icons only (labels do not fit in one line); still wrap on very narrow screens */
+.journal-prayer-bar.is-compact .journal-prayer-bar-label {
+	display: none;
+}
+
 .cm-panels-bottom .journal-prayer-bar {
 	border-bottom: none;
+	border-top: var(--border-width) solid var(--background-modifier-border);
 }
 
 /* Phone: the floating navbar overlays the editor, so keep the bar above it */
@@ -46,18 +53,52 @@
 	border-bottom: none;
 }
 
-.journal-prayer-section-button {
+/* Toolbar buttons: flat, icon and label; they keep their size, so overflow is measurable */
+.journal-prayer-bar-button {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	padding: var(--size-2-2) var(--size-4-2);
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	white-space: nowrap;
 	cursor: var(--cursor);
 }
 
-.is-mobile .journal-prayer-section-button {
-	min-height: var(--input-height);
-	padding: 0 var(--size-4-4);
+.journal-prayer-bar-button:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
 }
 
-.journal-prayer-day-empty {
-	color: var(--text-muted);
-	margin-bottom: var(--size-4-2);
+.journal-prayer-bar-icon {
+	display: flex;
+}
+
+.journal-prayer-bar-icon svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}
+
+/* Back arrow in the overview button: small and close to the journal icon */
+.journal-prayer-bar-button.is-overview {
+	gap: 0;
+}
+
+.journal-prayer-bar-icon.is-back svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+.is-mobile .journal-prayer-bar-button {
+	min-height: var(--input-height);
+	padding: 0 var(--size-4-2);
+}
+
+.is-mobile .journal-prayer-bar.is-compact .journal-prayer-bar-button {
+	min-width: var(--input-height);
+	justify-content: center;
 }
 
 /* Hint under an empty section heading; shown only, not part of the note */
@@ -69,44 +110,65 @@
 }
 
 /* Actions after the section buttons, pushed to the right */
-.journal-prayer-action-button {
-	cursor: var(--cursor);
+/* Colored icons (not the arrows), same colors as .journal-prayer-entry-icon; own sections in the accent color */
+.journal-prayer-section-button .journal-prayer-bar-icon {
+	color: var(--text-accent);
 }
 
-.journal-prayer-section-button + .journal-prayer-action-button,
-.journal-prayer-bar > .journal-prayer-action-button:first-child {
-	margin-inline-start: auto;
+.journal-prayer-section-button.is-section-dream .journal-prayer-bar-icon {
+	color: var(--color-purple);
 }
 
-.journal-prayer-nav-button {
-	display: inline-flex;
+.journal-prayer-section-button.is-section-thoughts .journal-prayer-bar-icon {
+	color: var(--color-yellow);
+}
+
+.journal-prayer-section-button.is-section-prayer .journal-prayer-bar-icon {
+	color: var(--color-red);
+}
+
+.journal-prayer-section-button.is-section-bible .journal-prayer-bar-icon {
+	color: var(--color-blue);
+}
+
+.journal-prayer-section-button.is-section-evening .journal-prayer-bar-icon {
+	color: var(--color-orange);
+}
+
+.journal-prayer-action-button .journal-prayer-bar-icon {
+	color: var(--color-cyan);
+}
+
+/* Arrows at the far left and right, the other buttons centered between them */
+.journal-prayer-bar-middle {
+	flex: 1 1 auto;
+	display: flex;
+	flex-wrap: nowrap;
+	justify-content: center;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+/* Box around the insert buttons (sections, bible reading) */
+.journal-prayer-bar-group {
+	display: flex;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--size-2-2);
-	cursor: var(--cursor);
-	color: var(--text-muted);
+	padding: var(--size-2-1);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
 }
 
-.journal-prayer-nav-icon {
-	display: flex;
+.journal-prayer-bar.is-compact .journal-prayer-bar-group {
+	flex-wrap: wrap;
+	min-width: 0;
 }
 
-/* Next entry at the far right, unless the actions already push it there */
-.journal-prayer-nav-button.is-next {
-	margin-inline-start: auto;
-}
-
-.journal-prayer-action-button + .journal-prayer-nav-button.is-next {
-	margin-inline-start: 0;
-}
-
-.is-mobile .journal-prayer-nav-button {
-	min-height: var(--input-height);
-	padding: 0 var(--size-4-3);
-}
-
-.is-mobile .journal-prayer-action-button {
-	min-height: var(--input-height);
-	padding: 0 var(--size-4-4);
+.journal-prayer-bar.is-compact .journal-prayer-bar-middle {
+	flex-wrap: wrap;
+	min-width: 0;
 }
 
 /* Dialogs with text input: at the top on mobile, so the keyboard leaves room */
@@ -807,10 +869,6 @@
 	margin-bottom: var(--size-4-2);
 }
 
-/* Button to the journal overview, first in the bar */
-.journal-prayer-nav-button.is-overview {
-	color: var(--color-blue);
-}
 
 .journal-prayer-entry-foot .journal-prayer-entry-date {
 	flex: 0 0 auto;

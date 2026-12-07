@@ -6,7 +6,7 @@ import { long_date, month_name, week_start, weekday_names } from '../views/date_
 import { on_press } from '../views/press';
 import { type MonthKey, month_weeks } from './calendar';
 import { type JournalEntry, section_ids } from './entry';
-import { section_icon } from './entry_card';
+import { section_icon } from '../views/icons';
 
 /** Section whose days get a dot. */
 const DOT_SECTION = 'dream';
