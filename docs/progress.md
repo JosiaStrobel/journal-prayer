@@ -119,6 +119,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] Leiste am Handy immer über der Navigationsleiste (auch wenn Obsidian sie beim Wischen ausblendet); Pfeile/Übersicht nehmen dem Editor den Fokus (`leave`), damit die Tastatur nicht aufgeht, auch „+“; nach dem Einfügen holt das Aufgehen der Tastatur den Cursor wieder in die Mitte (`recenter_on_keyboard`) – Handy getestet
   - [x] Handy: Leiste durch schwebende runde Knöpfe ersetzt (`is-floating`, Text dazwischen lesbar; Übersicht und „+“ über „nächster Eintrag“) – Handy getestet; kein Streifen mehr unten im Editor (Knöpfe `position: fixed` wie die Navigationsleiste, kein `margin-bottom` am Panel) – Handy getestet
 - [x] Handy: Abstand der schwebenden Knöpfe über `--phone-buttons-bottom` (Standard: über der Navigationsleiste); das Snippet `phone-navbar-no-search-new-tab.css` im Vault (ohne Suche und „+“) setzt sie, die Knöpfe liegen dann neben der schmaleren Leiste – Handy getestet
+- [x] Handy: Tippen in Tagesnotizen scrollte den Cursor aus dem Bild (Obsidians `margin-bottom: var(--safe-area-inset-bottom)` am unteren Panel enthält auf Android die Tastaturhöhe; `display: none` am Panel-Container machte CodeMirrors Scroll-Rand riesig): `margin-bottom: 0` am Container, bei offener Tastatur nur die Knöpfe ausgeblendet – Handy getestet
 - [x] Sprachnotiz im Tagesrückblick: Knopf „Record“ in der Hinweiszeile (`src/journal/voice_note.ts`, `src/shared/commands.ts`, `HintWidget` in `editor_extensions.ts`), startet `voice-notes:toggle-recording` an dieser Stelle – Desktop und Tablet getestet
 
 ## Notizen zur Sitzung
@@ -144,6 +145,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Tagebuch-Leiste am Handy nutzt Obsidians interne CSS-Variablen `--keyboard-height` (inline an `<html>`), `--navbar-height`, `--navbar-bottom-offset` und die Klassen `is-floating-nav`/`auto-full-screen`/`is-hidden-nav` (Stand 1.15.1); ändern sie sich, verdeckt die Navigationsleiste die Leiste oder sie bleibt bei offener Tastatur sichtbar.
 
 - Anzeige der Journal-Notizen (17) nutzt Obsidians interne CSS-Variablen `--metadata-display-editing`/`--metadata-display-reading` und die Klasse `.inline-title`; ändern sie sich, sind Properties bzw. Dateiname wieder sichtbar.
+
+- Schwebende Knöpfe am Handy überschreiben Obsidians `margin-bottom` an `.cm-panels-bottom` (Stand 1.15.1); ändert Obsidian die Regel (z. B. höhere Spezifität), springt die Ansicht beim Tippen wieder.
 
 - Snippets `phone-navbar-*.css` (Vault) nutzen Obsidians interne Klassen `.mobile-navbar-action-*` (Stand 1.15.1); ändern sie sich, ist die Leiste wieder vollständig und die Knöpfe liegen neben statt über ihr.
 

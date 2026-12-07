@@ -173,6 +173,9 @@
    stacked above "next" (no next entry: in its place) */
 .is-phone .cm-panels-bottom:has(> .journal-prayer-bar.is-floating) {
 	height: 0;
+	/* Obsidian's margin of var(--safe-area-inset-bottom): on Android it includes the open keyboard, so
+	   the editor would shrink by the keyboard twice and scroll the cursor away */
+	margin-bottom: 0;
 	overflow: visible;
 	border: none;
 	background: none;
@@ -234,8 +237,9 @@
 	pointer-events: auto;
 }
 
-/* Hidden while the on-screen keyboard is open */
-.cm-panels-bottom:has(> .journal-prayer-bar.is-keyboard-open) {
+/* Hidden while the on-screen keyboard is open; only the buttons, not the panel container: CodeMirror
+   takes its scroll margin from the container's position, a hidden one counts as covering the editor */
+.journal-prayer-bar.is-floating.is-keyboard-open {
 	display: none;
 }
 
