@@ -6,7 +6,7 @@ _Einzige Stelle für Konzept und Entscheidungen._
 
 Tagebuch und Gebetsliste in Obsidian, am Android-Tablet wie am PC:
 
-- **Tagebuch:** eine Notiz pro Tag mit Abschnitten (Traum, Gedanken, Gebet, Bibelverse, Abend).
+- **Tagebuch:** eine Notiz pro Tag mit Abschnitten (Traum, Gedanken, Gebet, Bibelverse, Tagesrückblick).
   Vorlagen werden nur angezeigt; in die Datei kommt nur, was wirklich notiert wurde. Vorbild:
   Diarium (Android), alte Einträge von dort werden importiert.
 - **Gebet:** Personen und Themen mit Gebetsanliegen, die in Zyklen in einer Gebetsübersicht
@@ -40,8 +40,10 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
   | `thoughts` | Gedanken | Was beschäftigt dich? |
   | `prayer` | Gebet | Erhörungen, was Gott dir gesagt hat |
   | `bible` | Bibel | Verse, die dich angesprochen haben |
-  | `evening` | Abend | Wie war dein Tag? (Sprachnachricht) |
+  | `evening` | Tagesrückblick | Wie war dein Tag? Wofür bist du dankbar? |
 
+  Abschnitt `evening` hieß bis 2026-12-07 „Abend“; umbenannt in „Tagesrückblick“, weil dort auch
+  der Dank („Danke Gott“) steht (Einstellung und alle Notizen einmalig umgestellt).
   Überschriften auf Deutsch, weil sie Inhalt der Notiz sind; das Plugin erkennt Abschnitte über
   die Überschrift aus der Einstellung. Unbekannte Überschriften und freier Text bleiben unberührt.
 - **Gedanken:** normaler Abschnitt mit freiem Text. Einträge mit Uhrzeit (Callout `> [!tip] 14:32`,
@@ -95,12 +97,22 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
 - **Calendar:** Monatsraster, Tage mit Eintrag markiert; Tippen öffnet den Tag (ohne Notiz die
   Tagesansicht). Darunter „An diesem Tag“: dasselbe Datum in früheren Jahren.
 - **Search:** Volltext, Filter nach Abschnitt (Mehrfachauswahl), Zeitraum und Jahr. Treffer als
-  Karten mit hervorgehobenem Ausschnitt, gruppiert nach Monat. Gebetszeilen (Erhörungen, Eindrücke)
+  Karten mit hervorgehobenem Ausschnitt, gruppiert nach Jahr (2026-12-07, statt Monat). Gebetszeilen (Erhörungen, Eindrücke)
   über den Filter „Gebet“, kein eigener Filter.
   Umsetzung (16c, 2026-12-07): Abschnitte als Chips (Mehrfachauswahl), Zeitraum und Jahr in einer
   Auswahl (gesamter Zeitraum, letzte 30 Tage, letzte 12 Monate, einzelne Jahre); ohne Suchwort und
   Filter nur ein Hinweis statt aller Einträge. Tippen auf eine Karte öffnet die Notiz in neuem Tab,
   Gedrückthalten: Notiz öffnen, rechts daneben öffnen (nicht am Handy), Link kopieren.
+  Suchsyntax und ähnliche Einträge (abgestimmt 2026-12-07, wie „Suche im Bibeltext“ in
+  bible-annotating): Wörter als Wortteil (ohne Groß-/Kleinschreibung und Akzente), `"Wortgruppe"`
+  zusammenhängend. Bei weniger als 10 Treffern kommen bis zu 50 „ähnliche Einträge“ dazu
+  mit mindestens 60 % der Suchwörter, auch mit anderer Endung (Wortstamm) oder im Wortinneren (ab
+  4 Buchstaben); Füllwörter zählen nicht. Sortiert nach Übereinstimmung, dann neueste zuerst. Kein
+  Synonym-Wörterbuch.
+  Schalter „Ähnliche“ bei den Filtern (pro Gerät) zeigt ähnliche Einträge auch bei vielen Treffern.
+  Ähnliche Einträge stehen zeitlich zwischen den Treffern (keine eigene Überschrift), markiert mit
+  gestricheltem lila Rahmen, Funkel-Symbol und lila Hervorhebung (exakte Treffer gelb). Treffer-Karten:
+  erst der Ausschnitt, darunter rechts Datum und Symbole in gleicher Schriftgröße.
 - **Index:** pro Eintrag Datum, Abschnitte mit Text, Anhänge; erst beim Öffnen der Ansicht nach
   `onLayoutReady` aufgebaut (`cachedRead`), Cache nach `mtime`, bei Vault-Events nur die geänderte
   Datei neu. Nur im Speicher, nichts in `data.json`. Zustand pro Gerät (letzter Tab, Filter) per
@@ -373,7 +385,9 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
 - **Abschnitte:** Ein Absatz, der nur aus fettem oder unterstrichenem Text besteht (Doppelpunkt
   am Ende optional, Groß-/Kleinschreibung egal), ist eine Vorlagen-Überschrift, wenn er in der
   Zuordnung steht (Tabelle als Konstante im Skript, erweiterbar). Unbekannte fette Absätze bleiben
-  Inhalt. Text vor der ersten erkannten Überschrift und Einträge ohne Überschriften kommen nach
+  Inhalt. Neuere Vorlagen (ab 2026-04) sind nicht fett: Ein Absatz ohne Formatierung gilt nur als
+  Überschrift, wenn er genau aus einem bekannten Namen **mit** Doppelpunkt besteht („Traum:“),
+  sonst bleibt er Inhalt (ergänzt 2026-12-07). Text vor der ersten erkannten Überschrift und Einträge ohne Überschriften kommen nach
   „Gedanken“.
 
   | Diarium-Überschrift | Abschnitt | Überschrift als fette Zeile behalten |
@@ -382,7 +396,9 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
   | Gedanken | Gedanken | nein |
   | Gedanken im Gebet, Gedanken beim Gebet | Gebet | ja |
   | Losung, Bibellesplan, Leseplan, Reflexion der Lesung, Gedanken beim Bibellesen | Bibel | ja |
-  | Tagesgeschehen, Tagesgeschen (Tippfehler alter Vorlage) | Abend | ja |
+  | Tagesgeschehen, Tagesgeschen (Tippfehler alter Vorlage) | Tagesrückblick | ja |
+  | Danke Gott | Tagesrückblick | ja |
+  | Gott | Gebet | ja |
 
   Die fette Zeile bleibt dort, wo mehrere Vorlagen in einen Abschnitt fallen oder die Überschrift
   mehr sagt als der Abschnittsname. Eine Überschrift ohne Inhalt darunter entfällt, ebenso ein
@@ -392,7 +408,7 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
 - Formatierung: Listen und fett/unterstrichen als Markdown, Links als Markdown-Links, Farbe
   (`span`) entfällt, Entities dekodiert.
 - Anhänge nach `media/diary/<Datum>_<Dateiname>` (wie im echten Vault; dort über Google Drive, nicht Git),
-  eingebettet per `![[…]]`: Bilder am Ende von „Gedanken“, Sprachnachrichten am Ende von „Abend“.
+  eingebettet per `![[…]]`: Bilder am Ende von „Gedanken“, Sprachnachrichten am Ende von „Tagesrückblick“.
 - Mehrere Einträge am selben Tag (im Probe-Export keine): in eine
   Datei, abschnittsweise nach Uhrzeit zusammengeführt; jeder Beitrag beginnt mit der Uhrzeit
   kursiv (`*07:25*`). Gleichnamige Anhänge eines Tages bekommen ein Suffix (`_2`).

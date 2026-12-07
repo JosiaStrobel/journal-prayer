@@ -28,7 +28,7 @@ DEFAULT_SECTIONS: dict[str, str] = {
     "thoughts": "Gedanken",
     "prayer": "Gebet",
     "bible": "Bibel",
-    "evening": "Abend",
+    "evening": "Tagesrückblick",
 }
 
 

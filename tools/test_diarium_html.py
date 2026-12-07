@@ -169,3 +169,33 @@ def test_old_template_variants() -> None:
 
 
 #endregion
+
+
+#region ---plain headings---
+
+
+def test_plain_template_headings_with_colon() -> None:
+    html = (
+        "<p>Traum:</p><p>Ein Zug.</p><p></p><p>Gott:</p><p></p><p>Gedanken:</p><p></p>"
+        "<p>Danke Gott:</p><ul><li>Sonne</li></ul><p>Bibellesplan:</p><p>Joh 3</p>"
+    )
+    assert sections(html) == {
+        "dream": ["Ein Zug."],
+        "evening": ["**Danke Gott:**", "- Sonne"],
+        "bible": ["**Bibellesplan:**", "Joh 3"],
+    }
+
+
+def test_plain_paragraphs_stay_content() -> None:
+    html = "<p>Gedanken</p><p>Predigt:</p><p>Traum: ein Zug.</p>"
+    html += "<p><a href='https://x.de'>Gott:</a></p>"
+    assert sections(html) == {
+        "thoughts": ["Gedanken", "Predigt:", "Traum: ein Zug.", "[Gott:](https://x.de)"]
+    }
+
+
+def test_plain_god_heading_goes_to_prayer() -> None:
+    assert sections("<p>Gott:</p><p>Vertrau mir.</p>") == {"prayer": ["**Gott:**", "Vertrau mir."]}
+
+
+#endregion

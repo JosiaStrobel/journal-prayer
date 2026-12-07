@@ -33,7 +33,7 @@ describe('find_sections', () => {
 		'### Sub',
 		'## Unbekannt',
 		'text',
-		'## Abend ##',
+		'## Tagesrückblick ##',
 		'  ',
 		'# Top',
 		'## Gedanken', // duplicate: ignored
@@ -65,7 +65,7 @@ describe('plan_insert', () => {
 
 	it('appends after an earlier section at the end, with a blank line', () => {
 		const r = insert('## Traum\nflog', 'evening');
-		expect(r.text).toBe('## Traum\nflog\n\n## Abend\n');
+		expect(r.text).toBe('## Traum\nflog\n\n## Tagesrückblick\n');
 		expect(r.cursor_line).toBe('4:');
 	});
 
@@ -75,14 +75,14 @@ describe('plan_insert', () => {
 	});
 
 	it('inserts before a later section when no earlier one exists', () => {
-		const r = insert('---\nx: 1\n---\nfrei\n## Abend\ngut', 'dream');
-		expect(r.text).toBe('---\nx: 1\n---\nfrei\n\n## Traum\n\n\n## Abend\ngut');
+		const r = insert('---\nx: 1\n---\nfrei\n## Tagesrückblick\ngut', 'dream');
+		expect(r.text).toBe('---\nx: 1\n---\nfrei\n\n## Traum\n\n\n## Tagesrückblick\ngut');
 		expect(r.cursor_line).toBe('6:');
 	});
 
 	it('inserts after the nearest earlier section, before unknown headings', () => {
-		const r = insert('## Traum\na\n\n## Notiz\nb\n## Abend\nc', 'prayer');
-		expect(r.text).toBe('## Traum\na\n\n## Gebet\n\n\n## Notiz\nb\n## Abend\nc');
+		const r = insert('## Traum\na\n\n## Notiz\nb\n## Tagesrückblick\nc', 'prayer');
+		expect(r.text).toBe('## Traum\na\n\n## Gebet\n\n\n## Notiz\nb\n## Tagesrückblick\nc');
 		expect(r.cursor_line).toBe('4:');
 	});
 
@@ -110,8 +110,8 @@ describe('remove_empty_section', () => {
 	});
 
 	it('undoes an insert before a later section', () => {
-		const text = 'frei\n## Abend\ngut';
-		expect(remove(insert(text, 'dream').text, 'dream')).toBe('frei\n\n## Abend\ngut');
+		const text = 'frei\n## Tagesrückblick\ngut';
+		expect(remove(insert(text, 'dream').text, 'dream')).toBe('frei\n\n## Tagesrückblick\ngut');
 	});
 
 	it('keeps sections with content and ignores missing ones', () => {
@@ -130,8 +130,8 @@ describe('append_to_section', () => {
 	});
 
 	it('replaces the blank lines of an empty section before the next heading', () => {
-		const text = '## Bibel\n\n\n## Abend\nx\n';
-		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- a\n- b\n\n## Abend\nx\n');
+		const text = '## Bibel\n\n\n## Tagesrückblick\nx\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- a\n- b\n\n## Tagesrückblick\nx\n');
 	});
 
 	it('fills an empty section at the end without a final newline', () => {
@@ -139,13 +139,13 @@ describe('append_to_section', () => {
 	});
 
 	it('continues a list without a blank line, keeps the gap to the next heading', () => {
-		const text = '## Bibel\n\n- x\n\n## Abend\n';
-		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- x\n- a\n- b\n\n## Abend\n');
+		const text = '## Bibel\n\n- x\n\n## Tagesrückblick\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\n\n- x\n- a\n- b\n\n## Tagesrückblick\n');
 	});
 
 	it('separates other content with a blank line', () => {
-		const text = '## Bibel\nText\n## Abend\n';
-		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\nText\n\n- a\n- b\n\n## Abend\n');
+		const text = '## Bibel\nText\n## Tagesrückblick\n';
+		expect(append_to_section(text, DEFS, 'bible', add)).toBe('## Bibel\nText\n\n- a\n- b\n\n## Tagesrückblick\n');
 	});
 
 	it('appends at the end of the file', () => {

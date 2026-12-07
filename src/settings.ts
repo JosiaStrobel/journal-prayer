@@ -44,7 +44,7 @@ export const DEFAULT_SECTIONS: readonly Readonly<SectionDef>[] = [
 	{ id: 'thoughts', heading: 'Gedanken', hint: 'Was beschäftigt dich?' },
 	{ id: 'prayer', heading: 'Gebet', hint: 'Erhörungen, was Gott dir gesagt hat' },
 	{ id: 'bible', heading: 'Bibel', hint: 'Verse, die dich angesprochen haben' },
-	{ id: 'evening', heading: 'Abend', hint: 'Wie war dein Tag? (Sprachnachricht)' },
+	{ id: 'evening', heading: 'Tagesrückblick', hint: 'Wie war dein Tag? Wofür bist du dankbar?' },
 ];
 
 /** Defaults for missing or invalid settings. */

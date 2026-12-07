@@ -22,6 +22,8 @@ LABELS: dict[str, tuple[str, bool]] = {
     "leseplan": ("bible", True),
     "tagesgeschehen": ("evening", True),
     "tagesgeschen": ("evening", True),  # typo in an old Diarium template
+    "gott": ("prayer", True),
+    "danke gott": ("evening", True),
 }
 DEFAULT_SECTION = "thoughts"
 
@@ -199,10 +201,15 @@ def _split_label(block: Block) -> tuple[str, list[Segment]] | None:
 
     A heading is the leading run of bold or underlined text (no link) of a paragraph. Text after
     it in the same paragraph is only allowed behind a colon ("**Traum:** ..."), so a sentence that
-    merely starts with a bold word stays content.
+    merely starts with a bold word stays content. Newer templates are not bold: a plain paragraph
+    is a heading only if it consists of a known heading with a trailing colon ("Traum:").
     """
     if block.kind != "p":
         return None
+    if all(not s.href for s in block.segments):
+        plain = "".join(s.text for s in block.segments).strip()
+        if plain.endswith(":") and normalize_label(plain) in LABELS:
+            return plain, []
     head: list[Segment] = []
     rest = list(block.segments)
     while rest and not rest[0].text.strip():

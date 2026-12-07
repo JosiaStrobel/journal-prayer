@@ -41,6 +41,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
   - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
   - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault `josias_notes` (2026-12-05): 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; vorhandene `2026-12-04.md` unberührt. Danach Gesamtexport 2020–2026: 407 Notizen, 65 Anhänge; leere Vorlagen-Überschriften entfallen, Zuordnung um alte Varianten ergänzt (49 Tests).
+  - [x] 7e Nachtrag 2026-12-07: Vorlagen-Überschriften ohne Fettdruck mit Doppelpunkt („Traum:“, ab 2026-04), neu „Gott“ → Gebet, „Danke Gott“ → Tagesrückblick (66 Tests); in `josias_notes` 80 unveränderte importierte Notizen neu geschrieben, keine Vorlagen-Zeilen mehr übrig
+- [x] Abschnitt `evening` umbenannt: „Abend“ → „Tagesrückblick“, Hinweis „Wie war dein Tag? Wofür bist du dankbar?“ (Standard, `data.json` in beiden Vaults, 33 Notizen in `josias_notes`, Test-Vault) – in Obsidian noch prüfen; in `josias_notes` noch nicht committet
 - Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
   - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
   - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
@@ -98,6 +100,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 16b `src/journal/entry_cache.ts` (Cache nach `mtime`, neu bei geänderten Abschnitten, Pause alle 50 Dateien; Tests), `journal_index.ts` (erst bei `entries()` nach `onLayoutReady`, `cachedRead`, Vault-Events → `forget` + `on_change` entprellt 1 s); in `main.ts` angelegt, noch ungenutzt – in Obsidian erst mit 16c testbar
   - [x] 16c `journal_view.ts` (Tabs Timeline/Search, Zustand pro Gerät), `entry_card.ts`, `search_tab.ts`, `src/views/paged_list.ts` (30 je Seite, Nachladen beim Scrollen), `period_range` mit Tests, Befehl `open-journal-overview`, Ribbon – Desktop getestet
   - [x] Knopf zur Journal-Übersicht vorn in der Tagebuch-Leiste und Tagesansicht (`add_overview_button` in `section_buttons.ts`, Leiste jetzt in jeder Tagebuch-Notiz) – Desktop getestet
+  - [ ] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Test offen
   - [ ] 16d Calendar und „An diesem Tag“
 
 ## Notizen zur Sitzung
@@ -113,6 +116,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt in `~/Downloads/Backup_05-12-26_00-17.json` (persönliche Daten, nicht ins Repo).
 
 - 2026-12-06: Anliegen bearbeiten, Updates, mehrzeilige Anliegen abgestimmt und umgesetzt. Erkenntnis: Die eingerückten Zeilen des Prayer-Mate-Imports sind Anliegen-Text, keine Notizen; deshalb Notizen mit Emoji-Kennzeichen. Ältere Abschluss-Notizen ohne Emoji gelten jetzt als Text (bei Bedarf von Hand kennzeichnen). Build, Lint, 178 Tests ohne Meldungen. Desktop getestet.
+
+- 2026-12-07: Fehler im Diarium-Import (nicht fette Vorlagen) behoben, „Abend“ → „Tagesrückblick“. Tablet: erst Plugin aktualisieren, dann synchronisieren.
 
 ## Bekannte Probleme
 
