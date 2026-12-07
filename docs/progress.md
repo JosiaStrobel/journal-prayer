@@ -100,7 +100,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 16b `src/journal/entry_cache.ts` (Cache nach `mtime`, neu bei geänderten Abschnitten, Pause alle 50 Dateien; Tests), `journal_index.ts` (erst bei `entries()` nach `onLayoutReady`, `cachedRead`, Vault-Events → `forget` + `on_change` entprellt 1 s); in `main.ts` angelegt, noch ungenutzt – in Obsidian erst mit 16c testbar
   - [x] 16c `journal_view.ts` (Tabs Timeline/Search, Zustand pro Gerät), `entry_card.ts`, `search_tab.ts`, `src/views/paged_list.ts` (30 je Seite, Nachladen beim Scrollen), `period_range` mit Tests, Befehl `open-journal-overview`, Ribbon – Desktop getestet
   - [x] Knopf zur Journal-Übersicht vorn in der Tagebuch-Leiste und Tagesansicht (`add_overview_button` in `section_buttons.ts`, Leiste jetzt in jeder Tagebuch-Notiz) – Desktop getestet
-  - [ ] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Test offen
+  - [x] Suche: Wortgruppen (`query_terms`), „Ähnliche Einträge“ (`src/journal/similar_search.ts` aus bible-annotating, Tests) – Desktop getestet; Treffer nach Jahr, Schalter „Similar“, ähnliche zeitlich eingeordnet und lila markiert, Hervorhebung farbig, Datum unter dem Text – Desktop getestet
   - [ ] 16d Calendar und „An diesem Tag“
 
 ## Notizen zur Sitzung

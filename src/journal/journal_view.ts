@@ -34,7 +34,7 @@ export class JournalView extends ItemView {
 	private readonly ctx: CardContext;
 	private readonly timeline: PagedList<JournalEntry>;
 	private readonly search: SearchTab;
-	private readonly search_state: SearchState = { query: '', sections: [], period: 'all' };
+	private readonly search_state: SearchState = { query: '', sections: [], period: 'all', similar_always: false };
 	private stop_listening: (() => void) | null = null;
 
 	constructor(
@@ -166,11 +166,12 @@ export class JournalView extends ItemView {
 		if (TABS.includes(s.tab as Tab)) this.tab = s.tab as Tab;
 		if (Array.isArray(s.sections)) this.search_state.sections = s.sections.filter((id): id is string => typeof id === 'string');
 		if (is_period(s.period)) this.search_state.period = s.period;
+		if (typeof s.similar_always === 'boolean') this.search_state.similar_always = s.similar_always;
 	}
 
 	private save_state(): void {
-		const { sections, period } = this.search_state;
-		this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, tab: this.tab, sections, period });
+		const { sections, period, similar_always } = this.search_state;
+		this.app.saveLocalStorage(KEY, { schemaVersion: SCHEMA_VERSION, tab: this.tab, sections, period, similar_always });
 	}
 }
 

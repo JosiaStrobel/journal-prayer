@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEntry } from './entry';
-import { entry_years, find_marks, group_by_month, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
+import { entry_years, find_marks, query_terms, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
 
 const ENTRIES: JournalEntry[] = [
 	{ date: '2026-01-05', sections: [{ id: 'thoughts', text: 'Spaziergang am Fluss' }], attachments: [] },
@@ -72,15 +72,6 @@ describe('search_entries', () => {
 	});
 });
 
-describe('group_by_month', () => {
-	it('groups consecutive items by month', () => {
-		const groups = group_by_month(['2026-02-10', '2026-02-01', '2026-01-05'], (d) => d);
-		expect(groups).toEqual([
-			{ month: '2026-02', items: ['2026-02-10', '2026-02-01'] },
-			{ month: '2026-01', items: ['2026-01-05'] },
-		]);
-	});
-});
 
 describe('period_range', () => {
 	it('maps periods to inclusive date ranges', () => {
@@ -93,5 +84,17 @@ describe('period_range', () => {
 	it('validates stored values and lists years', () => {
 		expect([is_period('12m'), is_period('2024'), is_period('7d'), is_period(2024)]).toEqual([true, true, false, false]);
 		expect(entry_years(ENTRIES)).toEqual(['2026', '2025']);
+	});
+});
+
+describe('query_terms and phrases', () => {
+	it('parses words and quoted phrases', () => {
+		expect(query_terms('Haus  "Neue   Arbeit" „offen')).toEqual(['haus', 'neue arbeit', 'offen']);
+	});
+
+	it('matches a phrase across line breaks, not split words', () => {
+		expect(dates({ query: '"anna neue"' })).toEqual([]);
+		expect(dates({ query: '"arbeit danke"' })).toEqual(['2026-02-10']);
+		expect(dates({ query: '"am meer"' })).toEqual(['2026-02-10']);
 	});
 });

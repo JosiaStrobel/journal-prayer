@@ -1,7 +1,7 @@
-/** Full-text search in journal entries with filters, snippets and grouping by month. */
+/** Full-text search in journal entries with filters and snippets. */
 
 import { add_days, add_months } from '../shared/dates';
-import { fold, fold_indexed, query_words } from '../shared/fold';
+import { fold, fold_indexed } from '../shared/fold';
 import type { EntrySection, JournalEntry } from './entry';
 
 /** Search settings; empty `sections` = all, `from`/`to` inclusive dates or null. */
@@ -31,12 +31,6 @@ export interface SearchHit {
 	snippet: Snippet | null;
 }
 
-/** Entries of one month (`YYYY-MM`). */
-export interface MonthGroup<T> {
-	month: string;
-	items: T[];
-}
-
 /** Characters of context before the first match and in total. */
 const BEFORE_CHARS = 40;
 const SNIPPET_CHARS = 160;
@@ -50,9 +44,14 @@ export function find_marks(text: string, words: readonly string[]): [number, num
 			ranges.push([start[k]!, end[k + word.length - 1]!]);
 		}
 	}
-	ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	return merge_ranges(ranges);
+}
+
+/** Sort ranges and join overlapping ones, for highlighting. */
+export function merge_ranges(ranges: readonly [number, number][]): [number, number][] {
+	const sorted = [...ranges].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 	const merged: [number, number][] = [];
-	for (const r of ranges) {
+	for (const r of sorted) {
 		const last = merged[merged.length - 1];
 		if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
 		else merged.push([r[0], r[1]]);
@@ -60,8 +59,21 @@ export function find_marks(text: string, words: readonly string[]): [number, num
 	return merged;
 }
 
+/**
+ * Folded search terms: words, and quoted phrases (closing quote optional, so typing does not
+ * jump around) with single spaces between their words.
+ */
+export function query_terms(query: string): string[] {
+	const terms: string[] = [];
+	for (const match of query.matchAll(/["„“”]([^"„“”]*)["„“”]?|(\S+)/g)) {
+		const term = fold(match[1] ?? match[2] ?? '').trim().replace(/\s+/g, ' ');
+		if (term !== '' && !terms.includes(term)) terms.push(term);
+	}
+	return terms;
+}
+
 /** Snippet of a section around its first mark. */
-function make_snippet(section: EntrySection, marks: readonly [number, number][]): Snippet {
+export function make_snippet(section: EntrySection, marks: readonly [number, number][]): Snippet {
 	const text = section.text.replace(/\n/g, ' ');
 	const first = marks[0]![0];
 	let from = Math.max(0, first - BEFORE_CHARS);
@@ -81,21 +93,26 @@ function make_snippet(section: EntrySection, marks: readonly [number, number][])
 }
 
 /** True if the entry's date lies in the filter's range. */
-function in_range(entry: JournalEntry, filter: SearchFilter): boolean {
+export function in_range(entry: JournalEntry, filter: SearchFilter): boolean {
 	return (filter.from === null || entry.date >= filter.from) && (filter.to === null || entry.date <= filter.to);
 }
 
+/** Sections of an entry the filter searches in. */
+export function filtered_sections(entry: JournalEntry, filter: SearchFilter): EntrySection[] {
+	return entry.sections.filter((s) => filter.sections.length === 0 || filter.sections.includes(s.id));
+}
+
 /**
- * Entries matching the filter, newest first. With words, every word must occur in the selected
- * sections (in any of them); the snippet comes from the first section with the most words.
+ * Entries matching the filter, newest first. With terms (words or phrases), every term must occur
+ * in the selected sections (in any of them); the snippet comes from the first section with the most terms.
  * Without words, every entry with one of the selected sections matches.
  */
 export function search_entries(entries: readonly JournalEntry[], filter: SearchFilter): SearchHit[] {
-	const words = query_words(filter.query);
+	const words = query_terms(filter.query);
 	const hits: SearchHit[] = [];
 	for (const entry of entries) {
 		if (!in_range(entry, filter)) continue;
-		const sections = entry.sections.filter((s) => filter.sections.length === 0 || filter.sections.includes(s.id));
+		const sections = filtered_sections(entry, filter);
 		if (sections.length === 0) continue;
 		if (words.length === 0) {
 			hits.push({ entry, snippet: null });
@@ -104,28 +121,22 @@ export function search_entries(entries: readonly JournalEntry[], filter: SearchF
 		const found = sections.map((s) => ({ s, words: words_in(s.text, words) }));
 		if (new Set(found.flatMap((f) => f.words)).size < words.length) continue;
 		const best = found.reduce((a, b) => (b.words.length > a.words.length ? b : a));
-		hits.push({ entry, snippet: make_snippet(best.s, find_marks(best.s.text, words)) });
+		hits.push({ entry, snippet: make_snippet(best.s, find_marks(one_line(best.s.text), words)) });
 	}
 	return hits.sort((a, b) => (a.entry.date < b.entry.date ? 1 : a.entry.date > b.entry.date ? -1 : 0));
 }
 
-/** The words that occur in `text`. */
+/** Section text on one line (same length), so phrases match across line breaks. */
+function one_line(text: string): string {
+	return text.replace(/\n/g, ' ');
+}
+
+/** The terms that occur in `text`. */
 function words_in(text: string, words: readonly string[]): string[] {
-	const folded = fold(text);
+	const folded = fold(one_line(text));
 	return words.filter((w) => folded.includes(w));
 }
 
-/** Group items by month of their date, keeping their order (consecutive months form one group). */
-export function group_by_month<T>(items: readonly T[], date_of: (item: T) => string): MonthGroup<T>[] {
-	const groups: MonthGroup<T>[] = [];
-	for (const item of items) {
-		const month = date_of(item).slice(0, 7);
-		const last = groups[groups.length - 1];
-		if (last?.month === month) last.items.push(item);
-		else groups.push({ month, items: [item] });
-	}
-	return groups;
-}
 
 /** Period of the search: all, the last 30 days, the last 12 months, or a year (`YYYY`). */
 export type Period = 'all' | '30d' | '12m' | `${number}`;

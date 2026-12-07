@@ -710,9 +710,46 @@
 }
 
 .journal-prayer-entry-preview mark {
-	background-color: var(--text-highlight-bg);
+	padding: 0 var(--size-2-1);
+	border-radius: var(--radius-s);
+	background-color: rgba(var(--color-yellow-rgb), 0.35);
+	color: var(--text-normal);
+	font-weight: var(--font-bold);
+}
+
+/* Search hits: text first, date and icons below on the right in the same size */
+.journal-prayer-entry-preview.is-snippet {
+	margin-top: 0;
 	color: var(--text-normal);
 }
+
+.journal-prayer-entry-foot {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	margin-top: var(--size-2-3);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* Similar hits: dashed purple border, sparkles mark, purple highlights */
+.journal-prayer-entry.is-similar {
+	border-style: dashed;
+	border-color: var(--color-purple);
+}
+
+.journal-prayer-entry.is-similar mark {
+	background-color: rgba(var(--color-purple-rgb), 0.3);
+}
+
+.journal-prayer-entry-similar {
+	display: flex;
+	margin-inline-end: auto;
+	color: var(--color-purple);
+	--icon-size: var(--icon-s);
+}
+
 
 .journal-prayer-entry-section {
 	font-weight: var(--font-semibold);
@@ -756,4 +793,9 @@
 /* Button to the journal overview, first in the bar */
 .journal-prayer-nav-button.is-overview {
 	color: var(--color-blue);
+}
+
+.journal-prayer-entry-foot .journal-prayer-entry-date {
+	flex: 0 0 auto;
+	font-weight: var(--font-normal);
 }

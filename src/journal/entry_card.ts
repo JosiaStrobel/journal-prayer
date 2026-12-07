@@ -43,15 +43,36 @@ export interface CardContext {
 	sections: readonly SectionDef[];
 }
 
+/** Short local date with weekday, e.g. "Mon, Dec 7, 2026". */
+function short_date(date: string): string {
+	return display_date(date, getLanguage(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /**
- * One entry as a card: date, icons of its sections and attachments, then the preview, or the
- * snippet with highlighted words. Tap opens the note in a new tab, hold (right click) opens a menu.
+ * One entry as a card. Timeline: date and icons of its sections and attachments, then the preview.
+ * Search hit (`snippet`): the snippet with highlighted words first, date and icons below on the
+ * right; a similar hit is marked. Tap opens the note in a new tab, hold (right click) opens a menu.
  */
-export function render_entry_card(el: HTMLElement, entry: JournalEntry, ctx: CardContext, snippet: Snippet | null = null): void {
+export function render_entry_card(
+	el: HTMLElement,
+	entry: JournalEntry,
+	ctx: CardContext,
+	snippet: Snippet | null = null,
+	similar = false,
+): void {
 	const card = el.createDiv({ cls: 'journal-prayer-card journal-prayer-entry' });
-	const head = card.createDiv({ cls: 'journal-prayer-entry-head' });
-	head.createSpan({ cls: 'journal-prayer-entry-date', text: long_date(entry.date) });
+	card.toggleClass('is-similar', similar);
+	if (snippet) render_snippet(card, snippet, ctx.sections);
+	const head = card.createDiv({ cls: snippet ? 'journal-prayer-entry-foot' : 'journal-prayer-entry-head' });
+	if (similar) {
+		const mark = head.createSpan({ cls: 'journal-prayer-entry-similar' });
+		setIcon(mark, 'sparkles');
+		setTooltip(mark, t('journal.view.similar_entry'));
+	}
 	const icons = head.createSpan({ cls: 'journal-prayer-entry-icons' });
+	const date = head.createSpan({ cls: 'journal-prayer-entry-date', text: snippet ? short_date(entry.date) : long_date(entry.date) });
+	// Timeline: date first, icons on the right.
+	if (!snippet) head.prepend(date);
 	const present = section_ids(entry);
 	for (const def of ctx.sections.filter((d) => present.includes(d.id))) {
 		const icon = icons.createSpan({ cls: `journal-prayer-entry-icon is-${def.id}` });
@@ -63,8 +84,7 @@ export function render_entry_card(el: HTMLElement, entry: JournalEntry, ctx: Car
 		setIcon(icon, ATTACHMENT_ICONS[kind]);
 		setTooltip(icon, t(`journal.view.attachment_${kind}`));
 	}
-	if (snippet) render_snippet(card, snippet, ctx.sections);
-	else {
+	if (!snippet) {
 		const preview = entry_preview(entry);
 		if (preview !== '') card.createDiv({ cls: 'journal-prayer-entry-preview', text: preview });
 	}

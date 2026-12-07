@@ -1,18 +1,27 @@
-/** Tab "Search" of the journal overview: full text, section and period filters, hits by month. */
+/** Tab "Search" of the journal overview: full text, section and period filters, hits by year, similar entries. */
 
-import { debounce, DropdownComponent, getLanguage, SearchComponent, setIcon } from 'obsidian';
+import { debounce, DropdownComponent, SearchComponent, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import { PagedList } from '../views/paged_list';
 import { type CardContext, render_entry_card, section_icon } from './entry_card';
 import type { JournalEntry } from './entry';
 import { entry_years, type Period, period_range, search_entries, type SearchHit } from './journal_search';
+import { SIMILAR_BELOW, similar_entries } from './similar_search';
 
-/** Filters of the search; `sections` and `period` are kept per device. */
+/** Filters of the search; all but `query` are kept per device. */
 export interface SearchState {
 	query: string;
 	sections: string[];
 	period: Period;
+	/** Show similar entries also with many exact hits. */
+	similar_always: boolean;
+}
+
+/** A hit in the list; `similar` hits are sorted in by date and marked. */
+interface ListItem {
+	hit: SearchHit;
+	similar: boolean;
 }
 
 /** Delay between typing and searching. */
@@ -20,7 +29,7 @@ const SEARCH_DELAY_MS = 250;
 
 /** Search field, filters and results; typing redraws only the results, so the field keeps its focus. */
 export class SearchTab {
-	private readonly list: PagedList<SearchHit>;
+	private readonly list: PagedList<ListItem>;
 	private entries: readonly JournalEntry[] = [];
 	private results: HTMLElement | null = null;
 	private input: HTMLInputElement | null = null;
@@ -30,12 +39,12 @@ export class SearchTab {
 		private readonly state: SearchState,
 		private readonly save: () => void,
 	) {
-		this.list = new PagedList((el, hit, prev) => {
-			const month = hit.entry.date.slice(0, 7);
-			if (prev?.entry.date.slice(0, 7) !== month) {
-				el.createEl('h4', { cls: 'journal-prayer-list-heading', text: month_label(month) });
+		this.list = new PagedList((el, { hit, similar }, prev) => {
+			const year = hit.entry.date.slice(0, 4);
+			if (prev?.hit.entry.date.slice(0, 4) !== year) {
+				el.createEl('h4', { cls: 'journal-prayer-list-heading', text: year });
 			}
-			render_entry_card(el, hit.entry, this.ctx, hit.snippet);
+			render_entry_card(el, hit.entry, this.ctx, hit.snippet, similar);
 		});
 	}
 
@@ -89,6 +98,17 @@ export class SearchTab {
 				this.search();
 			});
 		}
+		const similar = el.createEl('button', { cls: 'journal-prayer-chip is-similar' });
+		setIcon(similar.createSpan({ cls: 'journal-prayer-chip-icon' }), 'sparkles');
+		similar.createSpan({ text: t('journal.view.similar_chip') });
+		setTooltip(similar, t('journal.view.similar_chip_tooltip'));
+		similar.toggleClass('is-active', this.state.similar_always);
+		similar.addEventListener('click', () => {
+			this.state.similar_always = !this.state.similar_always;
+			similar.toggleClass('is-active', this.state.similar_always);
+			this.save();
+			this.search();
+		});
 		const period = new DropdownComponent(el.createDiv({ cls: 'journal-prayer-period' }))
 			.addOption('all', t('journal.view.period_all'))
 			.addOption('30d', t('journal.view.period_30d'))
@@ -117,15 +137,15 @@ export class SearchTab {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.search_hint') });
 			return;
 		}
-		const range = period_range(period, format_date(new Date()));
-		const hits = search_entries(this.entries, { query, sections, ...range });
-		el.createDiv({ cls: 'journal-prayer-result-count', text: hits.length === 1 ? t('journal.view.result_count_one') : t('journal.view.result_count', { count: hits.length }) });
-		this.list.render(el.createDiv(), hits, keep);
+		const filter = { query, sections, ...period_range(period, format_date(new Date())) };
+		const hits = search_entries(this.entries, filter);
+		const similar = this.state.similar_always || hits.length < SIMILAR_BELOW ? similar_entries(this.entries, filter, new Set(hits.map((h) => h.entry.date))) : [];
+		const count = hits.length === 1 ? t('journal.view.result_count_one') : t('journal.view.result_count', { count: hits.length });
+		const text = similar.length > 0 ? `${count} · ${t('journal.view.similar_count', { count: similar.length })}` : count;
+		el.createDiv({ cls: 'journal-prayer-result-count', text });
+		const items = [...hits.map((hit) => ({ hit, similar: false })), ...similar.map((hit) => ({ hit, similar: true }))].sort(
+			(a, b) => (a.hit.entry.date < b.hit.entry.date ? 1 : a.hit.entry.date > b.hit.entry.date ? -1 : 0),
+		);
+		this.list.render(el.createDiv(), items, keep);
 	}
-}
-
-/** Month heading, e.g. "December 2026". */
-function month_label(month: string): string {
-	const [y, m] = month.split('-').map(Number) as [number, number];
-	return new Date(y, m - 1, 1).toLocaleDateString(getLanguage(), { month: 'long', year: 'numeric' });
 }
