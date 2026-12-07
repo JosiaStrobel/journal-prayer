@@ -11,6 +11,10 @@ export interface SectionDef {
 	hint: string;
 }
 
+/** Built-in looks of journal notes; values are stored and used as CSS class suffix. */
+export const NOTE_STYLES = ['default', 'parchment'] as const;
+export type NoteStyle = (typeof NOTE_STYLES)[number];
+
 /** Plugin settings as stored in data.json. */
 export interface PluginSettings {
 	schemaVersion: number;
@@ -40,6 +44,8 @@ export interface PluginSettings {
 	hideJournalProperties: boolean;
 	/** moment.js format of the title shown instead of the inline title of journal notes. */
 	titleFormat: string;
+	/** Look of journal notes (background and font). */
+	journalNoteStyle: NoteStyle;
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -71,6 +77,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	showOnThisDay: false,
 	hideJournalProperties: true,
 	titleFormat: 'dddd, D. MMMM YYYY',
+	journalNoteStyle: 'default',
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -152,6 +159,8 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.titleFormat === 'string' && clean_line(raw.titleFormat) !== '') {
 		settings.titleFormat = clean_line(raw.titleFormat);
 	}
+	const style = NOTE_STYLES.find((v) => v === raw.journalNoteStyle);
+	if (style) settings.journalNoteStyle = style;
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}

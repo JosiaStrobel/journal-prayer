@@ -483,6 +483,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | `prayerLogFolder` | `prayer-log` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
 | `dateFormat` (Datumsformat, moment.js-Syntax wie bei „Daily notes“, Live-Vorschau) – gilt für alle kurzen Daten in Listen, Karten, Knöpfen und Meldungen; die Überschrift der Tagesansicht bleibt lang (abgestimmt 2026-12-07) | `dd DD.MM.YY` → „Mo 03.12.26“ |
+| `journalNoteStyle` (Stil der Tagebuch-Notizen: `default`, `parchment`) – Klasse `journal-prayer-style-<stil>` am Fenster, auch an Journal-Übersicht und Tagesansicht; jede Tagebuch-Notiz trägt außerdem immer `journal-prayer-note` für eigene CSS-Snippets (2026-12-07) | `default` |
 | `aiFolder` | `.ai-context` |
 | `aiFormatFile` | aus |
 

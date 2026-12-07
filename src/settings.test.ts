@@ -78,6 +78,9 @@ describe('prayer settings', () => {
 		expect(parse_settings({}).titleFormat).toBe('dddd, D. MMMM YYYY');
 		expect(parse_settings({ titleFormat: ' ' }).titleFormat).toBe('dddd, D. MMMM YYYY');
 		expect(parse_settings({ titleFormat: 'dddd LL' }).titleFormat).toBe('dddd LL');
+		expect(parse_settings({}).journalNoteStyle).toBe('default');
+		expect(parse_settings({ journalNoteStyle: 'parchment' }).journalNoteStyle).toBe('parchment');
+		expect(parse_settings({ journalNoteStyle: 'paper' }).journalNoteStyle).toBe('default');
 		expect(parse_settings({}).personTag).toBe('person');
 		expect(parse_settings({ personTag: ' #Leute ' }).personTag).toBe('Leute');
 		expect(parse_settings({ personTag: '' }).personTag).toBe('');

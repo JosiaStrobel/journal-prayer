@@ -110,6 +110,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 17a Properties ausblenden (`src/journal/note_display.ts`, Einstellung `hideJournalProperties`, CSS-Variablen `--metadata-display-*`) – Desktop getestet
   - [x] 17b Langer Titel mit Wochentag statt Inline title (`show_title` in `note_display.ts`, Einstellung `titleFormat`, `format_date_as`) – Desktop getestet
   - [x] 17c Leiste als einzeilige Toolbar: Pfeile außen, Übersicht (grau, mit Zurück-Pfeil) und Einfüge-Knöpfe je in einem Kasten mittig; farbige Symbole wie in der Übersicht (`section_icon` jetzt nur in `icons.ts`, `bible_reading_icon`); Texte nur wenn alles in eine Zeile passt (`BarFit` in `section_buttons.ts`, ResizeObserver, Klasse `is-compact`), sonst Namen per Hovern/Gedrückthalten – Desktop getestet, Tablet offen
+  - [x] 17d Klasse `journal-prayer-note` an jeder Tagebuch-Notiz, Einstellung „Style of journal notes“ (`journalNoteStyle`: Default/Parchment, CSS in `styles.css`, Hell und Dunkel), gilt auch für Journal-Übersicht und Tagesansicht; auch weiße Flächen (Knöpfe, Eingabefelder, Code) in Pergamenttönen – Desktop getestet, Tablet offen; Papierstruktur (SVG-Rauschen inline, Fasern und Flecken), Leisten als Leder (Tagebuch-Leiste, Tabs, Monatsleiste) – Desktop getestet; weiterer Feinschliff möglich (Überschriften-Schrift, Initiale)
 
 ## Notizen zur Sitzung
 

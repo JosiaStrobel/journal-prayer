@@ -2,7 +2,7 @@ import { type App, PluginSettingTab, type Setting, type SettingDefinitionItem } 
 import { t } from './i18n';
 import type MainPlugin from './main';
 import { load_device_name, save_device_name } from './prayer/device';
-import { clean_folder, DEFAULT_SETTINGS, new_section_id, parse_settings, type SectionDef } from './settings';
+import { clean_folder, DEFAULT_SETTINGS, new_section_id, NOTE_STYLES, parse_settings, type SectionDef } from './settings';
 
 /** Control key of the device name; stored on the device, not in data.json. */
 const DEVICE_KEY = 'deviceName';
@@ -83,6 +83,16 @@ export class SettingsTab extends PluginSettingTab {
 					name: t('settings.hide_properties.name'),
 					desc: t('settings.hide_properties.desc'),
 					control: { type: 'toggle', key: 'hideJournalProperties' },
+				},
+				{
+					name: t('settings.note_style.name'),
+					desc: t('settings.note_style.desc'),
+					control: {
+						type: 'dropdown',
+						key: 'journalNoteStyle',
+						defaultValue: DEFAULT_SETTINGS.journalNoteStyle,
+						options: Object.fromEntries(NOTE_STYLES.map((style) => [style, t(`settings.note_style.${style}`)])),
+					},
 				},
 			],
 		};

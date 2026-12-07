@@ -7,6 +7,104 @@
 	--metadata-display-reading: none;
 }
 
+/* Journal notes and views: parchment style (setting "Style of journal notes") */
+/* --font-text is resolved on body, so it is set here directly instead of --font-text-theme */
+.journal-prayer-style-parchment {
+	--background-primary: #ecd9aa;
+	--background-secondary: #e2cb93;
+	--background-modifier-hover: rgba(120, 80, 20, 0.1);
+	--background-modifier-border: #c9ad72;
+	--text-normal: #3a2512;
+	--text-muted: #6b4f2c;
+	--text-faint: #94784f;
+	--font-text: "EB Garamond", "Cardo", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+	--line-height-normal: 1.6;
+	--parchment-vignette: rgba(110, 60, 10, 0.3);
+	--parchment-glow: rgba(255, 245, 215, 0.45);
+	/* Surfaces that are white in Obsidian's light theme: buttons, input fields, code, popups */
+	--background-primary-alt: #e6d19c;
+	--background-secondary-alt: #dcc285;
+	--background-modifier-form-field: #f3e6c4;
+	--background-modifier-form-field-highlighted: #f7ecd0;
+	--interactive-normal: #e4cc94;
+	--interactive-hover: #d9bd7e;
+	--code-background: #e6d19c;
+	/* Paper texture: SVG noise inline (no image file); fine fibres and large stains */
+	--parchment-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.06 0.7 0 0 0 -0.22'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+	--parchment-mottle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.28 0 0 0 0 0.05 0.65 0 0 0 -0.24'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.theme-dark .journal-prayer-style-parchment {
+	--background-primary: #3d3020;
+	--background-secondary: #4a3a26;
+	--background-modifier-hover: rgba(240, 210, 150, 0.08);
+	--background-modifier-border: #6b5636;
+	--text-normal: #f0e2c2;
+	--text-muted: #c9b48a;
+	--text-faint: #95815e;
+	--parchment-vignette: rgba(0, 0, 0, 0.5);
+	--parchment-glow: rgba(255, 220, 150, 0.08);
+	--background-primary-alt: #45372a;
+	--background-secondary-alt: #514030;
+	--background-modifier-form-field: #33281b;
+	--background-modifier-form-field-highlighted: #3a2e20;
+	--interactive-normal: #4f3f2a;
+	--interactive-hover: #5c4a32;
+	--code-background: #45372a;
+	--parchment-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0 0.65 0.35 0 0 0 -0.12'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+	--parchment-mottle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.75 0 0 0 -0.24'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Glow in the middle, darker edges, paper texture; on the scroll containers, so it stays while the text scrolls */
+.journal-prayer-style-parchment :is(.cm-scroller, .markdown-preview-view),
+.journal-prayer-style-parchment:not(:has(.markdown-source-view, .markdown-preview-view)) > .view-content {
+	background-image:
+		radial-gradient(ellipse at center, var(--parchment-glow) 0%, transparent 55%, var(--parchment-vignette) 100%),
+		var(--parchment-grain),
+		var(--parchment-mottle);
+}
+
+/* Parchment style: bars as leather binding (journal bar, overview tabs, calendar month bar) */
+.journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav) {
+	--leather: #6e4426;
+	--leather-light: #8c5a35;
+	--background-primary: var(--leather-light);
+	--background-secondary: rgba(0, 0, 0, 0.18);
+	--background-modifier-hover: rgba(255, 225, 170, 0.14);
+	--background-modifier-border: rgba(240, 205, 150, 0.3);
+	--text-normal: #f7ebd2;
+	--text-muted: #e2cca2;
+	--text-faint: #b89b72;
+	/* Lighter icon colours for the dark leather */
+	--color-red: #ff7a6e;
+	--color-orange: #f5a95a;
+	--color-yellow: #f2d66b;
+	--color-green: #7fd88f;
+	--color-cyan: #6fdcd8;
+	--color-blue: #7db4ff;
+	--color-purple: #c3a2ff;
+	background-color: var(--leather);
+	background-image:
+		linear-gradient(to bottom, rgba(255, 230, 190, 0.16), transparent 45%, rgba(0, 0, 0, 0.22)),
+		url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 0 0 1.1 0 0 0 -0.4'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+	box-shadow:
+		inset 0 1px 0 rgba(255, 225, 180, 0.2),
+		0 1px 3px rgba(60, 30, 5, 0.35);
+	color: var(--text-normal);
+}
+
+.theme-dark .journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav) {
+	--leather: #4b2c17;
+	--leather-light: #6a4126;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 225, 180, 0.12),
+		0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.journal-prayer-style-parchment .journal-prayer-bar {
+	border-color: rgba(40, 20, 5, 0.6);
+}
+
 /* Journal notes: own long title instead of the inline title (the own one also has .inline-title for the look) */
 .inline-title.journal-prayer-inline-title-hidden {
 	display: none;
