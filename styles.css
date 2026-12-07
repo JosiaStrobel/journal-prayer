@@ -154,17 +154,19 @@
 	border-top: var(--border-width) solid var(--background-modifier-border);
 }
 
+/* Phone: distance of floating buttons from the bottom; above Obsidian's navbar unless a snippet that
+   shrinks the navbar sets --phone-buttons-bottom */
 /* Phone: the floating navbar overlays the editor, so keep the bar above it; always, also while the
    navbar hides on scrolling, so the bar does not jump */
 .is-phone:is(.is-floating-nav, .auto-full-screen) .cm-panels-bottom:has(> .journal-prayer-bar:not(.is-floating)) {
-	margin-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+	margin-bottom: var(--phone-buttons-bottom, calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2)));
 }
 
 /* Floating buttons: placed on the screen like Obsidian's navbar, so only its height counts (the
    editor's panel already ends higher; a margin on it would cut off the editor's text) */
 .is-phone:is(.is-floating-nav, .auto-full-screen) .journal-prayer-bar.is-floating {
 	position: fixed;
-	bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+	bottom: var(--phone-buttons-bottom, calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2)));
 }
 
 /* Phone: no bar, floating round buttons over the text; arrows in the bottom corners, overview and "+"
@@ -825,7 +827,7 @@
 /* Above the navbar: the view's bottom padding lifts the buttons, as sticky counts the padding of the
    scroll container (an own bottom offset would add up to twice the height) */
 .is-phone:is(.is-floating-nav, .auto-full-screen) .journal-prayer-overview.is-due-detail {
-	padding-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+	padding-bottom: var(--phone-buttons-bottom, calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2)));
 }
 
 /* Phone: half a page more to scroll, above the floating buttons (below them it would lift them
