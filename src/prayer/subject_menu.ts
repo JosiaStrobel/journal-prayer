@@ -1,6 +1,7 @@
 import { type App, Menu } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
+import { first_icon } from '../views/icons';
 import type { PressPoint } from '../views/press';
 import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { type RequestActions, short_text } from './request_actions';
@@ -20,9 +21,19 @@ export class SubjectMenu {
 		private readonly toggle: (subject: Subject) => void,
 	) {}
 
-	/** Show the card menu of a subject. */
-	show(subject: Subject, at: PressPoint): Menu {
+	/**
+	 * Show the card menu of a subject; with `pray`, its first item opens the prayer detail. The
+	 * requests are listed unless `requests` is false (e.g. in the detail, where they are visible).
+	 */
+	show(subject: Subject, at: PressPoint, pray?: () => void, requests = true): Menu {
 		const menu = new Menu();
+		if (pray)
+			menu.addItem((item) =>
+				item
+					.setTitle(t('prayer.view.pray'))
+					.setIcon(first_icon('hand-heart', 'heart-handshake', 'heart'))
+					.onClick(pray),
+			);
 		menu.addItem((item) =>
 			item
 				.setTitle(t(subject.prayed_today ? 'prayer.view.take_back_prayer' : 'prayer.view.mark_prayed'))
@@ -53,13 +64,14 @@ export class SubjectMenu {
 				.setIcon('file-text')
 				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
 		);
-		if (subject.open.length > 0) menu.addSeparator();
-		for (const request of subject.open) {
+		const listed = requests ? subject.open : [];
+		if (listed.length > 0) menu.addSeparator();
+		for (const request of listed) {
 			menu.addItem((item) =>
 				item
 					.setTitle(t('prayer.view.request_more', { text: short_text(request.text) }))
 					.setIcon('list-checks')
-					.onClick((evt) => this.open_request_menu(subject, request, at, evt)),
+					.onClick((evt) => this.open_request_menu(subject, request, at, evt, pray)),
 			);
 		}
 		menu.showAtPosition(at);
@@ -71,14 +83,20 @@ export class SubjectMenu {
 	 * shown again right away behind the request menu; it stays when the request menu is dismissed and
 	 * closes when an item is chosen. Only one request menu is open: an older one closes silently.
 	 */
-	private open_request_menu(subject: Subject, request: PrayerRequest, at: PressPoint, evt: MouseEvent | KeyboardEvent): void {
+	private open_request_menu(
+		subject: Subject,
+		request: PrayerRequest,
+		at: PressPoint,
+		evt: MouseEvent | KeyboardEvent,
+		pray?: () => void,
+	): void {
 		const previous = this.request_menu;
 		if (previous) {
 			previous.silent = true;
 			previous.menu?.hide();
 		}
 		const pos = evt instanceof MouseEvent && (evt.clientX || evt.clientY) ? { x: evt.clientX, y: evt.clientY } : at;
-		const behind = this.show(subject, at);
+		const behind = this.show(subject, at, pray);
 		// Opened after the card menu, so it lies on top.
 		window.setTimeout(() => {
 			const handle: { menu: Menu | null; silent: boolean } = { menu: null, silent: false };

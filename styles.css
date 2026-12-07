@@ -496,10 +496,6 @@
 	display: none;
 }
 
-.journal-prayer-detail-bar .journal-prayer-detail-more {
-	margin-inline-start: auto;
-}
-
 .journal-prayer-detail {
 	cursor: default;
 }
@@ -511,13 +507,17 @@
 
 .journal-prayer-detail-head {
 	display: flex;
-	align-items: baseline;
-	gap: var(--size-4-2);
+	align-items: center;
+	gap: var(--size-4-1);
 }
 
 .journal-prayer-detail-title {
-	flex: 1;
 	margin: 0;
+}
+
+/* Card menu right next to the name; the state goes to the right edge */
+.journal-prayer-detail-head .journal-prayer-card-state {
+	margin-inline-start: auto;
 }
 
 .journal-prayer-request {

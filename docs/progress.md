@@ -77,6 +77,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Tab „All“: Anliegen in aufgeklappten Karten antippbar (Tippen/Gedrückthalten = Anliegen-Menü; `press_request` in `subject_parts.ts`, auch von „Due“ genutzt) – Desktop getestet
 - [x] Farbige Symbole im Anliegen-Menü (`item_color` in `menu_tooltips.ts`, Klassen `journal-prayer-icon-<farbe>`; braucht internes `MenuItem.dom`, sonst grau) – Desktop getestet
 - [x] Anliegen-Menü: „Ask later“ unter „Add update …“, „Set deadline …“ entfernt (Deadline über „Edit …“; `date_modal.ts`, `ask_deadline`, `set_deadline` gelöscht) – Desktop getestet
+- [x] Gebets-Detail: „More“ als Symbol direkt neben dem Namen statt in der unteren Leiste; Kartenmenü im Detail ohne Anliegen-Einträge; Kartenmenü in „All“ mit „Pray“ (öffnet das Detail, „Back“ führt zurück nach „All“; `open_detail`/`back_tab` in `prayer_view.ts`) – Desktop getestet
+- [x] Tab „Answered“: „Add closing note …“ im Menü (`add_closing_note` in `request_edit.ts` mit Tests; `- ✅`/`- 🗃️`, keine Tagebuch-Zeile) – Desktop getestet
 - [ ] Tagebuch-Leiste am Handy unten statt oben (`SectionBar.top = !Platform.isPhone`), über der schwebenden Navigationsleiste, bei offener Tastatur ausgeblendet (`--keyboard-height` per MutationObserver) – Handy-Test offen
 - [ ] Kompakte Tab-Leiste mit farbigen Symbolen, „Due“ statt „Due today“, Mobil nur Symbole bei schmaler Leiste (`render_tab_bar` in `prayer_view.ts`) – Desktop getestet, Tablet offen
 - [x] „Ask“/„Answered“: auf Mobile öffnet kurzes Tippen das Menü statt der Notiz (Notiz über „Open note“; `on_press` gibt `tap` die Position mit) – Tablet getestet

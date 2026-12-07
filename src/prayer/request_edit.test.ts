@@ -3,6 +3,7 @@ import {
 	add_request,
 	answered_journal_lines,
 	close_request,
+	add_closing_note,
 	edit_request,
 	find_request,
 	mark_ask,
@@ -56,6 +57,24 @@ describe('find_request', () => {
 		expect(find_request(lines, 0, '- [ ] Anders')).toBeNull();
 		expect(find_request(lines, 1, '- [ ] Zwei')).toBeNull();
 		expect(find_request(lines, 2, '- [ ] Zwei')?.line).toBe(2);
+	});
+});
+
+describe('add_closing_note', () => {
+	it('adds the note with the mark of the state below the notes', () => {
+		const text = '- [x] Arbeit [answered:: 2026-12-04]\n  - ✅ 2026-12-04 Stelle\n- [ ] Andere\n';
+		expect(add_closing_note(text, 0, '- [x] Arbeit [answered:: 2026-12-04]', '2026-12-07', ' gut eingelebt ')).toBe(
+			'- [x] Arbeit [answered:: 2026-12-04]\n  - ✅ 2026-12-04 Stelle\n  - ✅ 2026-12-07 gut eingelebt\n- [ ] Andere\n',
+		);
+		expect(add_closing_note('- [-] A [archived:: 2026-12-01]\r\n', 0, '- [-] A [archived:: 2026-12-01]', '2026-12-07', 'n')).toBe(
+			'- [-] A [archived:: 2026-12-01]\r\n\t- 🗃️ 2026-12-07 n\r\n',
+		);
+	});
+
+	it('refuses open requests, blank notes and changed lines', () => {
+		expect(add_closing_note('- [ ] A\n', 0, '- [ ] A', '2026-12-07', 'n')).toBeNull();
+		expect(add_closing_note('- [x] A\n', 0, '- [x] A', '2026-12-07', '  ')).toBeNull();
+		expect(add_closing_note('- [x] B\n', 0, '- [x] A', '2026-12-07', 'n')).toBeNull();
 	});
 });
 

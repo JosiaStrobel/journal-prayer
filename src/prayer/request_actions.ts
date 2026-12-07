@@ -11,6 +11,7 @@ import {
 	answered_journal_lines,
 	type ClosedState,
 	close_request,
+	add_closing_note,
 	edit_request,
 	mark_ask,
 	type RequestChanges,
@@ -123,6 +124,24 @@ export class RequestActions {
 				optional: true,
 			},
 			(note) => void this.close(file, request, state, note),
+		).open();
+	}
+
+	/** Ask for a closing note and add it below a closed request (no journal line). */
+	ask_closing_note(file: TFile, request: PrayerRequest): void {
+		new TextModal(
+			this.app,
+			{
+				title: t('prayer.request.closing_note_title', { text: short_text(request.text) }),
+				label: '',
+				placeholder: t('prayer.request.closing_note_placeholder'),
+				button: t('prayer.request.closing_note_button'),
+				optional: false,
+			},
+			(note) => {
+				const today = format_date(new Date());
+				void this.write(file, (current) => add_closing_note(current, request.line, request.raw, today, note));
+			},
 		).open();
 	}
 

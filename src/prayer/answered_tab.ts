@@ -109,6 +109,9 @@ export class AnsweredTab {
 		const show_menu = (at: PressPoint): void => {
 			const menu = new Menu();
 			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, request.line));
+			add_menu_item(menu, t('prayer.view.add_closing_note'), 'message-square-plus', 'purple', () =>
+				this.actions.ask_closing_note(subject.file, request),
+			);
 			const to_archived = state === 'answered';
 			add_menu_item(
 				menu,

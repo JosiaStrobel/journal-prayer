@@ -47,6 +47,8 @@ export class PrayerView extends ItemView {
 	private search_input: HTMLInputElement | null = null;
 	/** Path of the subject shown in detail in tab "due", or null for the tiles. */
 	private detail: string | null = null;
+	/** Tab that "Back" in the detail returns to (the detail can be opened from "all"). */
+	private back_tab: Tab = 'due';
 	/** Unsaved impressions by note path; kept while the view is open. */
 	private readonly drafts = new Map<string, string>();
 	/** Notes whose switch "To pass on" is on; kept while the view is open. */
@@ -66,7 +68,7 @@ export class PrayerView extends ItemView {
 		this.menus = new SubjectMenu(this.app, settings, actions, (subject) => void this.toggle(subject));
 		this.all = new AllTab(this.app, settings, {
 			heading: (el, list) => this.render_heading(el, list),
-			menu: (subject, at) => void this.menus.show(subject, at),
+			menu: (subject, at) => void this.menus.show(subject, at, () => this.open_detail(subject)),
 			request_menu: (subject, request, at) => void this.actions.show_request_menu(subject.file, request, at, () => {}),
 		});
 	}
@@ -192,12 +194,13 @@ export class PrayerView extends ItemView {
 			app: this.app,
 			heading: (parent, list) => this.render_heading(parent, list),
 			show: (subject) => {
-				this.detail = subject?.file.path ?? null;
+				if (subject) this.detail = subject.file.path;
+				else this.close_detail();
 				this.render();
 				this.contentEl.scrollTop = 0;
 			},
 			toggle: (subject) => void this.toggle(subject),
-			menu: (subject, at) => this.menus.show(subject, at),
+			menu: (subject, at, requests) => void this.menus.show(subject, at, undefined, requests),
 			request_menu: (subject, request, at) => this.actions.show_request_menu(subject.file, request, at, () => {}),
 			draft: (subject) => this.drafts.get(subject.file.path) ?? '',
 			set_draft: (subject, text) => {
@@ -217,7 +220,14 @@ export class PrayerView extends ItemView {
 		if (detail) {
 			return render_detail(el, detail, shown, ctx);
 		}
-		this.detail = null;
+		if (this.detail !== null) {
+			// The note is gone: back to the tab the detail was opened from.
+			this.close_detail();
+			if (this.tab !== 'due') {
+				this.render();
+				return null;
+			}
+		}
 		this.render_tab_bar(el);
 		if (shown.length === 0) {
 			const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
@@ -253,6 +263,7 @@ export class PrayerView extends ItemView {
 				if (labels?.consume_click()) return;
 				this.tab = tab;
 				this.detail = null;
+				this.back_tab = 'due';
 				this.render();
 			});
 		}
@@ -332,6 +343,22 @@ export class PrayerView extends ItemView {
 		const others = settings.pausedLists.filter((l) => l !== list);
 		settings.pausedLists = paused ? [...others, list] : others;
 		await this.save_settings();
+	}
+
+	/** Show the prayer detail of a subject from another tab; "Back" returns there. */
+	private open_detail(subject: Subject): void {
+		this.back_tab = this.tab;
+		this.tab = 'due';
+		this.detail = subject.file.path;
+		this.render();
+		this.contentEl.scrollTop = 0;
+	}
+
+	/** Leave the detail: back to the tab it was opened from. */
+	private close_detail(): void {
+		this.detail = null;
+		this.tab = this.back_tab;
+		this.back_tab = 'due';
 	}
 
 	/** Log a prayer or take it back, then reload. */

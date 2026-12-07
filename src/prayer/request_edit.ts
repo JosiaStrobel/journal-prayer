@@ -135,6 +135,19 @@ export function close_request(
 }
 
 /**
+ * Add a closing note `- ✅|🗃️ date text` (mark by the request's state) below the notes of a closed
+ * request, e.g. later on. Null if the request is not found, not closed, or the note is blank.
+ */
+export function add_closing_note(text: string, line: number, raw: string, date: string, note: string): string | null {
+	const cr = eol(text);
+	const lines = text.split('\n');
+	const request = find_request(lines, line, raw);
+	const body = one_line(note);
+	if (!request || (request.state !== 'answered' && request.state !== 'archived') || body === '') return null;
+	return insert(lines, request.end, [`${note_indent(lines, request)}- ${NOTE_MARKS[request.state]} ${date} ${body}${cr}`]);
+}
+
+/**
  * Switch a closed request between answered and archived; the date stays (`today` if it had none),
  * notes stay. Null if the request is not found or open.
  */

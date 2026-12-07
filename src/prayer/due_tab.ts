@@ -18,8 +18,8 @@ export interface DueContext {
 	show(subject: Subject | null): void;
 	/** Log a prayer or take it back. */
 	toggle(subject: Subject): void;
-	/** Card menu of a subject. */
-	menu(subject: Subject, at: PressPoint): void;
+	/** Card menu of a subject; `requests` false leaves out the request items. */
+	menu(subject: Subject, at: PressPoint, requests: boolean): void;
 	/** Menu of one request. */
 	request_menu(subject: Subject, request: PrayerRequest, at: PressPoint): void;
 	/** Unsaved impression text of a subject, kept across redraws. */
@@ -79,7 +79,7 @@ export function render_tiles(
 			on_press(
 				tile,
 				() => ctx.show(subject),
-				(at) => ctx.menu(subject, at),
+				(at) => ctx.menu(subject, at, true),
 			);
 		}
 	}
@@ -88,7 +88,7 @@ export function render_tiles(
 /**
  * Detail of one subject: heading, person, one field per open request and per request to ask
  * about, impressions, then the button bar at the bottom of the view. Tap on a request = its menu;
- * hold on the card = card menu. Returns the impression field.
+ * hold on the card or the "more" button next to the name = card menu. Returns the impression field.
  */
 export function render_detail(
 	el: HTMLElement,
@@ -102,8 +102,17 @@ export function render_detail(
 	card.toggleClass('is-paused', subject.paused);
 	const head = card.createDiv({ cls: 'journal-prayer-detail-head' });
 	head.createEl('h3', { cls: 'journal-prayer-detail-title', text: subject.title });
+	// The requests are visible here, so the menu leaves them out.
+	const hold = (at: PressPoint): void => ctx.menu(subject, at, false);
+	const more = head.createEl('button', { cls: 'clickable-icon journal-prayer-detail-more' });
+	setIcon(more, first_icon('ellipsis', 'more-horizontal'));
+	setTooltip(more, t('prayer.view.more'));
+	more.addEventListener('click', (evt) => {
+		const rect = more.getBoundingClientRect();
+		hold({ x: rect.left, y: rect.bottom });
+		evt.stopPropagation();
+	});
 	head.createSpan({ cls: 'journal-prayer-card-state', text: state_text(subject) });
-	const hold = (at: PressPoint): void => ctx.menu(subject, at);
 	if (subject.person) render_person(ctx.app, card, subject.person, hold);
 	for (const request of subject.open) render_request(card, request, (at) => ctx.request_menu(subject, request, at));
 	if (subject.open.length === 0)
@@ -119,10 +128,10 @@ export function render_detail(
 	return input;
 }
 
-/** Bar at the bottom of the view: back, prayed, random next on the left, "more" on the right. */
+/** Bar at the bottom of the view: back, prayed, random next. */
 function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Subject[], ctx: DueContext): void {
 	const bar = el.createDiv({ cls: 'journal-prayer-detail-bar' });
-	const button = (icon: string, label: string, run: (evt: MouseEvent) => void): HTMLButtonElement => {
+	const button = (icon: string, label: string, run: () => void): HTMLButtonElement => {
 		const b = bar.createEl('button', { cls: 'journal-prayer-action' });
 		setIcon(b.createSpan({ cls: 'journal-prayer-action-icon' }), icon);
 		b.createSpan({ text: label });
@@ -139,10 +148,6 @@ function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Su
 	const next = pick_random_next(shown, is_open_today, (s) => s.file.path === subject.file.path);
 	const random = button('shuffle', t('prayer.view.random_next'), () => next && ctx.show(next));
 	random.disabled = next === null;
-	const more = button(first_icon('ellipsis', 'more-horizontal'), t('prayer.view.more'), (evt) =>
-		ctx.menu(subject, { x: evt.clientX, y: evt.clientY }),
-	);
-	more.addClass('journal-prayer-detail-more');
 }
 
 /** Text field with switch "To pass on" and "Save" for a new impression, then the last ones; returns the field. */

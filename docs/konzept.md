@@ -329,6 +329,9 @@ Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
   `- 🔄 YYYY-MM-DD Text` unter die vorhandenen Notizen (weitere Zeilen eingerückt) und als Zeile
   `- 🔄 [[prayer_anna|Gebet: Anna]] – <erste Zeile des Anliegens>: <Update>` im Abschnitt `prayer`
   des heutigen Tagebuchs.
+- **Abschluss-Notiz nachträglich (2026-12-07):** Eintrag „Add closing note …“ im Menü des Tabs
+  „Answered“: `- ✅`/`- 🗃️ YYYY-MM-DD Text` (Kennzeichen nach Zustand) unter die vorhandenen Notizen,
+  weitere Notizen dieser Art möglich; keine Tagebuch-Zeile.
 
 ## Diarium-Import
 
