@@ -1,4 +1,5 @@
 import { getIcon } from 'obsidian';
+import type { IconColor } from './menu_tooltips';
 
 /** First available icon of the candidates (names differ between Obsidian versions), else the last. */
 export function first_icon(...candidates: string[]): string {
@@ -27,6 +28,20 @@ const SECTION_ICONS: Record<string, string[]> = {
 /** Icon of a journal section (bar, timeline, calendar, search); own sections get a generic one. */
 export function section_icon(id: string): string {
 	return first_icon(...(SECTION_ICONS[id] ?? ['hash']));
+}
+
+/** Icon colors of the default journal sections (same as in `styles.css`); own sections: theme color. */
+const SECTION_COLORS: Record<string, IconColor> = {
+	dream: 'purple',
+	thoughts: 'yellow',
+	prayer: 'red',
+	bible: 'blue',
+	evening: 'orange',
+};
+
+/** Icon color of a journal section in menus; null = theme color. */
+export function section_color(id: string): IconColor | null {
+	return SECTION_COLORS[id] ?? null;
 }
 
 /** Icon of the "Bible reading" button. */

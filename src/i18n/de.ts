@@ -56,6 +56,7 @@ const de: Messages = {
 	'day.empty': 'Noch kein Eintrag. Wähle einen Abschnitt, um zu beginnen.',
 	'day.prev_entry': 'Vorheriger Eintrag',
 	'day.next_entry': 'Nächster Eintrag',
+	'day.insert_menu': 'Abschnitt einfügen',
 	'notice.create_failed': 'Tagebucheintrag konnte nicht angelegt werden.',
 	'settings.group.display': 'Anzeige',
 	'settings.date_format.name': 'Datumsformat',

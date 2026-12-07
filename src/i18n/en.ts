@@ -54,6 +54,7 @@ const en = {
 	'day.empty': 'No entry yet. Pick a section to start.',
 	'day.prev_entry': 'Previous entry',
 	'day.next_entry': 'Next entry',
+	'day.insert_menu': 'Insert section',
 	'notice.create_failed': 'Could not create the journal entry.',
 	'settings.group.display': 'Display',
 	'settings.date_format.name': 'Date format',

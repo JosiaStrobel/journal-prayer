@@ -99,7 +99,12 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
   gemeinsamen Kasten, Übersicht in einem eigenen gleicher Form,
   Symbol mit kleinem Pfeil nach links davor (zurück zur Übersicht). Texte (auch die Daten
   bei vorherigem/nächstem Eintrag) nur, wenn alles in eine Zeile passt, sonst nur Symbole; Name dann
-  per Hovern bzw. Gedrückthalten.
+  per Hovern bzw. Gedrückthalten. Passen auch die Symbole nicht in eine Zeile (Handy), werden die
+  Einfüge-Knöpfe zu einem Knopf „+“ zusammengefasst, der ein Menü mit farbigen Symbolen und Namen
+  öffnet (2026-12-07, Variante B).
+- Handy (2026-12-07): keine Leiste, sondern schwebende runde Symbol-Knöpfe über dem Text (fest über
+  Obsidians Navigationsleiste): Pfeile in den unteren Ecken, Übersicht und „+“ übereinander über dem
+  Pfeil zum nächsten Eintrag. Pfeile und Übersicht öffnen ohne Tastatur.
 
 ### Journal-Übersicht (Ansicht)
 

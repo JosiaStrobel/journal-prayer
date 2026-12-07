@@ -126,7 +126,7 @@
 	border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
 
-/* Icons only (labels do not fit in one line); still wrap on very narrow screens */
+/* Icons only (labels do not fit in one line) */
 .journal-prayer-bar.is-compact .journal-prayer-bar-label {
 	display: none;
 }
@@ -136,9 +136,75 @@
 	border-top: var(--border-width) solid var(--background-modifier-border);
 }
 
-/* Phone: the floating navbar overlays the editor, so keep the bar above it */
-.is-phone:is(.is-floating-nav, .auto-full-screen):not(.is-hidden-nav) .cm-panels-bottom:has(> .journal-prayer-bar) {
+/* Phone: the floating navbar overlays the editor, so keep the bar above it; always, also while the
+   navbar hides on scrolling, so the bar does not jump */
+.is-phone:is(.is-floating-nav, .auto-full-screen) .cm-panels-bottom:has(> .journal-prayer-bar) {
 	margin-bottom: calc(var(--navbar-bottom-offset) + var(--navbar-height) + var(--size-4-2));
+}
+
+/* Phone: no bar, floating round buttons over the text; arrows in the bottom corners, overview and "+"
+   stacked above "next" (no next entry: in its place) */
+.is-phone .cm-panels-bottom:has(> .journal-prayer-bar.is-floating) {
+	height: 0;
+	overflow: visible;
+	border: none;
+	background: none;
+}
+
+.is-phone .journal-prayer-bar.is-floating {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	grid-template-areas: ". . middle" "prev . next";
+	align-items: end;
+	gap: var(--size-4-3);
+	padding: 0 var(--size-4-4);
+	background: none;
+	border: none;
+	box-shadow: none;
+	/* Text between the buttons stays reachable */
+	pointer-events: none;
+}
+
+.is-phone .journal-prayer-bar.is-floating:not(:has(.is-next)) {
+	grid-template-areas: ". . ." "prev . middle";
+}
+
+.is-phone .journal-prayer-bar.is-floating .is-prev {
+	grid-area: prev;
+}
+
+.is-phone .journal-prayer-bar.is-floating .is-next {
+	grid-area: next;
+}
+
+.is-phone .journal-prayer-bar.is-floating .journal-prayer-bar-middle {
+	grid-area: middle;
+	flex-direction: column;
+	gap: var(--size-4-3);
+}
+
+.is-phone .journal-prayer-bar.is-floating .journal-prayer-bar-group {
+	padding: 0;
+	border: none;
+	background: none;
+}
+
+.is-phone .journal-prayer-bar.is-floating .journal-prayer-bar-button {
+	width: 44px;
+	height: 44px;
+	min-width: 0;
+	padding: 0;
+	justify-content: center;
+	border-radius: 50%;
+	/* Leather in the parchment style */
+	background-color: var(--leather, var(--interactive-normal));
+	box-shadow: var(--shadow-s);
+	color: var(--text-normal);
+	pointer-events: auto;
 }
 
 /* Hidden while the on-screen keyboard is open */
@@ -259,12 +325,22 @@
 	background-color: var(--background-secondary);
 }
 
-.journal-prayer-bar.is-compact .journal-prayer-bar-group {
-	flex-wrap: wrap;
-	min-width: 0;
+/* "+" menu instead of the insert buttons only while even the icons do not fit in one line */
+.journal-prayer-bar-group.is-insert-menu,
+.journal-prayer-bar.is-collapsed .journal-prayer-bar-group.is-insert {
+	display: none;
 }
 
-.journal-prayer-bar.is-compact .journal-prayer-bar-middle {
+.journal-prayer-bar.is-collapsed .journal-prayer-bar-group.is-insert-menu {
+	display: flex;
+}
+
+.journal-prayer-insert-menu-button .journal-prayer-bar-icon {
+	color: var(--text-accent);
+}
+
+/* Last resort on very narrow screens: wrap */
+.journal-prayer-bar.is-collapsed .journal-prayer-bar-middle {
 	flex-wrap: wrap;
 	min-width: 0;
 }
@@ -824,6 +900,14 @@
 
 .menu-item.journal-prayer-icon-orange .menu-item-icon {
 	color: var(--color-orange);
+}
+
+.menu-item.journal-prayer-icon-red .menu-item-icon {
+	color: var(--color-red);
+}
+
+.menu-item.journal-prayer-icon-cyan .menu-item-icon {
+	color: var(--color-cyan);
 }
 
 /* Journal overview */

@@ -54,9 +54,10 @@ function section_bar(journal: Journal): Extension {
 
 /** Panel with the buttons of the missing sections and the bible reading. */
 class SectionBar implements Panel {
-	readonly dom = createDiv({ cls: 'journal-prayer-bar' });
-	// Phones: at the bottom, where the thumb reaches and the floating view header does not cover it.
+	// Phones: at the bottom, where the thumb reaches and the floating view header does not cover it;
+	// no bar there, only floating icon buttons over the text, the insert buttons in the "+" menu.
 	readonly top = !Platform.isPhone;
+	readonly dom = createDiv({ cls: this.top ? 'journal-prayer-bar' : 'journal-prayer-bar is-floating is-compact is-collapsed' });
 
 	private readonly keyboard_observer: MutationObserver | null = null;
 	private readonly labels = Platform.isMobile ? new LongPressLabels(this.dom, BAR_LABEL_SELECTOR) : null;
@@ -67,7 +68,8 @@ class SectionBar implements Panel {
 		private readonly journal: Journal,
 	) {
 		this.render(view);
-		this.fit.watch(this.dom);
+		// Floating buttons have a fixed layout; only the bar at the top adapts to its width.
+		if (this.top) this.fit.watch(this.dom);
 		if (!this.top) {
 			// Obsidian mobile sets --keyboard-height inline on <html>; hide the bar while the keyboard is open.
 			this.keyboard_observer = new MutationObserver(() => this.sync_keyboard());

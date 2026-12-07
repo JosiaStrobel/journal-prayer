@@ -14,7 +14,7 @@ export function item_tooltip(item: MenuItem, text: string): void {
 }
 
 /** Theme colors for menu item icons (`styles.css`: `journal-prayer-icon-<color>`). */
-export type IconColor = 'blue' | 'purple' | 'green' | 'yellow' | 'orange';
+export type IconColor = 'blue' | 'purple' | 'green' | 'yellow' | 'orange' | 'red' | 'cyan';
 
 /** Color the icon of a menu item; without the item element it stays in the theme's color. */
 export function item_color(item: MenuItem, color: IconColor): void {
