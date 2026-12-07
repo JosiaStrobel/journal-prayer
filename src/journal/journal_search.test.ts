@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import type { JournalEntry } from './entry';
+import { find_marks, group_by_month, search_entries, type SearchFilter } from './journal_search';
+
+const ENTRIES: JournalEntry[] = [
+	{ date: '2026-01-05', sections: [{ id: 'thoughts', text: 'Spaziergang am Fluss' }], attachments: [] },
+	{
+		date: '2026-02-10',
+		sections: [
+			{ id: 'dream', text: 'Ein Haus am Meer' },
+			{ id: 'prayer', text: '✅ Erhört: Anna – Neue Arbeit\nDanke für das Haus' },
+		],
+		attachments: [],
+	},
+	{ date: '2025-12-24', sections: [{ id: 'thoughts', text: 'Weihnachten bei Müllers' }], attachments: [] },
+];
+
+const filter = (f: Partial<SearchFilter>): SearchFilter => ({ query: '', sections: [], from: null, to: null, ...f });
+const dates = (f: Partial<SearchFilter>): string[] => search_entries(ENTRIES, filter(f)).map((h) => h.entry.date);
+
+describe('find_marks', () => {
+	it('finds words case- and accent-insensitively and merges overlaps', () => {
+		expect(find_marks('Müller und MULLER', ['muller'])).toEqual([[0, 6], [11, 17]]);
+		expect(find_marks('abcdef', ['abc', 'cde'])).toEqual([[0, 5]]);
+	});
+
+	it('maps ranges back to decomposed text', () => {
+		const text = 'Cafe\u0301 au lait';
+		expect(find_marks(text, ['cafe'])).toEqual([[0, 5]]);
+	});
+});
+
+describe('search_entries', () => {
+	it('lists all entries newest first without a query', () => {
+		expect(dates({})).toEqual(['2026-02-10', '2026-01-05', '2025-12-24']);
+	});
+
+	it('needs every word, in any selected section', () => {
+		expect(dates({ query: 'haus anna' })).toEqual(['2026-02-10']);
+		expect(dates({ query: 'haus fluss' })).toEqual([]);
+		expect(dates({ query: 'mullers' })).toEqual(['2025-12-24']);
+	});
+
+	it('filters by section and date range', () => {
+		expect(dates({ query: 'haus', sections: ['dream'] })).toEqual(['2026-02-10']);
+		expect(dates({ query: 'anna', sections: ['dream'] })).toEqual([]);
+		expect(dates({ sections: ['thoughts'] })).toEqual(['2026-01-05', '2025-12-24']);
+		expect(dates({ from: '2026-01-01', to: '2026-01-31' })).toEqual(['2026-01-05']);
+	});
+
+	it('takes the snippet from the section with the most words', () => {
+		const [hit] = search_entries(ENTRIES, filter({ query: 'haus danke' }));
+		expect(hit!.snippet).toEqual({
+			section: 'prayer',
+			text: '✅ Erhört: Anna – Neue Arbeit Danke für das Haus',
+			marks: [[29, 34], [43, 47]],
+			cut_start: false,
+			cut_end: false,
+		});
+	});
+
+	it('cuts long text around the first match at word boundaries', () => {
+		const long = `${'wort '.repeat(30)}Treffer ${'ende '.repeat(40)}`.trim();
+		const entry: JournalEntry = { date: '2026-03-01', sections: [{ id: '', text: long }], attachments: [] };
+		const snippet = search_entries([entry], filter({ query: 'treffer' }))[0]!.snippet!;
+		expect(snippet.cut_start).toBe(true);
+		expect(snippet.cut_end).toBe(true);
+		expect(snippet.text.startsWith('wort')).toBe(true);
+		expect(snippet.text.endsWith('ende')).toBe(true);
+		const [s, e] = snippet.marks[0]!;
+		expect(snippet.text.slice(s, e)).toBe('Treffer');
+	});
+});
+
+describe('group_by_month', () => {
+	it('groups consecutive items by month', () => {
+		const groups = group_by_month(['2026-02-10', '2026-02-01', '2026-01-05'], (d) => d);
+		expect(groups).toEqual([
+			{ month: '2026-02', items: ['2026-02-10', '2026-02-01'] },
+			{ month: '2026-01', items: ['2026-01-05'] },
+		]);
+	});
+});

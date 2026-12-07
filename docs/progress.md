@@ -93,6 +93,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] Mobile: Knopfleiste im „Due“-Detail ausgeblendet, solange das Eindrucksfeld den Fokus hat (CSS `:has`) – Tablet getestet
   - [x] 16d Auch „Requests to ask about“ als aufklappbarer Bereich; Zustand beider Bereiche in `ask_tab.ts` (`schemaVersion` 2, übernimmt v1) – getestet
 - [x] Menü „⋯“ in der Tab-Leiste (`open_more_menu`): New prayer note, Add request, Expand/Collapse all („All“), Kachel-Layout („Due“); Knopfzeilen entfernt – Desktop getestet
+- Teilschritt 16 (Journal-Übersicht, laut Konzept; nicht zu verwechseln mit „Eindrücke weitergeben“ oben):
+  - [x] 16a `src/journal/entry.ts` (`parse_entry`: Klartext je Abschnitt, Anhänge, `entry_preview`, `attachment_kinds`), `src/journal/journal_search.ts` (`search_entries` mit Abschnitt/Zeitraum, Ausschnitt mit Markierungen, `group_by_month`), `fold`/`fold_indexed` nach `src/shared/fold.ts` (Tests)
+  - [ ] 16b Index im Vault (lazy, Cache nach `mtime`, Vault-Events)
+  - [ ] 16c Ansicht mit Timeline und Search, Befehl, Ribbon, i18n
+  - [ ] 16d Calendar und „An diesem Tag“
 
 ## Notizen zur Sitzung
 
@@ -122,4 +127,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 16a (Journal-Übersicht, Konzept abgestimmt 2026-12-07): reine Funktionen in `src/journal/` mit Tests. Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).
+Teilschritt 16b (Journal-Index im Vault, siehe Konzept „Journal-Übersicht“). Daneben weiterhin: In `josias_notes` `prayerLists` auf die Prayer-Mate-Reihenfolge setzen und die importierten Notizen committen. Danach Tablet-Test (Teilschritte 1, 3–6, 8, Gebetsübersicht mit Import).

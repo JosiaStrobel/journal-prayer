@@ -1,5 +1,7 @@
 /** Grouping of prayer subjects for the overview. */
 
+import { fold, query_words } from '../shared/fold';
+
 /** Group of subjects under one prayer list; `list` is empty for subjects without a list. */
 export interface ListGroup<T> {
 	list: string;
@@ -34,14 +36,9 @@ export function sort_answered<T>(items: readonly T[], date_of: (item: T) => stri
 	});
 }
 
-/** Lower case without diacritics, for searching (`Müller` → `muller`). */
-function fold(text: string): string {
-	return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
 /** True if every word of `query` occurs in one of the texts; an empty query matches all. */
 export function matches_query(texts: readonly string[], query: string): boolean {
-	const words = fold(query).split(/\s+/).filter((w) => w !== '');
+	const words = query_words(query);
 	const haystack = texts.map(fold);
 	return words.every((word) => haystack.some((text) => text.includes(word)));
 }
