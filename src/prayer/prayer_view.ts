@@ -2,6 +2,7 @@ import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent,
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { format_date } from '../shared/dates';
+import { audio_link, type VoiceNotesApi, voice_notes_api } from '../shared/voice_notes';
 import { ask_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
 import { type IconColor, item_color } from '../views/menu_tooltips';
@@ -9,7 +10,17 @@ import { on_press, type PressPoint } from '../views/press';
 import { AllTab } from './all_tab';
 import { AnsweredTab } from './answered_tab';
 import { ask_count, AskTab } from './ask_tab';
-import { type DueContext, is_open_today, load_grouped, render_detail, render_tiles, save_grouped } from './due_tab';
+import {
+	type DueContext,
+	is_open_today,
+	load_grouped,
+	RECORD_BUTTON_CLASS,
+	render_detail,
+	render_tiles,
+	save_grouped,
+	show_recording,
+} from './due_tab';
+import { append_voice_note } from './impressions';
 import { group_by_list } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
 import type { RequestActions } from './request_actions';
@@ -51,6 +62,8 @@ export class PrayerView extends ItemView {
 	private back_tab: Tab = 'due';
 	/** Unsaved impressions by note path; kept while the view is open. */
 	private readonly drafts = new Map<string, string>();
+	/** Subscription to start/end of recordings of voice-notes (renewed if voice-notes was reloaded). */
+	private recording_watch: { api: VoiceNotesApi; off: () => void } | null = null;
 	/** Notes whose switch "To pass on" is on; kept while the view is open. */
 	private readonly share_drafts = new Set<string>();
 	private impression_input: HTMLTextAreaElement | null = null;
@@ -107,6 +120,7 @@ export class PrayerView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.schedule_reload.cancel();
+		this.stop_watching_recording();
 	}
 
 	getState(): Record<string, unknown> {
@@ -187,6 +201,58 @@ export class PrayerView extends ItemView {
 		if (refocus) search.inputEl.focus();
 	}
 
+	/**
+	 * The API of voice-notes, subscribed to start/end of recordings to update the record buttons;
+	 * null if not available.
+	 */
+	private watch_recording(): VoiceNotesApi | null {
+		const api = voice_notes_api(this.app);
+		if (this.recording_watch?.api === api) return api;
+		this.stop_watching_recording();
+		if (api?.on_recording_change) {
+			const off = api.on_recording_change((on) => {
+				this.contentEl.querySelectorAll<HTMLElement>(`.${RECORD_BUTTON_CLASS}`).forEach((el) => show_recording(el, on));
+			});
+			this.recording_watch = { api, off };
+		}
+		return api;
+	}
+
+	/** End the subscription to voice-notes. */
+	private stop_watching_recording(): void {
+		this.recording_watch?.off();
+		this.recording_watch = null;
+	}
+
+	/** Record a voice note (voice-notes API); its text and audio link go into the impression field. */
+	private async record_impression(subject: Subject): Promise<void> {
+		const api = voice_notes_api(this.app);
+		if (!api) return;
+		const path = subject.file.path;
+		try {
+			await api.record({
+				on_text: (text, audio) => {
+					const link = audio ? audio_link(this.app, audio, path) : null;
+					this.append_draft(path, text, link);
+				},
+			});
+		} catch (error) {
+			console.error('journal-prayer: voice note failed', error);
+		}
+	}
+
+	/** Add a voice note to the unsaved impression of a note, in the field too if it is shown. */
+	private append_draft(path: string, text: string, link: string | null): void {
+		const draft = append_voice_note(this.drafts.get(path) ?? '', text, link);
+		if (draft !== '') this.drafts.set(path, draft);
+		const field = Array.from(this.contentEl.querySelectorAll<HTMLTextAreaElement>('textarea.journal-prayer-impression-input'))
+			.find((el) => el.dataset.subject === path);
+		if (!field) return;
+		field.value = draft;
+		// Lets the field update its "Save" button.
+		field.dispatchEvent(new Event('input'));
+	}
+
 	/** Tab "due": buttons, tabs and tiles of due and prayed subjects, or only the detail of one (returns its impression field). */
 	private render_due(el: HTMLElement): HTMLTextAreaElement | null {
 		const shown = this.subjects.filter((s) => s.due || s.prayed_today);
@@ -212,6 +278,8 @@ export class PrayerView extends ItemView {
 				if (on) this.share_drafts.add(subject.file.path);
 				else this.share_drafts.delete(subject.file.path);
 			},
+			record: this.watch_recording() ? (subject) => void this.record_impression(subject) : null,
+			recording: () => voice_notes_api(this.app)?.is_recording() ?? false,
 			save_impression: (subject, text, share) => this.actions.add_impression(subject.file, text, share),
 		};
 		// The detail stays while its note exists, even if it is no longer due (e.g. paused).

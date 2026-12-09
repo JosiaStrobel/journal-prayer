@@ -10,11 +10,12 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from '@codemirror/view';
-import { type App, editorInfoField, Platform, setIcon } from 'obsidian';
+import { type App, editorInfoField, Platform } from 'obsidian';
 import { t } from '../i18n';
 import { LongPressLabels } from '../views/long_press_labels';
 import { BIBLE_SECTION, type Journal } from './journal';
-import { can_record, record_at, VOICE_NOTE_SECTION } from './voice_note';
+import { can_record, is_recording, record_at, VOICE_NOTE_SECTION, watch_recording } from './voice_note';
+import { create_record_parts, show_recording } from '../views/record_button';
 import { find_sections, plan_append, plan_insert, type TextPos } from './sections';
 import { open_journal_view } from './journal_view';
 import { bible_reading_icon } from '../views/icons';
@@ -181,9 +182,12 @@ class SectionBar implements Panel {
 
 // ---------------------------------------------------------------- hints
 
+/** Unsubscribe from recording changes, per hint element with a record button. */
+const hint_unwatch = new WeakMap<HTMLElement, () => void>();
+
 /**
  * Grey hint text in the first line below an empty section heading; with `record` also a button that
- * starts a voice note of voice-notes at this place.
+ * starts a voice note of voice-notes at this place and shows while a recording runs.
  */
 class HintWidget extends WidgetType {
 	constructor(
@@ -201,12 +205,11 @@ class HintWidget extends WidgetType {
 		const el = createSpan({ cls: 'journal-prayer-hint', text: this.text });
 		const app = this.record;
 		if (!app) return el;
-		const button = el.createEl('button', {
-			cls: 'journal-prayer-hint-record',
-			attr: { 'aria-label': t('journal.voice_note_tooltip') },
-		});
-		setIcon(button.createSpan({ cls: 'journal-prayer-hint-record-icon' }), 'mic');
-		button.createSpan({ text: t('journal.voice_note') });
+		const button = el.createEl('button', { cls: 'journal-prayer-hint-record' });
+		create_record_parts(button);
+		const show = (on: boolean) => show_recording(button, on, t('journal.voice_note_tooltip'));
+		show(is_recording(app));
+		hint_unwatch.set(el, watch_recording(app, show));
 		// Keep the editor from moving the cursor or opening the keyboard on press.
 		button.addEventListener('mousedown', (evt) => evt.preventDefault());
 		button.addEventListener('click', (evt) => {
@@ -214,6 +217,11 @@ class HintWidget extends WidgetType {
 			record_at(app, view, view.posAtDOM(el));
 		});
 		return el;
+	}
+
+	destroy(dom: HTMLElement): void {
+		hint_unwatch.get(dom)?.();
+		hint_unwatch.delete(dom);
 	}
 
 	ignoreEvent(): boolean {

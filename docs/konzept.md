@@ -22,7 +22,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 | Plugin | Kopplung |
 |---|---|
 | MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
-| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Später evtl. kleine API in voice-notes, wenn auch ohne offenen Editor aufgenommen werden soll |
+| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von voice-notes (siehe „Eindruck als Sprachnotiz“) |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
 
 ## Tagebuch
@@ -312,6 +312,14 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   bei den Nachfragen (Text, Titel, Person). Karte: 💡, Text, Datum, Name; Tippen (Mobile)
   bzw. Gedrückthalten = Menü „Passed on“ (setzt `shared`), „Don't pass on“ (entfernt `share`),
   „Open note“. Felder werden in der Anzeige (Detail, `format.md`-Beispiele) nicht als Text gezeigt.
+- **Eindruck als Sprachnotiz (abgestimmt 2026-12-09):** Knopf „Record“ (Mikrofon) links neben
+  „Save“, nur wenn voice-notes aktiv ist und seine API (Version 1) anbietet. Über die kleine API
+  `app.plugins.getPlugin('voice-notes').api.record({ on_text })` (internes `app.plugins` mit
+  Rückfall: kein Knopf); erneutes Tippen beendet die Aufnahme. Während einer Aufnahme (auch von woanders gestartet) zeigt der Knopf rot „Stop“ mit pulsierendem Symbol (`on_recording_change`). Im Fenster von voice-notes nur
+  „Insert“ (kein Cursor, keine neue Notiz, keine Gedankenablage). Der Text kommt ins Eindrucksfeld
+  (unter schon getippten Text), die Audiodatei bei „Save“ und „Link“ als Link (kein Embed) in
+  derselben Zeile, z. B. `- 2026-12-09 Text [[Voice 2026-12-09.webm]]`, damit der Eintrag einzeilig
+  bleibt. Gespeichert wird erst mit „Save“ (Text vorher prüfbar).
 - **Alle:** jede Karte aufklappbar (Person, offene Anliegen, Nachfrage-Hinweise), standardmäßig
   eingeklappt; Tippen = auf-/zuklappen, Zustand nur solange die Ansicht offen ist; bei Suche
   aufgeklappt.

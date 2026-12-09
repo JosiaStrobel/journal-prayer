@@ -121,6 +121,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Handy: Abstand der schwebenden Knöpfe über `--phone-buttons-bottom` (Standard: über der Navigationsleiste); das Snippet `phone-navbar-no-search-new-tab.css` im Vault (ohne Suche und „+“) setzt sie, die Knöpfe liegen dann neben der schmaleren Leiste – Handy getestet
 - [x] Handy: Tippen in Tagesnotizen scrollte den Cursor aus dem Bild (Obsidians `margin-bottom: var(--safe-area-inset-bottom)` am unteren Panel enthält auf Android die Tastaturhöhe; `display: none` am Panel-Container machte CodeMirrors Scroll-Rand riesig): `margin-bottom: 0` am Container, bei offener Tastatur nur die Knöpfe ausgeblendet – Handy getestet
 - [x] Sprachnotiz im Tagesrückblick: Knopf „Record“ in der Hinweiszeile (`src/journal/voice_note.ts`, `src/shared/commands.ts`, `HintWidget` in `editor_extensions.ts`), startet `voice-notes:toggle-recording` an dieser Stelle – Desktop und Tablet getestet
+- [x] Sprachnotiz als Eindruck im „Due“-Detail: Knopf „Record“ neben „Save“ über die neue API von voice-notes (`src/shared/voice_notes.ts`, `append_voice_note` in `impressions.ts` mit Tests, `record_impression`/`append_draft` in `prayer_view.ts`), Audio als Link in der Zeile, `format.md` – Desktop getestet; Knopf zeigt laufende Aufnahme („Stop“, rot, pulsierend; `on_recording_change` der API, `src/views/record_button.ts`), ebenso im Tagesrückblick (`HintWidget` meldet sich an/ab) – Desktop getestet
 
 ## Notizen zur Sitzung
 
@@ -151,6 +152,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Snippets `phone-navbar-*.css` (Vault) nutzen Obsidians interne Klassen `.mobile-navbar-action-*` (Stand 1.15.1); ändern sie sich, ist die Leiste wieder vollständig und die Knöpfe liegen neben statt über ihr.
 
 - Knopf „Record“ im Tagesrückblick nutzt das interne `app.commands` (`executeCommandById`); fehlt es, erscheint kein Knopf.
+- Knopf „Record“ bei den Eindrücken nutzt das interne `app.plugins.getPlugin`; fehlt es, erscheint kein Knopf.
 
 ## Offen
 

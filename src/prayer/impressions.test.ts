@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { add_impression, impression_journal_line, mark_shared, parse_impressions, unmark_share } from './impressions';
+import { add_impression, append_voice_note, impression_journal_line, mark_shared, parse_impressions, unmark_share } from './impressions';
 import { add_request } from './request_edit';
 import { parse_requests } from './requests';
 
@@ -87,5 +87,20 @@ describe('passing impressions on', () => {
 		const moved = text.replace('## Impressions\n', '## Impressions\n- 2026-12-01 New\n');
 		expect(mark_shared(moved, entry.line, entry.raw, '2026-12-08')).toContain('- 2026-12-02 B [shared:: 2026-12-08]');
 		expect(mark_shared(text.replace('B [', 'X ['), entry.line, entry.raw, '2026-12-08')).toBeNull();
+	});
+});
+
+describe('append_voice_note', () => {
+	it('puts text and link on one line', () => {
+		expect(append_voice_note('', ' Hello ', '[[rec.webm]]')).toBe('Hello [[rec.webm]]');
+	});
+	it('adds below an earlier draft', () => {
+		expect(append_voice_note('Typed\n', 'Spoken', null)).toBe('Typed\nSpoken');
+	});
+	it('keeps only the link without text', () => {
+		expect(append_voice_note('', '', '[[rec.webm]]')).toBe('[[rec.webm]]');
+	});
+	it('changes nothing without text and link', () => {
+		expect(append_voice_note('Typed', '  ', null)).toBe('Typed');
 	});
 });

@@ -182,7 +182,8 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		`- \`## ${IMPRESSIONS_HEADING}\`: encouragements and impressions while praying, one line`,
 		'  `- YYYY-MM-DD text` each, newest at the end; the section is added at the end when missing.',
 		'  `[share:: open]` at the end: to pass on to the person (listed under "Ask"); once passed on',
-		'  it becomes `[shared:: YYYY-MM-DD]`.',
+		'  it becomes `[shared:: YYYY-MM-DD]`. A link to an audio file in the line is the voice note',
+		'  the text was transcribed from.',
 		'- If the person note is a MOC Tree folder note (`children`), the prayer note is listed there.',
 	];
 }

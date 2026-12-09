@@ -96,6 +96,17 @@ export function unmark_share(text: string, line: number, raw: string): string | 
 	return with_share_field(text, line, raw, '');
 }
 
+/**
+ * Draft of the impression field after a voice note: the text of the recording, then the audio link
+ * on the same line; below the earlier draft if there is one. Empty parts are left out.
+ */
+export function append_voice_note(draft: string, text: string, link: string | null): string {
+	const added = [text.trim(), link ?? ''].filter((part) => part !== '').join(' ');
+	if (added === '') return draft;
+	const before = draft.trimEnd();
+	return before === '' ? added : `${before}\n${added}`;
+}
+
 /** Journal line for an impression: `- 💡 <link> – <text>`. */
 export function impression_journal_line(link: string, impression: string): string {
 	return `- 💡 ${link} – ${impression.replace(/[\r\n]+/g, ' ').trim()}`;

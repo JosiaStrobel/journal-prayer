@@ -8,6 +8,7 @@ import { first_line, type PrayerRequest } from './requests';
 import { press_request, render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
 import { short_date } from '../views/date_text';
+import { create_record_parts, show_recording as show_record_state } from '../views/record_button';
 
 /** What the due tab needs from the overview. */
 export interface DueContext {
@@ -28,6 +29,10 @@ export interface DueContext {
 	/** Unsaved state of the switch "To pass on", kept across redraws. */
 	share_draft(subject: Subject): boolean;
 	set_share_draft(subject: Subject, on: boolean): void;
+	/** Record a voice note (voice-notes) whose text goes into the impression field; null if not available. */
+	record: ((subject: Subject) => void) | null;
+	/** True while voice-notes records. */
+	recording(): boolean;
 	/** Save an impression (prayer note and journal), marked to pass on if `share`; true if written. */
 	save_impression(subject: Subject, text: string, share: boolean): Promise<boolean>;
 }
@@ -171,6 +176,14 @@ function render_detail_bar(el: HTMLElement, subject: Subject, shown: readonly Su
 	random.disabled = next === null;
 }
 
+/** Class of the record buttons next to "Save", to update them when a recording starts or ends. */
+export const RECORD_BUTTON_CLASS = 'journal-prayer-impression-record';
+
+/** Show on a record button of the impressions whether a recording runs. */
+export function show_recording(button: HTMLElement, recording: boolean): void {
+	show_record_state(button, recording, t('prayer.view.impression_record_tooltip'));
+}
+
 /** Text field with switch "To pass on" and "Save" for a new impression, then the last ones; returns the field. */
 function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext): HTMLTextAreaElement {
 	const box = el.createDiv({ cls: 'journal-prayer-impressions' });
@@ -180,6 +193,8 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 		attr: { rows: '3', placeholder: t('prayer.view.impression_placeholder') },
 	});
 	input.value = ctx.draft(subject);
+	// Lets a voice note that finishes after a redraw find the current field.
+	input.dataset.subject = subject.file.path;
 	const row = box.createDiv({ cls: 'journal-prayer-due-bar' });
 	const share_box = row.createDiv({ cls: 'journal-prayer-share-switch' });
 	const share_label = share_box.createSpan({ text: t('prayer.view.to_pass_on') });
@@ -190,6 +205,13 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 	share_label.addEventListener('click', () => {
 		share.setValue(!share.getValue());
 	});
+	const record = ctx.record;
+	if (record) {
+		const button = row.createEl('button', { cls: RECORD_BUTTON_CLASS });
+		create_record_parts(button);
+		show_recording(button, ctx.recording());
+		button.addEventListener('click', () => record(subject));
+	}
 	const save = row.createEl('button', { cls: 'mod-cta', text: t('prayer.view.impression_save') });
 	const update = (): void => {
 		save.disabled = input.value.trim() === '';

@@ -1416,6 +1416,30 @@
 	margin-top: var(--size-4-2);
 }
 
+/* Impression field in the due detail: button to record a voice note (voice-notes) */
+.journal-prayer-impression-record {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	margin-inline-end: var(--size-4-2);
+}
+
+:is(.journal-prayer-impression-record, .journal-prayer-hint-record).is-recording {
+	color: var(--text-on-accent);
+	background-color: var(--color-red);
+}
+
+:is(.journal-prayer-impression-record, .journal-prayer-hint-record).is-recording .journal-prayer-hint-record-icon {
+	color: inherit;
+	animation: journal-prayer-recording-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes journal-prayer-recording-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+
 /* Hint line of the day review: button to record a voice note (voice-notes) */
 .journal-prayer-hint-record {
 	pointer-events: auto;
