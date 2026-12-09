@@ -16,6 +16,8 @@ export interface TextModalOptions {
 	optional: boolean;
 	/** Several lines: a text area, Enter = new line, Ctrl/Cmd+Enter = submit. */
 	multiline?: boolean;
+	/** Text the input starts with. */
+	value?: string;
 	/** With `multiline`: list editing (`• ` items, list buttons); the value comes back as Markdown. */
 	lists?: boolean;
 }
@@ -35,12 +37,14 @@ export class TextModal extends Modal {
 	}
 
 	onOpen(): void {
+		this.value = this.options.value ?? '';
 		this.containerEl.addClass('journal-prayer-top-modal');
 		this.setTitle(this.options.title);
 		const row = new Setting(this.contentEl);
 		if (this.options.multiline === true) {
 			row.addTextArea((area) => {
 				area.setPlaceholder(this.options.placeholder).onChange((value) => (this.value = value));
+				area.setValue(this.value);
 				area.inputEl.rows = 3;
 				area.inputEl.addClass('journal-prayer-modal-input');
 				if (this.options.lists === true) attach_list_editing(area.inputEl);
@@ -49,6 +53,7 @@ export class TextModal extends Modal {
 		} else {
 			row.addText((text) => {
 				text.setPlaceholder(this.options.placeholder).onChange((value) => (this.value = value));
+				text.setValue(this.value);
 				text.inputEl.addClass('journal-prayer-modal-input');
 				window.setTimeout(() => text.inputEl.focus(), 0);
 			});

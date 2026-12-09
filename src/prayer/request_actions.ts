@@ -223,7 +223,7 @@ export class RequestActions {
 	 * Change a prayer note line-wise; `edit` returns null if the request is gone or changed,
 	 * then nothing is written and a notice shown. True if the edit applied.
 	 */
-	private async write(
+	async write(
 		file: TFile,
 		edit: (text: string) => string | null,
 		changed_key: MessageKey = 'notice.request_changed',

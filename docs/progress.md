@@ -122,6 +122,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Handy: Tippen in Tagesnotizen scrollte den Cursor aus dem Bild (Obsidians `margin-bottom: var(--safe-area-inset-bottom)` am unteren Panel enthält auf Android die Tastaturhöhe; `display: none` am Panel-Container machte CodeMirrors Scroll-Rand riesig): `margin-bottom: 0` am Container, bei offener Tastatur nur die Knöpfe ausgeblendet – Handy getestet
 - [x] Sprachnotiz im Tagesrückblick: Knopf „Record“ in der Hinweiszeile (`src/journal/voice_note.ts`, `src/shared/commands.ts`, `HintWidget` in `editor_extensions.ts`), startet `voice-notes:toggle-recording` an dieser Stelle – Desktop und Tablet getestet
 - [x] Sprachnotiz als Eindruck im „Due“-Detail: Knopf „Record“ neben „Save“ über die neue API von voice-notes (`src/shared/voice_notes.ts`, `append_voice_note` in `impressions.ts` mit Tests, `record_impression`/`append_draft` in `prayer_view.ts`), Audio als Link in der Zeile, `format.md` – Desktop getestet; Knopf zeigt laufende Aufnahme („Stop“, rot, pulsierend; `on_recording_change` der API, `src/views/record_button.ts`), ebenso im Tagesrückblick (`HintWidget` meldet sich an/ab) – Desktop getestet
+- [x] Eindrücke im Detail: Menü (To pass on/Passed on/Don't pass on, Edit …, Delete, Open note; `impression_menu.ts`, `edit_impression`/`delete_impression`/`mark_share` mit Tests), Links anklickbar, Audio-Links als Abspielknopf (`impression_text.ts` mit Tests, `src/views/audio_button.ts`), `src/views/confirm_modal.ts` – Desktop getestet
+- [x] Eindrücke teilen (beide Menüs): Share …, WhatsApp, Copy text, am Desktop „Show audio in system explorer“ (`impression_share.ts`, `share_text`/`audio_targets` mit Tests) – getestet
+- [x] „Share audio …“ (nur wenn `navigator.canShare` Dateien annimmt; Desktop und Android: nicht vorhanden), „Open audio in default app“ – Desktop und Handy getestet; „Copy audio path“ (Desktop, absolut) bzw. „Copy audio file name“ (mobil), „Show audio in system explorer“ nur Desktop (`audio_mime` mit Tests) – getestet
 
 ## Notizen zur Sitzung
 
@@ -153,6 +156,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - Knopf „Record“ im Tagesrückblick nutzt das interne `app.commands` (`executeCommandById`); fehlt es, erscheint kein Knopf.
 - Knopf „Record“ bei den Eindrücken nutzt das interne `app.plugins.getPlugin`; fehlt es, erscheint kein Knopf.
+- „Show audio in system explorer“ und „Open audio in default app“ nutzen die internen `app.showInFolder`/`app.openWithDefaultApp` (Stand 1.15.1); fehlen sie, gibt es den Eintrag nicht.
 
 ## Offen
 

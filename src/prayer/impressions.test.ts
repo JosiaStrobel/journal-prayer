@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { add_impression, append_voice_note, impression_journal_line, mark_shared, parse_impressions, unmark_share } from './impressions';
+import {
+	add_impression,
+	append_voice_note,
+	delete_impression,
+	edit_impression,
+	impression_journal_line,
+	mark_share,
+	mark_shared,
+	parse_impressions,
+	unmark_share,
+} from './impressions';
 import { add_request } from './request_edit';
 import { parse_requests } from './requests';
 
@@ -102,5 +112,37 @@ describe('append_voice_note', () => {
 	});
 	it('changes nothing without text and link', () => {
 		expect(append_voice_note('Typed', '  ', null)).toBe('Typed');
+	});
+});
+
+const WITH = '# Anna\n\n## Impressions\n\n* 2026-12-05 Hope [[rec.webm]] [share:: open]\r\n- 2026-12-06 Peace\n';
+
+describe('edit_impression', () => {
+	it('keeps bullet, date, audio link and fields', () => {
+		const lines = WITH.split('\n');
+		expect(edit_impression(WITH, 4, lines[4]!.replace(/\r$/, ''), 'New\ntext')).toBe(
+			'# Anna\n\n## Impressions\n\n* 2026-12-05 New text [[rec.webm]] [share:: open]\r\n- 2026-12-06 Peace\n',
+		);
+	});
+	it('refuses an empty text or a changed entry', () => {
+		expect(edit_impression(WITH, 5, '- 2026-12-06 Peace', ' ')).toBeNull();
+		expect(edit_impression(WITH, 5, '- 2026-12-06 Other', 'X')).toBeNull();
+	});
+});
+
+describe('delete_impression', () => {
+	it('removes only the entry', () => {
+		expect(delete_impression(WITH, 5, '- 2026-12-06 Peace')).toBe(
+			'# Anna\n\n## Impressions\n\n* 2026-12-05 Hope [[rec.webm]] [share:: open]\r\n',
+		);
+	});
+	it('returns null when the entry is gone', () => {
+		expect(delete_impression(WITH, 5, '- 2026-12-06 Other')).toBeNull();
+	});
+});
+
+describe('mark_share', () => {
+	it('adds the open field', () => {
+		expect(mark_share(WITH, 5, '- 2026-12-06 Peace')).toBe(WITH.replace('Peace\n', 'Peace [share:: open]\n'));
 	});
 });

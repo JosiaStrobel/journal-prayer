@@ -1,8 +1,10 @@
-import { type App, Platform, setIcon, setTooltip, ToggleComponent } from 'obsidian';
+import { type App, Keymap, Platform, setIcon, setTooltip, ToggleComponent } from 'obsidian';
 import { t } from '../i18n';
 import { ask_icon, first_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
+import type { AudioPlayer } from '../views/audio_button';
 import type { Impression } from './impressions';
+import { text_parts } from './impression_text';
 import { type ListGroup, pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
 import { press_request, render_person, render_text_more, state_text } from './subject_parts';
@@ -23,6 +25,10 @@ export interface DueContext {
 	menu(subject: Subject, at: PressPoint, requests: boolean): void;
 	/** Menu of one request. */
 	request_menu(subject: Subject, request: PrayerRequest, at: PressPoint): void;
+	/** Menu of one impression. */
+	impression_menu(subject: Subject, impression: Impression, at: PressPoint): void;
+	/** Plays voice notes linked in impressions. */
+	player: AudioPlayer;
 	/** Unsaved impression text of a subject, kept across redraws. */
 	draft(subject: Subject): string;
 	set_draft(subject: Subject, text: string): void;
@@ -241,11 +247,38 @@ function render_impressions(el: HTMLElement, subject: Subject, ctx: DueContext):
 		const item = box.createDiv({ cls: 'journal-prayer-impression' });
 		const date = impression.date ? short_date(impression.date) : '';
 		if (date) item.createSpan({ cls: 'journal-prayer-impression-date', text: `${date} · ` });
-		item.createSpan({ text: impression.text });
+		render_impression_text(item.createSpan(), impression.text, subject, ctx);
 		const mark = share_mark(impression);
 		if (mark) item.createSpan({ cls: 'journal-prayer-impression-date', text: ` · ${mark}` });
+		const menu = (at: PressPoint): void => ctx.impression_menu(subject, impression, at);
+		on_press(item, menu, menu);
 	}
 	return input;
+}
+
+/** Impression text with clickable links; linked audio files as play buttons. */
+function render_impression_text(el: HTMLElement, text: string, subject: Subject, ctx: DueContext): void {
+	const source = subject.file.path;
+	for (const part of text_parts(text)) {
+		if (part.kind === 'text') {
+			el.appendText(part.text);
+			continue;
+		}
+		const file = ctx.app.metadataCache.getFirstLinkpathDest(part.target, source);
+		if (part.audio && file) {
+			ctx.player.button(el, ctx.app.vault.getResourcePath(file), file.basename);
+			continue;
+		}
+		const link = el.createEl('a', { cls: 'internal-link', text: part.label, href: '#' });
+		link.toggleClass('is-unresolved', file === null);
+		// Keep the press of the entry (menu) from starting.
+		link.addEventListener('pointerdown', (evt) => evt.stopPropagation());
+		link.addEventListener('click', (evt) => {
+			evt.preventDefault();
+			evt.stopPropagation();
+			void ctx.app.workspace.openLinkText(part.target, source, Keymap.isModEvent(evt) || 'tab');
+		});
+	}
 }
 
 /** "to pass on" or "passed on <date>"; empty if not marked. */

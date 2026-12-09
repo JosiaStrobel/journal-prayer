@@ -1,5 +1,6 @@
 import { append_to_section, find_sections } from '../journal/sections';
 import type { SectionDef } from '../settings';
+import { split_audio_links } from './impression_text';
 
 /** Heading of the impressions section in a prayer note (a name the plugin reads: English). */
 export const IMPRESSIONS_HEADING = 'Impressions';
@@ -94,6 +95,37 @@ export function mark_shared(text: string, line: number, raw: string, date: strin
 /** Remove the share fields of an entry (not to pass on). Null if not found. */
 export function unmark_share(text: string, line: number, raw: string): string | null {
 	return with_share_field(text, line, raw, '');
+}
+
+/** Mark an entry to pass on (`[share:: open]`, replaces `[shared:: …]`). Null if not found. */
+export function mark_share(text: string, line: number, raw: string): string | null {
+	return with_share_field(text, line, raw, SHARE_OPEN);
+}
+
+/**
+ * Replace the text of an entry; bullet, indentation, date, audio links and share fields stay.
+ * Null if the entry is not found or the new text is empty.
+ */
+export function edit_impression(text: string, line: number, raw: string, impression: string): string | null {
+	const body = impression.replace(/[\r\n]+/g, ' ').trim();
+	const lines = text.split('\n');
+	const entry = find_impression(lines, line, raw);
+	if (!entry || body === '') return null;
+	const cr = lines[entry.line]!.endsWith('\r') ? '\r' : '';
+	const head = /^([-*+][ \t]+)/.exec(entry.raw)![1]!;
+	const fields = entry.raw.match(SHARE_FIELDS)?.map((f) => f.trim()) ?? [];
+	const parts = [entry.date ?? '', body, ...split_audio_links(entry.text).links, ...fields].filter((p) => p !== '');
+	lines[entry.line] = head + parts.join(' ') + cr;
+	return lines.join('\n');
+}
+
+/** Remove an entry. Null if not found. */
+export function delete_impression(text: string, line: number, raw: string): string | null {
+	const lines = text.split('\n');
+	const entry = find_impression(lines, line, raw);
+	if (!entry) return null;
+	lines.splice(entry.line, 1);
+	return lines.join('\n');
 }
 
 /**

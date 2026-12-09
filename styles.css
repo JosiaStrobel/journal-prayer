@@ -956,6 +956,23 @@
 	color: var(--text-muted);
 }
 
+.journal-prayer-impression {
+	cursor: pointer;
+}
+
+/* Play button of a voice note linked in an impression */
+.journal-prayer-audio-button {
+	display: inline-flex;
+	vertical-align: middle;
+	padding: var(--size-2-1) var(--size-2-3);
+	color: var(--color-orange);
+}
+
+.journal-prayer-audio-button.is-playing {
+	color: var(--text-on-accent);
+	background-color: var(--color-orange);
+}
+
 .journal-prayer-impression-date {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);

@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import type { Impression } from './impressions';
+import { add_share_items } from './impression_share';
 import { matches_query } from './overview';
 import type { RequestActions } from './request_actions';
 import type { Subject } from './subjects';
@@ -57,6 +58,7 @@ export class ShareCards {
 			add_menu_item(menu, t('prayer.view.passed_on'), 'check-circle-2', 'green', () => void this.actions.impression_passed_on(subject.file, impression));
 			add_menu_item(menu, t('prayer.view.dont_pass_on'), 'circle-slash', null, () => void this.actions.impression_unmark(subject.file, impression));
 			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, impression.line));
+			add_share_items(menu, this.app, subject.file, impression);
 			menu.showAtPosition(at);
 		};
 		on_press(

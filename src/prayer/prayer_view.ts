@@ -20,7 +20,9 @@ import {
 	save_grouped,
 	show_recording,
 } from './due_tab';
+import { AudioPlayer } from '../views/audio_button';
 import { append_voice_note } from './impressions';
+import { show_impression_menu } from './impression_menu';
 import { group_by_list } from './overview';
 import type { PrayerLogStore } from './prayer_log_store';
 import type { RequestActions } from './request_actions';
@@ -62,6 +64,8 @@ export class PrayerView extends ItemView {
 	private back_tab: Tab = 'due';
 	/** Unsaved impressions by note path; kept while the view is open. */
 	private readonly drafts = new Map<string, string>();
+	/** Plays voice notes linked in impressions. */
+	private readonly player = new AudioPlayer();
 	/** Subscription to start/end of recordings of voice-notes (renewed if voice-notes was reloaded). */
 	private recording_watch: { api: VoiceNotesApi; off: () => void } | null = null;
 	/** Notes whose switch "To pass on" is on; kept while the view is open. */
@@ -121,6 +125,7 @@ export class PrayerView extends ItemView {
 	async onClose(): Promise<void> {
 		this.schedule_reload.cancel();
 		this.stop_watching_recording();
+		this.player.stop();
 	}
 
 	getState(): Record<string, unknown> {
@@ -268,6 +273,8 @@ export class PrayerView extends ItemView {
 			toggle: (subject) => void this.toggle(subject),
 			menu: (subject, at, requests) => void this.menus.show(subject, at, undefined, requests),
 			request_menu: (subject, request, at) => this.actions.show_request_menu(subject.file, request, at, () => {}),
+			impression_menu: (subject, impression, at) => show_impression_menu(this.app, this.actions, subject.file, impression, at),
+			player: this.player,
 			draft: (subject) => this.drafts.get(subject.file.path) ?? '',
 			set_draft: (subject, text) => {
 				if (text === '') this.drafts.delete(subject.file.path);

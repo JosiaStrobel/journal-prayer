@@ -320,6 +320,25 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   (unter schon getippten Text), die Audiodatei bei „Save“ und „Link“ als Link (kein Embed) in
   derselben Zeile, z. B. `- 2026-12-09 Text [[Voice 2026-12-09.webm]]`, damit der Eintrag einzeilig
   bleibt. Gespeichert wird erst mit „Save“ (Text vorher prüfbar).
+- **Menü und Links der Eindrücke (abgestimmt 2026-12-09):** Tippen, Gedrückthalten oder Rechtsklick
+  auf einen Eindruck im Detail öffnet ein Menü: „To pass on“ (nicht markiert) bzw. „Passed on“ und
+  „Don't pass on“ (markiert), „Edit …“ (Text im Dialog; Aufzählungszeichen, Datum, Audio-Links und
+  Felder bleiben), „Delete“ (mit Rückfrage), „Open note“ (an der Zeile). Edit und Delete ändern nur
+  die Gebets-Notiz, die 💡-Zeile im Tagebuch bleibt. Links im Text sind anklickbar (neuer Tab);
+  verlinkte Audiodateien erscheinen als Knopf ▶/⏸ und spielen direkt im Detail (eine zur Zeit,
+  stoppt beim Schließen der Ansicht). Tippen auf Link oder Knopf öffnet nicht das Menü.
+- **Eindrücke teilen (abgestimmt 2026-12-09):** in beiden Menüs (Detail und „Ask“) unter einem
+  Trennstrich: „Share …“ (Teilen-Menü des Systems, `navigator.share`, nur wenn vorhanden),
+  „WhatsApp“ (öffnet `https://wa.me/?text=…` auf Klick, das Plugin selbst greift nicht aufs Netz
+  zu), „Copy text“. Nur Text: ohne Datum, Felder und Audio-Links, andere Links als ihr Anzeigetext.
+  Kein automatisches „Passed on“. Mit Audio-Link zusätzlich „Share audio …“ (Datei über das
+  Teilen-Menü, nur wenn `navigator.canShare` Dateien dieses Typs annimmt; in Obsidian 1.15.1 weder
+  am Linux-Desktop noch auf Android, dort fehlt `navigator.share` und Capacitor hat kein
+  Share-Plugin), „Open audio in default app“ (internes `app.openWithDefaultApp`, Desktop und
+  Android; von der Audio-App aus teilbar), am Desktop „Show audio in system explorer“ (internes
+  `app.showInFolder`; auf Android vorhanden, tut aber nichts) und „Copy audio path“ (absoluter Pfad,
+  `adapter.getFullPath`), mobil stattdessen „Copy audio file name“ (Dateimanager suchen nach Namen).
+  Interne APIs mit Rückfall: kein Eintrag.
 - **Alle:** jede Karte aufklappbar (Person, offene Anliegen, Nachfrage-Hinweise), standardmäßig
   eingeklappt; Tippen = auf-/zuklappen, Zustand nur solange die Ansicht offen ist; bei Suche
   aufgeklappt.
