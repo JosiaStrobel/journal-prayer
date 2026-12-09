@@ -28,5 +28,7 @@ describe('prayer_note_text', () => {
 	it('leaves out subject and list for a topic without list', () => {
 		const text = prayer_note_text({ title: 'Gemeinde', subject: null, list: '', cycle: '1w' });
 		expect(text).toBe('---\ntitle: Gemeinde\naliases:\n  - Gemeinde\nprayer-schema: 1\nprayer-cycle: 1w\n---\n');
+		const round = prayer_note_text({ title: 'Gemeinde', subject: null, list: '', cycle: '' });
+		expect(round).toBe('---\ntitle: Gemeinde\naliases:\n  - Gemeinde\nprayer-schema: 1\n---\n');
 	});
 });

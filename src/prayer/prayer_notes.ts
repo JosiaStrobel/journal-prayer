@@ -37,7 +37,6 @@ export function ask_new_prayer_note(app: App, settings: PluginSettings, person: 
 	new NewPrayerModal(
 		app,
 		settings.prayerLists,
-		settings.prayerCycle,
 		person,
 		person_filter(settings),
 		(input) => void create_prayer_note(app, settings, input),

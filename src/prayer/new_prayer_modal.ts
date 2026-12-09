@@ -26,7 +26,6 @@ export class NewPrayerModal extends Modal {
 	constructor(
 		app: App,
 		private readonly lists: readonly string[],
-		default_cycle: string,
 		person: TFile | null,
 		private readonly person_filter: PersonFilter,
 		private readonly on_done: (input: NewPrayerInput) => void,
@@ -35,7 +34,7 @@ export class NewPrayerModal extends Modal {
 		this.person = person;
 		this.name = person ? note_title(app, person) : '';
 		this.list = lists[0] ?? '';
-		this.cycle = default_cycle;
+		this.cycle = '';
 	}
 
 	onOpen(): void {
@@ -63,7 +62,7 @@ export class NewPrayerModal extends Modal {
 			},
 		);
 		add_list_field(this.contentEl, this.lists, this.list, (value) => (this.list = value));
-		add_cycle_field(this.contentEl, this.cycle, null, (value) => (this.cycle = value));
+		add_cycle_field(this.contentEl, this.cycle, (value) => (this.cycle = value));
 
 		new Setting(this.contentEl).addButton((button) =>
 			button
@@ -86,11 +85,11 @@ export class NewPrayerModal extends Modal {
 		if (this.submitted) return;
 		const name = this.name.trim();
 		if (name === '' || /[\r\n]/.test(name)) return this.show_error(t('prayer.new.name_required'));
-		const cycle = parse_cycle(this.cycle);
-		if (!cycle) return this.show_error(t('prayer.new.cycle_invalid'));
+		const cycle = this.cycle.trim() === '' ? null : parse_cycle(this.cycle);
+		if (this.cycle.trim() !== '' && !cycle) return this.show_error(t('prayer.new.cycle_invalid'));
 		this.submitted = true;
 		this.close();
-		this.on_done({ name, person: this.person_field?.file ?? null, list: this.list, cycle: format_cycle(cycle) });
+		this.on_done({ name, person: this.person_field?.file ?? null, list: this.list, cycle: cycle ? format_cycle(cycle) : '' });
 	}
 
 	/** Show a validation message below the inputs. */

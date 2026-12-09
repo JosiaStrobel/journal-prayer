@@ -6,12 +6,13 @@ import type { LinkedPerson, Subject } from './subjects';
 import { first_line, type PrayerRequest } from './requests';
 import { short_date } from '../views/date_text';
 
-/** Short state: prayed today, paused, due, or the next due date. */
+/** Short state: prayed today, paused, open, next due date (own cycle) or last prayer (round). */
 export function state_text(subject: Subject): string {
 	if (subject.prayed_today) return t('prayer.view.prayed_today');
 	if (subject.paused) return t('prayer.view.paused');
 	if (subject.due) return t('prayer.view.due_now');
-	return subject.next ? short_date(subject.next) : '';
+	if (subject.next) return short_date(subject.next);
+	return subject.latest ? t('prayer.view.prayed_on', { date: short_date(subject.latest) }) : '';
 }
 
 /** Linked person; tap opens the person's note, hold runs `hold`. Presses stay away from the card. */

@@ -158,10 +158,19 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Knopf „Record“ bei den Eindrücken nutzt das interne `app.plugins.getPlugin`; fehlt es, erscheint kein Knopf.
 - „Show audio in system explorer“ und „Open audio in default app“ nutzen die internen `app.showInFolder`/`app.openWithDefaultApp` (Stand 1.15.1); fehlen sie, gibt es den Eintrag nicht.
 
+- Teilschritt 18 (Runden und Verblassen, abgestimmt 2026-12-09, siehe Konzept):
+  - [x] 18a `src/prayer/rounds.ts` (`round_state`, `fade_days`, `fade_level`) und `days_between` in `src/shared/dates.ts`, mit Tests (in Obsidian erst ab 18c sichtbar)
+  - [x] 18b `Subject` mit `cycle: Cycle | null`, `latest`, `round`, `fade` (`apply_rounds` in `subjects.ts`); Einstellung `prayerCycle` entfernt (`schemaVersion` 2), neu `showRoundAge`; Zyklus-Feld „Round (default)“ (leer = kein `prayer-cycle`, auch beim Anlegen); Status in „All“: „Gebetet <Datum>“ statt nächstem Termin; `format.md` – in Obsidian noch nicht getestet
+  - [x] 18c Tab „Open“ (id `due` bleibt), neuer Tab „Prayed“ (am längsten her zuerst, Verblassen per `is-fade-0…3`), „Random next“ immer aus „Open“, „Back“ zum Tab der Kacheln, Hinweise bei leeren Tabs, Dauer der Runde unter der Listen-Überschrift (`round_age`); Farben des Verblassens am Desktop abgestimmt (kräftiger, Rand nah an der Füllung, Dark Mode stärker) – übrige Testschritte offen
+  - [ ] 18d Test auf Tablet und Handy
+
 ## Offen
+
+- `src/prayer/prayer_view.ts` hat ~490 Zeilen (Richtwert 200–300): bei Gelegenheit aufteilen (z. B. Tab-Leiste und „Open“/„Prayed“ in eigene Module).
+- Echter Vault: „Gebet“-Notizen mit `prayer-cycle` (eine mit `1d`, eine mit `1w`) laufen weiter nach Zyklus statt in der Runde; bei Bedarf im Bearbeiten-Fenster auf „Round (default)“ stellen.
 
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt
 
-Keine offenen Aufgaben. Mögliche Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
+Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

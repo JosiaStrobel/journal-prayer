@@ -52,13 +52,12 @@ describe('render_format', () => {
 		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);
 	});
 
-	it('follows folders, sections, lists and cycle from the settings', () => {
+	it('follows folders, sections and lists from the settings', () => {
 		const settings = parse_settings({
 			journalFolder: 'Tagebuch',
 			prayerFolder: 'Gebet',
 			prayerLogFolder: 'Gebet-Log',
 			prayerLists: ['A|B'],
-			prayerCycle: 'mon, thu',
 			sections: [{ id: 'notes', heading: 'Notizen', hint: 'x | y' }],
 		});
 		const custom = render_format(settings);
@@ -66,7 +65,6 @@ describe('render_format', () => {
 		expect(custom).toContain('`Gebet/prayer_<name>.md`');
 		expect(custom).toContain('`Gebet-Log/<device>.md`');
 		expect(custom).toContain('`A\\|B`');
-		expect(custom).toContain('default `mon, thu`');
 		expect(custom).toContain('| `notes` | `Notizen` | x \\| y |');
 		// Without `bible` and `prayer` sections the plugin writes no such lines.
 		expect(custom).not.toContain('Gelesen');

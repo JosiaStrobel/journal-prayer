@@ -2,6 +2,7 @@ import { type App, normalizePath, type TFile } from 'obsidian';
 import type { PluginSettings } from '../settings';
 import { type Cycle, parse_cycle } from './cycle';
 import { is_due, next_due } from './due';
+import { fade_days, fade_level, round_state, type RoundState } from './rounds';
 import { type Impression, parse_impressions } from './impressions';
 import { note_title, prayer_name } from './note_suggest';
 import { PRAYER_SCHEMA_VERSION } from './prayer_note';
@@ -14,7 +15,8 @@ export interface Subject {
 	title: string;
 	/** Prayer list, empty if none. */
 	list: string;
-	cycle: Cycle;
+	/** Own cycle from `prayer-cycle`, or null: the subject takes part in the round of its list. */
+	cycle: Cycle | null;
 	/** All requests of the note. */
 	requests: PrayerRequest[];
 	/** Requests prayed for: open, with text, deadline not passed. */
@@ -23,15 +25,21 @@ export interface Subject {
 	asks: PrayerRequest[];
 	/** Last prayer before today, or null. */
 	last: string | null;
+	/** Last prayer including today, or null. */
+	latest: string | null;
 	prayed_today: boolean;
 	/** Paused by `prayer-paused: true` in the note. */
 	note_paused: boolean;
 	/** Paused by the note itself or its list; never due. */
 	paused: boolean;
-	/** Due today (before praying today); false while paused. */
+	/** Shown in "Open": still open in its round, or due by its own cycle and not prayed today; false while paused. */
 	due: boolean;
-	/** Next due date after the last prayer (today counts if prayed today); null = due now. */
+	/** Own cycle only: next due date after the last prayer (today counts); null = due now or rounds. */
 	next: string | null;
+	/** Round of the list (shared by its members); null with an own cycle or while paused. */
+	round: RoundState | null;
+	/** Fade level of the tile in "Prayed", 0 = just prayed (see `rounds.ts`). */
+	fade: number;
 	/** Linked person (`prayer-subject`), or null for topics. */
 	person: LinkedPerson | null;
 	/** Entries of the impressions section, in note order. */
@@ -71,7 +79,6 @@ export async function load_subjects(
 ): Promise<Subject[]> {
 	const folder = `${normalizePath(settings.prayerFolder)}/`;
 	const prayers = await log.prayers();
-	const fallback = parse_cycle(settings.prayerCycle) ?? { kind: 'interval', count: 1, unit: 'w' };
 	const result: Subject[] = [];
 	for (const file of app.vault.getMarkdownFiles()) {
 		if (!file.path.startsWith(folder)) continue;
@@ -79,11 +86,12 @@ export async function load_subjects(
 		const schema = front?.['prayer-schema'];
 		if (typeof schema !== 'number' || schema > PRAYER_SCHEMA_VERSION) continue;
 		const list = typeof front?.['prayer-list'] === 'string' ? front['prayer-list'].trim() : '';
-		const cycle = parse_cycle(front?.['prayer-cycle']) ?? fallback;
+		const cycle = parse_cycle(front?.['prayer-cycle']);
 		const dates = prayers.get(file.path) ?? [];
 		const before = dates.filter((d) => d < today).sort();
 		const last = before[before.length - 1] ?? null;
 		const prayed_today = dates.includes(today);
+		const latest = prayed_today ? today : last;
 		const note_paused = front?.['prayer-paused'] === true;
 		const paused = note_paused || (list !== '' && settings.pausedLists.includes(list));
 		const lines = (await app.vault.cachedRead(file)).split('\n');
@@ -97,14 +105,34 @@ export async function load_subjects(
 			open: requests.filter((r) => is_active(r, today)),
 			asks: requests.filter((r) => needs_ask(r, today)),
 			last,
+			latest,
 			prayed_today,
 			note_paused,
 			paused,
-			due: !paused && is_due(cycle, last, today),
-			next: next_due(cycle, prayed_today ? today : last),
+			due: !paused && cycle !== null && is_due(cycle, last, today) && !prayed_today,
+			next: cycle ? next_due(cycle, latest) : null,
+			round: null,
+			fade: 0,
 			person: linked_person(app, file, front),
 			impressions: parse_impressions(lines),
 		});
 	}
+	apply_rounds(result, prayers, today);
 	return result.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/** Set round state, "Open" and fade level per list from the prayer dates (see `rounds.ts`). */
+function apply_rounds(subjects: Subject[], prayers: ReadonlyMap<string, readonly string[]>, today: string): void {
+	const lists = new Map<string, Subject[]>();
+	for (const s of subjects) lists.set(s.list, [...(lists.get(s.list) ?? []), s]);
+	for (const members of lists.values()) {
+		const in_round = members.filter((s) => s.cycle === null && !s.paused);
+		const round = round_state(in_round.map((s) => ({ key: s.file.path, dates: prayers.get(s.file.path) ?? [] })), today);
+		const duration = fade_days(round.previous_days);
+		for (const s of members) s.fade = fade_level(s.latest, today, duration);
+		for (const s of in_round) {
+			s.round = round;
+			s.due = !round.done.has(s.file.path);
+		}
+	}
 }

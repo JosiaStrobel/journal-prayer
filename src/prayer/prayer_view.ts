@@ -1,9 +1,9 @@
 import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
-import { format_date } from '../shared/dates';
+import { days_between, format_date } from '../shared/dates';
 import { audio_link, type VoiceNotesApi, voice_notes_api } from '../shared/voice_notes';
-import { ask_icon } from '../views/icons';
+import { ask_icon, first_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
 import { type IconColor, item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
@@ -23,7 +23,8 @@ import {
 import { AudioPlayer } from '../views/audio_button';
 import { append_voice_note } from './impressions';
 import { show_impression_menu } from './impression_menu';
-import { group_by_list } from './overview';
+import { group_by_list, type ListGroup } from './overview';
+import { round_age } from './rounds';
 import type { PrayerLogStore } from './prayer_log_store';
 import type { RequestActions } from './request_actions';
 import { ask_add_request } from './prayer_note_pick';
@@ -39,9 +40,17 @@ export function prayer_icon(): string {
 	return ['heart-handshake', 'hand-heart', 'heart'].find((name) => getIcon(name) !== null) ?? 'heart';
 }
 
-type Tab = 'due' | 'all' | 'ask' | 'answered';
+/** Tabs; `due` is shown as "Open" (id kept for the stored view state). */
+type Tab = 'due' | 'prayed' | 'all' | 'ask' | 'answered';
 
-const TABS: readonly Tab[] = ['due', 'all', 'ask', 'answered'];
+const TABS: readonly Tab[] = ['due', 'prayed', 'all', 'ask', 'answered'];
+
+/** Subjects for "Prayed": not open, not paused; longest ago first, then by title. */
+function prayed_subjects(subjects: readonly Subject[]): Subject[] {
+	return subjects
+		.filter((s) => !s.due && !s.paused)
+		.sort((a, b) => (a.latest ?? '').localeCompare(b.latest ?? '') || a.title.localeCompare(b.title));
+}
 
 /**
  * Prayer overview: due subjects as name tiles (tap = detail with requests), all subjects as
@@ -58,7 +67,7 @@ export class PrayerView extends ItemView {
 	/** Search text per tab; kept while the view is open. */
 	private readonly queries: Partial<Record<Tab, string>> = {};
 	private search_input: HTMLInputElement | null = null;
-	/** Path of the subject shown in detail in tab "due", or null for the tiles. */
+	/** Path of the subject shown in detail in tab "due" or "prayed", or null for the tiles. */
 	private detail: string | null = null;
 	/** Tab that "Back" in the detail returns to (the detail can be opened from "all"). */
 	private back_tab: Tab = 'due';
@@ -168,8 +177,8 @@ export class PrayerView extends ItemView {
 		el.empty();
 		el.addClass('journal-prayer-overview');
 		const tab = this.tab;
-		if (tab === 'due') {
-			const input = this.render_due(el);
+		if (tab === 'due' || tab === 'prayed') {
+			const input = this.render_due(el, tab);
 			this.impression_input = input;
 			if (refocus_impression && input) {
 				input.focus();
@@ -258,15 +267,25 @@ export class PrayerView extends ItemView {
 		field.dispatchEvent(new Event('input'));
 	}
 
-	/** Tab "due": buttons, tabs and tiles of due and prayed subjects, or only the detail of one (returns its impression field). */
-	private render_due(el: HTMLElement): HTMLTextAreaElement | null {
-		const shown = this.subjects.filter((s) => s.due || s.prayed_today);
+	/**
+	 * Tabs "Open" (`due`) and "Prayed": tab bar and tiles, or only the detail of one subject (returns
+	 * its impression field). "Random next" in the detail always picks from "Open".
+	 */
+	private render_due(el: HTMLElement, tab: 'due' | 'prayed'): HTMLTextAreaElement | null {
+		const open = this.subjects.filter(is_open_today);
+		const shown = tab === 'due' ? open : prayed_subjects(this.subjects);
 		const ctx: DueContext = {
 			app: this.app,
-			heading: (parent, list) => this.render_heading(parent, list),
+			heading: (parent, list) => {
+				this.render_heading(parent, list);
+				if (tab === 'due') this.render_round_age(parent, list);
+			},
 			show: (subject) => {
-				if (subject) this.detail = subject.file.path;
-				else this.close_detail();
+				if (subject) {
+					// "Back" returns to the tab of the tiles (kept when going on with "Random next").
+					if (this.detail === null) this.back_tab = this.tab;
+					this.detail = subject.file.path;
+				} else this.close_detail();
 				this.render();
 				this.contentEl.scrollTop = 0;
 			},
@@ -293,24 +312,44 @@ export class PrayerView extends ItemView {
 		const detail = this.subjects.find((s) => s.file.path === this.detail);
 		el.toggleClass('is-due-detail', detail !== undefined);
 		if (detail) {
-			return render_detail(el, detail, shown, ctx);
+			return render_detail(el, detail, open, ctx);
 		}
 		if (this.detail !== null) {
 			// The note is gone: back to the tab the detail was opened from.
 			this.close_detail();
-			if (this.tab !== 'due') {
+			if (this.tab !== tab) {
 				this.render();
 				return null;
 			}
 		}
 		this.render_tab_bar(el);
 		if (shown.length === 0) {
-			const empty = this.subjects.length === 0 ? t('prayer.view.no_notes') : t('prayer.view.none_due');
-			el.createDiv({ cls: 'journal-prayer-empty', text: empty });
+			el.createDiv({ cls: 'journal-prayer-empty', text: this.empty_text(tab) });
 			return null;
 		}
-		render_tiles(el, group_by_list(shown, (s) => s.list, this.settings().prayerLists), load_grouped(this.app), ctx);
+		const groups = group_by_list(shown, (s) => s.list, this.settings().prayerLists);
+		this.round_groups = groups;
+		render_tiles(el, groups, load_grouped(this.app), tab === 'prayed', ctx);
 		return null;
+	}
+
+	/** Text of an empty "Open" or "Prayed" tab. */
+	private empty_text(tab: 'due' | 'prayed'): string {
+		if (this.subjects.length === 0) return t('prayer.view.no_notes');
+		if (tab === 'prayed') return t('prayer.view.none_prayed');
+		return this.subjects.some((s) => s.round?.complete) ? t('prayer.view.round_complete') : t('prayer.view.none_due');
+	}
+
+	/** Groups of the tiles drawn last, to find the round of a list heading. */
+	private round_groups: readonly ListGroup<Subject>[] = [];
+
+	/** Small line under a list heading in "Open": since when its round runs (setting `showRoundAge`). */
+	private render_round_age(el: HTMLElement, list: string): void {
+		if (!this.settings().showRoundAge) return;
+		const start = this.round_groups.find((g) => g.list === list)?.items.find((s) => s.round)?.round?.start;
+		if (!start) return;
+		const age = round_age(days_between(start, this.today));
+		el.createDiv({ cls: 'journal-prayer-round-age', text: t(`prayer.view.round_age_${age.unit}`, { count: age.count }) });
 	}
 
 	/**
@@ -320,7 +359,8 @@ export class PrayerView extends ItemView {
 	private render_tab_bar(el: HTMLElement): void {
 		const bar = el.createDiv({ cls: 'journal-prayer-tabs' });
 		const tabs: [Tab, string, string, number][] = [
-			['due', 'calendar-check', t('prayer.view.due'), this.subjects.filter(is_open_today).length],
+			['due', first_icon('circle-dashed', 'circle'), t('prayer.view.due'), this.subjects.filter(is_open_today).length],
+			['prayed', 'sun', t('prayer.view.prayed'), 0],
 			['all', 'list', t('prayer.view.all'), 0],
 			['ask', ask_icon(), t('prayer.view.ask'), ask_count(this.subjects)],
 			['answered', 'check-circle-2', t('prayer.view.answered'), 0],
@@ -352,7 +392,7 @@ export class PrayerView extends ItemView {
 
 	/**
 	 * "More" menu of the tab bar: new prayer note, add request, and per tab expand/collapse all
-	 * cards ("all", not while searching) or the tile layout ("due").
+	 * cards ("all", not while searching) or the tile layout ("due", "prayed").
 	 */
 	private open_more_menu(at: PressPoint): void {
 		const menu = new Menu();
@@ -374,7 +414,7 @@ export class PrayerView extends ItemView {
 				() => this.all.set_all_expanded(!expanded),
 			);
 		}
-		if (this.tab === 'due') {
+		if (this.tab === 'due' || this.tab === 'prayed') {
 			menu.addSeparator();
 			const grouped = load_grouped(this.app);
 			const label = t(grouped ? 'prayer.view.tiles_one_grid' : 'prayer.view.tiles_by_list');

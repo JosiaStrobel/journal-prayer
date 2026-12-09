@@ -54,9 +54,10 @@ describe('new_section_id', () => {
 });
 
 describe('prayer settings', () => {
-	it('normalizes a valid cycle and keeps the default for an invalid one', () => {
-		expect(parse_settings({ prayerCycle: 'THU mon' }).prayerCycle).toBe('mon, thu');
-		expect(parse_settings({ prayerCycle: 'mo, do' }).prayerCycle).toBe('1w');
+	it('shows the round age by default and drops the old default cycle', () => {
+		expect(parse_settings({}).showRoundAge).toBe(true);
+		expect(parse_settings({ showRoundAge: false }).showRoundAge).toBe(false);
+		expect('prayerCycle' in parse_settings({ schemaVersion: 1, prayerCycle: '2w' })).toBe(false);
 	});
 
 	it('cleans folder and MOC note paths', () => {

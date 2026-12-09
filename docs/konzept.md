@@ -223,7 +223,7 @@ Karte (ersetzt „Link person“) öffnet ein Fenster (auf Mobile oben) mit Tite
   unberührt, auch bei nicht auflösbarem Link.
 - **Liste:** Auswahl „Ohne Liste“, Listen der Einstellungen, dazu der aktuelle Wert, falls er dort
   fehlt (z. B. aus dem Import). „Ohne Liste“ entfernt `prayer-list`.
-- **Zyklus:** Auswahl „Standard (<Standard-Zyklus>)“, `1d`, `3d`, `1w`, `2w`, `1m`, „Eigener …“ mit
+- **Zyklus:** Auswahl „Runde (Standard)“ (seit 2026-12-09, vorher „Standard (<Standard-Zyklus>)“), `1d`, `3d`, `1w`, `2w`, `1m`, „Eigener …“ mit
   Textfeld (Wochentage); auch beim Anlegen. „Standard“ entfernt `prayer-cycle`.
 - Geschrieben werden nur geänderte Felder, zeilenweise; unsichere Form → nichts schreiben, Hinweis.
 
@@ -258,7 +258,45 @@ zusammen; unlesbare Zeilen werden übersprungen, nicht gelöscht. Gerätename nu
 
 **Fälligkeit:** noch nie gebetet → fällig. Intervall: letztes Gebet + Zyklus ≤ heute (Monate nach
 Kalender, 31.1. + 1m = 28.2.). Wochentage: fällig, wenn seit dem letzten Gebet einer der Tage war
-(bis einschließlich heute); Verpasstes staut sich nicht auf. Ungültiger Zyklus → Standard-Zyklus.
+(bis einschließlich heute); Verpasstes staut sich nicht auf. Gilt seit den Runden (unten) nur
+noch für Notizen mit eigenem `prayer-cycle`.
+
+### Runden und Verblassen (abgestimmt 2026-12-09)
+
+Ziel: kein Druck, alle zu beten, keine feste Reihenfolge, aber Orientierung, dass über die Zeit
+alle drankommen. Ersetzt den Standard-Zyklus.
+
+- **Runde je Liste:** Eine Runde endet, wenn in ihr für alle Notizen der Liste gebetet wurde; die
+  nächste beginnt am Folgetag. „Ohne Liste“ ist eine eigene Runde. Kein Datum, das abläuft.
+- **Nur aus dem Protokoll berechnet** (nichts Neues gespeichert, keine Sync-Konflikte): Runden
+  ab dem ersten Protokolldatum der Liste der Reihe nach. Zu einer Runde ab Tag S gehören die
+  Notizen, deren erstes Gebet ≤ S ist; erledigt ist eine, die ein Gebet ≥ S hat. Später
+  dazugekommene Notizen ändern so keine abgeschlossenen Runden. Noch nie gebetete Notizen zählen
+  nur in der laufenden Runde (offen, Runde nicht fertig), da ihr Anlagedatum unbekannt ist. Pausierte Notizen und Listen zählen nicht mit.
+- **Eigener Zyklus:** Notizen mit gültigem `prayer-cycle` (z. B. `1d`, `mon, thu`) laufen nicht in
+  der Runde, sondern nach ihrem Rhythmus (Fälligkeit oben). Ohne oder mit ungültigem
+  `prayer-cycle` → Runde. Die Einstellung Standard-Zyklus entfällt; in den Feldern heißt die
+  Auswahl „Round (default)“ / „Runde (Standard)“.
+- **Tab „Open“** (DE „Offen“, ersetzt „Due“): Kacheln der in ihrer Runde noch offenen Notizen
+  (und fälligen mit eigenem Zyklus), Detail, „Random next“ und Layout wie bisher; Zahl im Tab.
+  Nach „Prayed“ rutscht die Kachel nach „Prayed“ (das Detail bleibt offen). Ist eine Runde fertig,
+  fehlt die Liste in „Open“; ist alles fertig, Hinweis „Everyone prayed for this round – a new
+  round starts tomorrow“.
+- **Tab „Prayed“** (DE „Gebetet“, neu, nach „Open“): alle in ihrer Runde schon gebeteten (und
+  nicht fälligen mit eigenem Zyklus), am längsten her zuerst, gleiche Kacheln und Detail; erneutes
+  Beten jederzeit (neue Protokollzeile, Kachel wieder frisch). Keine Zahl im Tab.
+- **Verblassen:** frisch gebetet gelb („Gottes Licht“), dann in 5 Stufen (CSS-Klassen, keine
+  Inline-Styles) zu neutral, über die Dauer der letzten abgeschlossenen Runde der Liste (mindestens
+  7 Tage, damit kurze Anfangsrunden aus dem alten Protokoll nicht alles sofort verblassen lassen);
+  ohne abgeschlossene Runde 4 Wochen. Notizen mit eigenem Zyklus verblassen ebenso. Gelb kräftiger
+  als im Detail, Rand nur wenig stärker als die Füllung, im Dark Mode etwa ein Drittel kräftiger
+  (abgestimmt 2026-12-09).
+- **Dauer der Runde:** dezent unter der Listen-Überschrift in „Open“ („Round running for 3
+  weeks“ / „Runde seit 3 Wochen“; Tage unter 2 Wochen, Wochen unter 2 Monaten, sonst Monate),
+  abschaltbar (Einstellung `showRoundAge`, Standard an).
+- **Symbole:** „Open“ gestrichelter Kreis (blau), „Prayed“ Sonne (gelb). „Back“ im Detail führt
+  zum Tab der Kacheln zurück; „Random next“ wählt immer aus „Open“. In „All“ zeigt der Status bei
+  Runden-Notizen „Gebetet <Datum>“, bei eigenem Zyklus weiter den nächsten Termin.
 
 ### Gebetsübersicht (Ansicht)
 
@@ -381,7 +419,7 @@ allgemein, überholt), werden abgelegt: `- [-] Text [created:: …] [archived:: 
 - **Zurücknehmen** entfernt `answered` und `archived`.
 - Von Hand gesetztes `[-]` ohne Datum gilt als abgelegt. Der Prayer-Mate-Import bleibt bei `[x]`
   (Prayer Mate kennt nur „archiviert“); umstellen per Wechseln.
-- Später evtl. wie Prayer Mate „n Personen pro Tag“ je Liste statt fester Zyklen.
+- ~~Später evtl. wie Prayer Mate „n Personen pro Tag“~~ – ersetzt durch Runden (2026-12-09).
 
 **Nachfragen (abgestimmt 2026-12-05):** Anliegen, deren Termin vorbei ist: nicht mehr im aktiven
 Gebet, aber beim nächsten Mal nachfragen, wie es ausgegangen ist.
@@ -521,7 +559,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | `prayerMocNote` | leer |
 | `personTag` | `person` |
 | Gebets-Listen (Reihenfolge) | Familie, Freunde, Gemeinde, Mission |
-| Standard-Zyklus | `1w` |
+| ~~Standard-Zyklus~~ (entfällt mit den Runden, 2026-12-09) | – |
+| `showRoundAge` (Dauer der Runde in „Open“) | an |
 | `prayerLogFolder` | `prayer-log` |
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
 | `dateFormat` (Datumsformat, moment.js-Syntax wie bei „Daily notes“, Live-Vorschau) – gilt für alle kurzen Daten in Listen, Karten, Knöpfen und Meldungen; die Überschrift der Tagesansicht bleibt lang (abgestimmt 2026-12-07) | `dd DD.MM.YY` → „Mo 03.12.26“ |
@@ -596,6 +635,12 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       Timeline und Search, Befehl, Ribbon, i18n; 16d Calendar und „An diesem Tag“.
     - 16e Knopf „+“ (Today, Yesterday, Choose date …) und Befehl `open-day`; 16f Zeitraum „Custom …“
       in der Search (reine Funktionen mit Tests).
+18. Runden und Verblassen (siehe „Runden und Verblassen“).
+    - 18a reine Funktionen mit Tests (`src/prayer/rounds.ts`: Runde je Liste aus Protokolldaten,
+      Dauer der letzten Runde, Verblassen-Stufe); 18b Datenmodell (`Subject` mit Runde/Zyklus,
+      Einstellung Standard-Zyklus entfernen mit Migration, Feld „Round (default)“, `format.md`);
+      18c Tabs „Open“ und „Prayed“ (Kacheln, Sortierung, Verblassen, Hinweis, Dauer der Runde,
+      i18n); 18d Test auf Tablet und Handy.
 
 ## Offen
 

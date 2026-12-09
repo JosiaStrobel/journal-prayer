@@ -12,7 +12,7 @@ import type { LinkedPerson } from './subjects';
 interface Current {
 	title: string;
 	list: string;
-	/** Written cycle; empty = default cycle. */
+	/** Written cycle; empty = rounds. */
 	cycle: string;
 	person: LinkedPerson | null;
 	paused: boolean;
@@ -66,7 +66,7 @@ class EditPrayerModal extends Modal {
 		const person = this.current.person;
 		this.person_field = new PersonField(this.app, this.contentEl, person_filter(this.settings), person?.target ?? null, person?.name ?? '');
 		add_list_field(this.contentEl, this.settings.prayerLists, this.list, (value) => (this.list = value));
-		add_cycle_field(this.contentEl, this.cycle, this.settings.prayerCycle, (value) => (this.cycle = value));
+		add_cycle_field(this.contentEl, this.cycle, (value) => (this.cycle = value));
 		new Setting(this.contentEl)
 			.setName(t('prayer.edit.paused'))
 			.setDesc(t('prayer.edit.paused_desc'))

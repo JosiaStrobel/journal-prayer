@@ -1,8 +1,7 @@
-import { format_cycle, parse_cycle } from './prayer/cycle';
 import { clean_tag } from './prayer/note_search';
 
 /** Current version of the stored settings format. */
-export const SETTINGS_SCHEMA_VERSION = 1;
+export const SETTINGS_SCHEMA_VERSION = 2;
 
 /** One journal section: stable internal id, heading in the note, hint shown under empty headings. */
 export interface SectionDef {
@@ -26,8 +25,8 @@ export interface PluginSettings {
 	prayerFolder: string;
 	/** Prayer lists (groups in the overview) in display order. */
 	prayerLists: string[];
-	/** Cycle of new prayer notes, e.g. `1w` or `mon, thu`. */
-	prayerCycle: string;
+	/** Show since when the current round of a list runs, under its heading in "Open". */
+	showRoundAge: boolean;
 	/** Prayer lists whose notes are never due (paused). */
 	pausedLists: string[];
 	/** Folder of the prayer logs (one file per device). */
@@ -68,7 +67,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	sections: DEFAULT_SECTIONS.map((s) => ({ ...s })),
 	prayerFolder: 'prayer',
 	prayerLists: ['Familie', 'Freunde', 'Gemeinde', 'Mission'],
-	prayerCycle: '1w',
+	showRoundAge: true,
 	pausedLists: [],
 	prayerLogFolder: 'prayer-log',
 	prayerMocNote: '',
@@ -135,6 +134,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	};
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
+	// v2: `prayerCycle` (default cycle) dropped; notes without `prayer-cycle` take part in rounds.
 	if (typeof raw.journalFolder === 'string' && clean_folder(raw.journalFolder) !== '') {
 		settings.journalFolder = clean_folder(raw.journalFolder);
 	}
@@ -147,8 +147,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.prayerLogFolder === 'string' && clean_folder(raw.prayerLogFolder) !== '') {
 		settings.prayerLogFolder = clean_folder(raw.prayerLogFolder);
 	}
-	const cycle = parse_cycle(raw.prayerCycle);
-	if (cycle) settings.prayerCycle = format_cycle(cycle);
+	if (typeof raw.showRoundAge === 'boolean') settings.showRoundAge = raw.showRoundAge;
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
 	if (typeof raw.personTag === 'string') settings.personTag = clean_tag(raw.personTag) ?? settings.personTag;
 	if (typeof raw.dateFormat === 'string' && clean_line(raw.dateFormat) !== '') {

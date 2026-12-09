@@ -55,23 +55,18 @@ export function add_list_field(el: HTMLElement, lists: readonly string[], curren
 }
 
 /**
- * Cycle dropdown with presets and a text field for custom cycles (weekdays). With `default_cycle`,
- * the first option "Default (…)" gives an empty value. `on_change` gets the written cycle.
+ * Cycle dropdown: "Round (default)" (empty value, no `prayer-cycle`), presets and a text field for
+ * custom cycles (weekdays). `on_change` gets the written cycle.
  */
-export function add_cycle_field(
-	el: HTMLElement,
-	current: string,
-	default_cycle: string | null,
-	on_change: (cycle: string) => void,
-): void {
+export function add_cycle_field(el: HTMLElement, current: string, on_change: (cycle: string) => void): void {
 	const presets: readonly string[] = CYCLE_PRESETS;
-	const known = presets.includes(current) || (current === '' && default_cycle !== null);
+	const known = current === '' || presets.includes(current);
 	let custom_text = known ? '' : current;
 	let custom_row: HTMLElement | null = null;
 	new Setting(el)
 		.setName(t('prayer.new.cycle'))
 		.addDropdown((dropdown) => {
-			if (default_cycle !== null) dropdown.addOption('', t('prayer.edit.cycle_default', { cycle: default_cycle }));
+			dropdown.addOption('', t('prayer.edit.cycle_round'));
 			for (const preset of presets) dropdown.addOption(preset, preset);
 			dropdown.addOption(CUSTOM, t('prayer.edit.cycle_custom'));
 			dropdown.setValue(known ? current : CUSTOM).onChange((value) => {
@@ -79,7 +74,7 @@ export function add_cycle_field(
 				on_change(value === CUSTOM ? custom_text : value);
 			});
 		});
-	const custom = new Setting(el).setDesc(t('settings.prayer_cycle.desc')).addText((text) =>
+	const custom = new Setting(el).setDesc(t('prayer.edit.cycle_desc')).addText((text) =>
 		text
 			.setPlaceholder(t('prayer.edit.cycle_placeholder'))
 			.setValue(custom_text)

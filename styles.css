@@ -453,6 +453,10 @@
 	color: var(--color-blue);
 }
 
+.journal-prayer-tab.is-prayed .journal-prayer-tab-icon {
+	color: var(--color-yellow);
+}
+
 .journal-prayer-tab.is-all .journal-prayer-tab-icon {
 	color: var(--color-purple);
 }
@@ -772,9 +776,52 @@
 	-webkit-touch-callout: none;
 }
 
-.journal-prayer-tile.is-prayed {
-	background-color: rgba(var(--color-yellow-rgb), 0.18);
-	border-color: rgba(var(--color-yellow-rgb), 0.7);
+/* "Prayed": yellow right after praying, fading to neutral (level 4 = plain tile) */
+.journal-prayer-tile.is-fade-0 {
+	background-color: rgba(var(--color-yellow-rgb), 0.38);
+	border-color: rgba(var(--color-yellow-rgb), 0.5);
+}
+
+.journal-prayer-tile.is-fade-1 {
+	background-color: rgba(var(--color-yellow-rgb), 0.26);
+	border-color: rgba(var(--color-yellow-rgb), 0.34);
+}
+
+.journal-prayer-tile.is-fade-2 {
+	background-color: rgba(var(--color-yellow-rgb), 0.15);
+	border-color: rgba(var(--color-yellow-rgb), 0.2);
+}
+
+.journal-prayer-tile.is-fade-3 {
+	background-color: rgba(var(--color-yellow-rgb), 0.07);
+	border-color: rgba(var(--color-yellow-rgb), 0.1);
+}
+
+.theme-dark .journal-prayer-tile.is-fade-0 {
+	background-color: rgba(var(--color-yellow-rgb), 0.5);
+	border-color: rgba(var(--color-yellow-rgb), 0.65);
+}
+
+.theme-dark .journal-prayer-tile.is-fade-1 {
+	background-color: rgba(var(--color-yellow-rgb), 0.35);
+	border-color: rgba(var(--color-yellow-rgb), 0.45);
+}
+
+.theme-dark .journal-prayer-tile.is-fade-2 {
+	background-color: rgba(var(--color-yellow-rgb), 0.2);
+	border-color: rgba(var(--color-yellow-rgb), 0.27);
+}
+
+.theme-dark .journal-prayer-tile.is-fade-3 {
+	background-color: rgba(var(--color-yellow-rgb), 0.1);
+	border-color: rgba(var(--color-yellow-rgb), 0.14);
+}
+
+/* "Open": since when the round of the list runs, right under its heading */
+.journal-prayer-round-age {
+	margin: calc(-1 * var(--size-4-1)) 0 var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
 }
 
 /* Detail: column, so the button bar sits at the bottom of the view even with little content */

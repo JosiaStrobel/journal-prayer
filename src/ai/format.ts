@@ -1,6 +1,6 @@
 /**
  * Format description of Journal & Prayer for AI tools (pure, written to the AI folder). Static
- * except for folders, sections, prayer lists and the default cycle, which follow the settings.
+ * except for folders, sections and prayer lists, which follow the settings.
  */
 import { JOURNAL_SCHEMA_VERSION } from '../journal/sections';
 import { IMPRESSIONS_HEADING } from '../prayer/impressions';
@@ -14,7 +14,7 @@ export const FORMAT_FILE_NAME = 'journal-prayer/format.md';
 /** Settings the description depends on. */
 export type FormatSettings = Pick<
 	PluginSettings,
-	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists' | 'prayerCycle'
+	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists'
 >;
 
 /** Text safe for one table cell. */
@@ -162,7 +162,7 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 				['`prayer-schema`', `format version, currently ${PRAYER_SCHEMA_VERSION}; marks the note as a prayer note`],
 				['`prayer-subject`', 'optional link to the note of the person; topics have none'],
 				['`prayer-list`', `group in the overview, optional; configured order: ${lists}`],
-				['`prayer-cycle`', `how often it is due; missing or invalid → default \`${settings.prayerCycle}\``],
+				['`prayer-cycle`', 'optional own cycle; missing or invalid → the note takes part in the rounds of its list'],
 				['`prayer-paused`', 'optional; `true` = never due (lists can also be paused in the settings)'],
 			],
 		),
@@ -204,7 +204,11 @@ function render_prayer_log(settings: FormatSettings): string[] {
 		`- \`${settings.prayerLogFolder}/<device>.md\`, one file per device (avoids sync conflicts);`,
 		'  one line `YYYY-MM-DD [[link]]` per prayer, link to the prayer note (shortest unique link',
 		'  text). All files are read together; unreadable lines are skipped.',
-		'- Due: never prayed → due. Interval: last prayer + cycle ≤ today (month end clamps:',
+		'- Rounds (notes without own cycle, per list; computed from the logs only): a round ends once',
+		'  every note of the list was prayed for in it, the next one starts the following day. A round',
+		'  starting on day S counts the notes first prayed for on or before S; notes never prayed for',
+		'  are open in the current round. Paused notes and lists do not take part. No due dates.',
+		'- Own cycle: never prayed → due. Interval: last prayer + cycle ≤ today (month end clamps:',
 		'  31 Jan + 1m = 28 Feb). Weekdays: due if one of the days was after the last prayer, up to',
 		'  and including today; missed days do not pile up.',
 	];

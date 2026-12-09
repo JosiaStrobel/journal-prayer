@@ -44,3 +44,12 @@ export function weekday(date: string): number {
 	const [y, m, d] = date.split('-').map(Number) as [number, number, number];
 	return new Date(y, m - 1, d).getDay();
 }
+
+/** Whole days from `from` to `to` (negative if `to` is earlier), both `YYYY-MM-DD`. */
+export function days_between(from: string, to: string): number {
+	const utc = (date: string): number => {
+		const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+		return Date.UTC(y, m - 1, d);
+	};
+	return Math.round((utc(to) - utc(from)) / 86_400_000);
+}

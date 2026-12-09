@@ -11,7 +11,7 @@ export interface NewPrayerNote {
 	subject: string | null;
 	/** Prayer list; empty = none. */
 	list: string;
-	/** Cycle in written form, e.g. `1w`. */
+	/** Cycle in written form, e.g. `1w`; empty = rounds (no `prayer-cycle`). */
 	cycle: string;
 }
 
@@ -23,6 +23,7 @@ export function prayer_note_text(note: NewPrayerNote): string {
 	if (note.subject !== null) lines.push(`prayer-subject: ${value(note.subject)}`);
 	if (note.list !== '') lines.push(`prayer-list: ${value(note.list)}`);
 	// Validated cycles are plain YAML strings; quoting `1w` would only add noise.
-	lines.push(`prayer-cycle: ${note.cycle}`, '---', '');
+	if (note.cycle !== '') lines.push(`prayer-cycle: ${note.cycle}`);
+	lines.push('---', '');
 	return lines.join('\n');
 }

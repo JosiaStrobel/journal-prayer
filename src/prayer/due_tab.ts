@@ -46,9 +46,9 @@ export interface DueContext {
 /** Impressions shown below the field, newest first. */
 const RECENT_IMPRESSIONS = 3;
 
-/** True if the subject is due and not yet prayed for today. */
+/** True if the subject is shown in "Open": open in its round, or due by its own cycle. */
 export function is_open_today(subject: Subject): boolean {
-	return subject.due && !subject.prayed_today;
+	return subject.due;
 }
 
 /** Local-storage key of the tile layout; per device, not in the synced data.json. */
@@ -70,12 +70,14 @@ export function save_grouped(app: App, grouped: boolean): void {
 
 /**
  * Tiles with the names, under list headings or in one grid (same order); tap = detail,
- * hold = card menu. The layout is switched in the tab bar's "more" menu.
+ * hold = card menu. The layout is switched in the tab bar's "more" menu. With `fade`, tiles fade
+ * from yellow to neutral by the time since the last prayer ("Prayed").
  */
 export function render_tiles(
 	el: HTMLElement,
 	groups: readonly ListGroup<Subject>[],
 	grouped: boolean,
+	fade: boolean,
 	ctx: DueContext,
 ): void {
 	const sections = grouped ? groups : [{ list: '', items: groups.flatMap((g) => g.items) }];
@@ -84,8 +86,7 @@ export function render_tiles(
 		const grid = el.createDiv({ cls: 'journal-prayer-tiles' });
 		for (const subject of group.items) {
 			const tile = grid.createDiv({ cls: 'journal-prayer-tile' });
-			// Colored once prayed for today, like the detail.
-			tile.toggleClass('is-prayed', subject.prayed_today);
+			if (fade) tile.addClass(`is-fade-${subject.fade}`);
 			tile.createSpan({ cls: 'journal-prayer-tile-name', text: subject.title });
 			on_press(
 				tile,
