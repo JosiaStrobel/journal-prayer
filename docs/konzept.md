@@ -291,9 +291,17 @@ alle drankommen. Ersetzt den Standard-Zyklus.
   ohne abgeschlossene Runde 4 Wochen. Notizen mit eigenem Zyklus verblassen ebenso. Gelb kräftiger
   als im Detail, Rand nur wenig stärker als die Füllung, im Dark Mode etwa ein Drittel kräftiger
   (abgestimmt 2026-12-09).
-- **Dauer der Runde:** dezent unter der Listen-Überschrift in „Open“ („Round running for 3
-  weeks“ / „Runde seit 3 Wochen“; Tage unter 2 Wochen, Wochen unter 2 Monaten, sonst Monate),
-  abschaltbar (Einstellung `showRoundAge`, Standard an).
+- **Dauer der Runde:** dezent neben der Listen-Überschrift („Current round since 3 weeks“ /
+  „Aktuelle Runde seit 3 Wochen“, geändert 2026-12-10; Tage unter 2 Wochen, Wochen unter 2 Monaten,
+  sonst Monate); ist die Runde fertig „New round starts tomorrow“ / „Neue Runde startet morgen“.
+  Abschaltbar (Einstellung `showRoundAge`, Standard an).
+- **Ein Tab „Pray“** (DE „Beten“, geändert 2026-12-10, id `due` bleibt): ersetzt die Tabs „Open“
+  und „Prayed“. Symbol des Tabs wie die Ansicht, Zahl = offene. Ein Kachel-Layout im Menü „⋯“, pro
+  Gerät (`schemaVersion` 3; aus Version 2 mit einem Wert je Bereich gilt der von „Open“):
+  „Without headings“: oben Bereich „Open“ (Überschrift mit Symbol und Zahl), darunter „Prayed“, je
+  ein Raster, leere Bereiche mit Hinweis. „By list“: Listen-Überschriften nur einmal (mit Dauer der
+  Runde), darunter erst die offenen, dann mit etwas Abstand die gebeteten Kacheln der Liste (ohne
+  eigene Überschrift).
 - **Symbole:** „Open“ gestrichelter Kreis (blau), „Prayed“ Sonne (gelb). „Back“ im Detail führt
   zum Tab der Kacheln zurück; „Random next“ wählt immer aus „Open“. In „All“ zeigt der Status bei
   Runden-Notizen „Gebetet <Datum>“, bei eigenem Zyklus weiter den nächsten Termin.

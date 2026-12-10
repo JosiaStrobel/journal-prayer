@@ -5,7 +5,7 @@ import { on_press, type PressPoint } from '../views/press';
 import type { AudioPlayer } from '../views/audio_button';
 import type { Impression } from './impressions';
 import { text_parts } from './impression_text';
-import { type ListGroup, pick_random_next } from './overview';
+import { pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
 import { press_request, render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
@@ -53,13 +53,18 @@ export function is_open_today(subject: Subject): boolean {
 
 /** Local-storage key of the tile layout; per device, not in the synced data.json. */
 const LAYOUT_KEY = 'journal-prayer-due-layout';
-const LAYOUT_SCHEMA_VERSION = 1;
+const LAYOUT_SCHEMA_VERSION = 3;
 
-/** True if the tiles are grouped under list headings on this device (default). */
+/**
+ * True if the tiles are grouped under list headings on this device (default). Version 2 stored
+ * one value per area: its value for "Open" is taken.
+ */
 export function load_grouped(app: App): boolean {
 	const stored: unknown = app.loadLocalStorage(LAYOUT_KEY);
-	if (typeof stored === 'object' && stored !== null && 'grouped' in stored && typeof stored.grouped === 'boolean')
-		return stored.grouped;
+	if (typeof stored !== 'object' || stored === null) return true;
+	const s = stored as Record<string, unknown>;
+	if (typeof s.grouped === 'boolean') return s.grouped;
+	if (typeof s.open === 'boolean') return s.open;
 	return true;
 }
 
@@ -69,31 +74,20 @@ export function save_grouped(app: App, grouped: boolean): void {
 }
 
 /**
- * Tiles with the names, under list headings or in one grid (same order); tap = detail,
- * hold = card menu. The layout is switched in the tab bar's "more" menu. With `fade`, tiles fade
- * from yellow to neutral by the time since the last prayer ("Prayed").
+ * Grid of tiles with the names; tap = detail, hold = card menu. With `fade`, tiles fade from
+ * yellow to neutral by the time since the last prayer ("Prayed").
  */
-export function render_tiles(
-	el: HTMLElement,
-	groups: readonly ListGroup<Subject>[],
-	grouped: boolean,
-	fade: boolean,
-	ctx: DueContext,
-): void {
-	const sections = grouped ? groups : [{ list: '', items: groups.flatMap((g) => g.items) }];
-	for (const group of sections) {
-		if (grouped) ctx.heading(el, group.list);
-		const grid = el.createDiv({ cls: 'journal-prayer-tiles' });
-		for (const subject of group.items) {
-			const tile = grid.createDiv({ cls: 'journal-prayer-tile' });
-			if (fade) tile.addClass(`is-fade-${subject.fade}`);
-			tile.createSpan({ cls: 'journal-prayer-tile-name', text: subject.title });
-			on_press(
-				tile,
-				() => ctx.show(subject),
-				(at) => ctx.menu(subject, at, true),
-			);
-		}
+export function render_tiles(el: HTMLElement, subjects: readonly Subject[], fade: boolean, ctx: DueContext): void {
+	const grid = el.createDiv({ cls: 'journal-prayer-tiles' });
+	for (const subject of subjects) {
+		const tile = grid.createDiv({ cls: 'journal-prayer-tile' });
+		if (fade) tile.addClass(`is-fade-${subject.fade}`);
+		tile.createSpan({ cls: 'journal-prayer-tile-name', text: subject.title });
+		on_press(
+			tile,
+			() => ctx.show(subject),
+			(at) => ctx.menu(subject, at, true),
+		);
 	}
 }
 

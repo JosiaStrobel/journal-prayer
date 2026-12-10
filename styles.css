@@ -453,7 +453,25 @@
 	color: var(--color-blue);
 }
 
-.journal-prayer-tab.is-prayed .journal-prayer-tab-icon {
+.journal-prayer-area-heading {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin: var(--size-4-4) 0 var(--size-4-1);
+	padding-bottom: var(--size-4-1);
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-weight: var(--font-semibold);
+}
+
+.journal-prayer-area-icon {
+	display: flex;
+}
+
+.journal-prayer-area-heading.is-open .journal-prayer-area-icon {
+	color: var(--color-blue);
+}
+
+.journal-prayer-area-heading.is-prayed .journal-prayer-area-icon {
 	color: var(--color-yellow);
 }
 
@@ -758,6 +776,11 @@
 	gap: var(--size-4-2);
 }
 
+/* "By list": space between the open and the prayed tiles of a list. */
+.journal-prayer-tiles + .journal-prayer-tiles {
+	margin-top: var(--size-4-6);
+}
+
 .journal-prayer-tile {
 	display: flex;
 	align-items: center;
@@ -817,10 +840,10 @@
 	border-color: rgba(var(--color-yellow-rgb), 0.14);
 }
 
-/* "Open": since when the round of the list runs, right under its heading */
+/* "By list": since when the round of the list runs, next to its heading */
 .journal-prayer-round-age {
-	margin: calc(-1 * var(--size-4-1)) 0 var(--size-4-2);
 	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
 	color: var(--text-faint);
 }
 

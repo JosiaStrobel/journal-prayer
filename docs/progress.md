@@ -162,6 +162,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 18a `src/prayer/rounds.ts` (`round_state`, `fade_days`, `fade_level`) und `days_between` in `src/shared/dates.ts`, mit Tests (in Obsidian erst ab 18c sichtbar)
   - [x] 18b `Subject` mit `cycle: Cycle | null`, `latest`, `round`, `fade` (`apply_rounds` in `subjects.ts`); Einstellung `prayerCycle` entfernt (`schemaVersion` 2), neu `showRoundAge`; Zyklus-Feld „Round (default)“ (leer = kein `prayer-cycle`, auch beim Anlegen); Status in „All“: „Gebetet <Datum>“ statt nächstem Termin; `format.md` – in Obsidian noch nicht getestet
   - [x] 18c Tab „Open“ (id `due` bleibt), neuer Tab „Prayed“ (am längsten her zuerst, Verblassen per `is-fade-0…3`), „Random next“ immer aus „Open“, „Back“ zum Tab der Kacheln, Hinweise bei leeren Tabs, Dauer der Runde unter der Listen-Überschrift (`round_age`); Farben des Verblassens am Desktop abgestimmt (kräftiger, Rand nah an der Füllung, Dark Mode stärker) – übrige Testschritte offen
+  - [x] 18e Ein Tab „Pray“ statt „Open“/„Prayed“ (`render_by_area`/`render_by_list` in `prayer_view.ts`): ohne Überschriften zwei Bereiche, nach Listen je Liste offene oben und gebetete darunter (Layout `schemaVersion` 3); neben der Listen-Überschrift „Aktuelle Runde seit …“ bzw. „Neue Runde startet morgen“ – Desktop getestet
   - [ ] 18d Test auf Tablet und Handy
 
 ## Offen
