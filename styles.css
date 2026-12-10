@@ -778,7 +778,7 @@
 .journal-prayer-tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-	gap: var(--size-4-2);
+	gap: var(--size-2-3);
 }
 
 /* "By list": one grid per list on a neutral gray background, heading in the first cell */
@@ -823,7 +823,7 @@
 /* Prayed tiles start in a new row; with the grid gaps about 24 px of space */
 .journal-prayer-group-break {
 	grid-column: 1 / -1;
-	height: var(--size-4-2);
+	height: var(--size-4-3);
 }
 
 .journal-prayer-tile {
@@ -833,15 +833,21 @@
 	gap: var(--size-4-1);
 	min-height: 3.5rem;
 	padding: var(--size-4-2) var(--size-4-3);
-	border: var(--border-width) solid var(--background-modifier-border);
+	border: var(--border-width) solid var(--background-modifier-border-hover);
 	border-radius: var(--radius-m);
 	background-color: var(--background-secondary);
+	box-shadow: var(--shadow-s);
 	font-weight: var(--font-semibold);
 	text-align: center;
 	overflow-wrap: anywhere;
 	cursor: var(--cursor);
 	user-select: none;
 	-webkit-touch-callout: none;
+}
+
+/* On the gray list background the tiles stand out lighter (dark mode: darker) */
+.journal-prayer-group .journal-prayer-tile {
+	background-color: var(--background-primary);
 }
 
 /* "Prayed": yellow right after praying, fading to neutral (level 4 = plain tile); over an opaque
