@@ -30,9 +30,9 @@ describe('parse_requests', () => {
 		'```',
 		'- [X] Ohne Felder [created:: bald]\r',
 		'  - [ ] Unteraufgabe ist Text',
-		'- [-] Zu allgemein [archived:: 2026-12-05]',
+		'- [-] Zu allgemein [archived:: 2026-12-05] [prayed-before:: 40]',
 		'- [/] Kein Anliegen',
-		'- [?] Wie war die Prüfung? [ask:: 2026-12-04] [deadline:: 2026-12-01]',
+		'- [?] Wie war die Prüfung? [ask:: 2026-12-04] [deadline:: 2026-12-01] [prayed-before:: viele]',
 		'Text unten',
 	];
 	const requests = parse_requests(note);
@@ -53,6 +53,10 @@ describe('parse_requests', () => {
 		expect(requests[2]).toMatchObject({ state: 'answered', created: null });
 		expect(requests[3]).toMatchObject({ state: 'archived', answered_on: null, archived_on: '2026-12-05' });
 		expect(requests[4]).toMatchObject({ state: 'ask', ask_on: '2026-12-04', deadline: '2026-12-01' });
+	});
+
+	it('reads prayed-before as a whole number, else 0', () => {
+		expect(requests.map((r) => r.prayed_before)).toEqual([0, 0, 0, 40, 0]);
 	});
 
 	it('collects notes from the first marked line, keeping inner blank lines but not trailing ones', () => {

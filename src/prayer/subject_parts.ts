@@ -1,7 +1,7 @@
 import { type App, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import { ask_icon, first_icon } from '../views/icons';
-import { fire_level } from './prayer_fire';
+import { FIRE_DOUBLE_FROM_DAYS, fire_level, fire_size_px } from './prayer_fire';
 import { on_press, type PressPoint } from '../views/press';
 import type { LinkedPerson, Subject } from './subjects';
 import { first_line, type PrayerRequest } from './requests';
@@ -20,18 +20,31 @@ export function state_text(subject: Subject): string {
 export const FIRE_BURST_MS = 1400;
 
 /**
- * Prayer fire of a request: flame growing by level, with the number of days; nothing at 0.
- * `burst_ms`: time since "Prayed" while the burst runs (resumed there after a redraw), else null.
+ * Prayer fire of a request: flame growing with the days, number next to it; from 100 days two
+ * flames with the number inside; nothing at 0. `burst_ms`: time since "Prayed" while the burst
+ * runs (resumed there after a redraw), else null.
  */
 export function render_fire(el: HTMLElement, days: number, burst_ms: number | null = null): void {
 	const level = fire_level(days);
 	if (level === 0) return;
+	const double = days >= FIRE_DOUBLE_FROM_DAYS;
 	const fire = el.createSpan({ cls: `journal-prayer-fire is-level-${level}` });
-	setIcon(fire.createSpan({ cls: 'journal-prayer-fire-icon' }), first_icon('flame', 'flame-kindling'));
-	fire.createSpan({ text: String(days) });
+	const icon = fire.createSpan({ cls: 'journal-prayer-fire-icon' });
+	const flame = first_icon('flame', 'flame-kindling');
+	if (double) {
+		fire.addClass('is-double');
+		for (let i = 0; i < 2; i++) setIcon(icon.createSpan({ cls: 'journal-prayer-fire-flame' }), flame);
+		// Inside the icon, so it flares up with the flames.
+		icon.createSpan({ cls: 'journal-prayer-fire-count', text: String(days) });
+	} else {
+		setIcon(icon, flame);
+		fire.createSpan({ text: String(days) });
+	}
 	setTooltip(fire, t('prayer.view.fire_tooltip', { count: days }));
+	fire.setCssProps({ '--journal-prayer-fire-size': `${fire_size_px(days)}px` });
 	if (burst_ms === null) return;
-	fire.addClass(fire_level(days - 1) < level ? 'is-level-up' : 'is-burst');
+	const new_look = fire_level(days - 1) < level || days === FIRE_DOUBLE_FROM_DAYS;
+	fire.addClass(new_look ? 'is-level-up' : 'is-burst');
 	fire.setCssProps({ '--journal-prayer-fire-elapsed': String(Math.round(burst_ms)) });
 }
 

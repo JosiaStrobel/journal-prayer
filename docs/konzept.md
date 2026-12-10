@@ -347,8 +347,17 @@ Sichtbar sammeln, wie oft für ein Anliegen gebetet wurde: eine Flamme, die in S
   `ask`, `deadline` und heute (danach wird nicht mehr dafür gebetet). Ohne `created` (z. B.
   Prayer-Mate-Import) zählen alle Tage bis zum Ende. Ein „Prayed“ erhöht damit alle gerade
   aktuellen Anliegen der Notiz gleichzeitig.
-- **Stufen** bei 1, 3, 7, 15, 30, 60 Tagen (etwa verdoppelt): Flamme größer und von Gelb über
-  Orange nach Rot, daneben die Zahl; bei 0 nichts. Tooltip „An n Tagen dafür gebetet“.
+- **`[prayed-before:: n]`** am Anliegen (nur von Hand, das Plugin schreibt es nie): Tage aus der
+  Zeit vor dem Protokoll (z. B. Prayer Mate), werden zur Zählung addiert. Nur ganze Zahlen ≥ 0,
+  sonst ignoriert; Runden und Protokoll bleiben unberührt.
+- **Stufen** bei 1, 3, 7, 15, 30, 60, 120 Tagen (etwa verdoppelt): Farbe von Gelb über Orange
+  nach Rot und Füllung je Stufe, die höchste Stufe glüht; daneben die Zahl; bei 0 nichts. Tooltip
+  „Tage gebetet: n“.
+- **Größe** wächst stetig: bis 120 Tage mit der Wurzel (10 px + 2,19 px · √Tage, 1 Tag ≈ 12 px,
+  30 Tage = 22 px, 120 Tage = 34 px), danach linear 0,1 px pro Tag ohne Grenze; beide Teile gehen
+  glatt ineinander über (gleiche Größe und Steigung). Darf über den Rand ragen.
+- **Ab 100 Tagen** zwei Flammen, um etwa zwei Drittel überlappend (dunkleres Rot, vordere voll gefüllt, hintere etwas heller), die Zahl
+  hellgelb in den Flammen; beim Erreichen von 100 flackert es wie bei einer neuen Stufe.
 - **Sichtbar** in der Detailansicht an jedem aktiven Anliegen (oben rechts) und im Tab „Answered“
   an jeder Karte (Erinnerung, wie viel gebetet wurde); nicht auf den Kacheln.
 - **Animation** nur direkt nach „Prayed“: Flamme lodert kurz auf, bei neuer Stufe stärker. Bei

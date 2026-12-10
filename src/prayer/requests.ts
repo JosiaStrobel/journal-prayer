@@ -32,6 +32,8 @@ export interface PrayerRequest {
 	ask_on: string | null;
 	/** Date `YYYY-MM-DD` from `[deadline:: …]`, or null. */
 	deadline: string | null;
+	/** Days prayed before the log (`[prayed-before:: n]`, added to the prayer fire by hand), else 0. */
+	prayed_before: number;
 	/** Marked notes and the lines after them, without the common indentation. */
 	notes: string[];
 }
@@ -58,6 +60,12 @@ export function inline_fields(raw: string): { text: string; fields: Map<string, 
 		.replace(/[ \t]{2,}/g, ' ')
 		.trim();
 	return { text, fields };
+}
+
+/** Field value if it is a whole number ≥ 0, else 0. */
+function count_field(fields: Map<string, string>, key: string): number {
+	const value = fields.get(key) ?? '';
+	return /^\d{1,6}$/.test(value) ? Number(value) : 0;
 }
 
 /** Field value if it is a date, else null. */
@@ -116,6 +124,7 @@ export function parse_requests(lines: readonly string[]): PrayerRequest[] {
 			archived_on: date_field(fields, 'archived'),
 			ask_on: date_field(fields, 'ask'),
 			deadline: date_field(fields, 'deadline'),
+			prayed_before: count_field(fields, 'prayed-before'),
 			notes,
 		});
 		i = end - 1;

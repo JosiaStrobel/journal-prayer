@@ -177,6 +177,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Teilschritt 20 (Gebetsfeuer, abgestimmt 2026-12-10, siehe Konzept):
   - [x] 20a `src/prayer/prayer_fire.ts` (`prayer_days`, `fire_level`) mit Tests
   - [x] 20b `Subject.fire` (Tage je Anliegen), `render_fire` in `subject_parts.ts`: Flamme in Detail (oben rechts im Anliegen) und „Answered“; Aufflackern nach „Prayed“ (`fire_burst` in `prayer_view.ts`, nach Neuzeichnen fortgesetzt), stärker bei neuer Stufe, aus bei „Reduce motion“ – Desktop getestet, Tablet/Handy offen
+  - [x] 20c `[prayed-before:: n]` am Anliegen wird zur Zählung addiert (Parser, `prayer_days`, `format.md`); Stufe 7 ab 120 Tagen, größere Schritte ab 30 Tagen, Größe stetig: Wurzel bis 120 Tage, danach linear (`fire_size_px`); ab 100 Tagen zwei überlappende Flammen mit der Zahl darin – Desktop getestet, Tablet/Handy offen
 - [x] Titel neuer Gebets-Notizen aus der Einstellung „Prayer note title“ (`prayerTitle`, Standard `Gebet: {name}`) statt aus der Sprache (`prayer_title`/`strip_title_template` in `note_name.ts` mit Tests, `set_prayer_title`) – Desktop getestet
 
 ## Offen
