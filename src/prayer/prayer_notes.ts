@@ -5,7 +5,7 @@ import { insert_list_item } from '../shared/frontmatter_lines';
 import { ensure_folder } from '../shared/vault';
 import { type NewPrayerInput, NewPrayerModal } from './new_prayer_modal';
 import { note_title, type PersonFilter, person_link } from './note_suggest';
-import { prayer_file_name, unique_name } from './note_name';
+import { prayer_file_name, prayer_title, unique_name } from './note_name';
 import { PRAYER_SCHEMA_VERSION, prayer_note_text } from './prayer_note';
 
 /** MOC Tree's structure property of folder notes. */
@@ -52,7 +52,7 @@ async function create_prayer_note(app: App, settings: PluginSettings, input: New
 		app.vault.getAbstractFileByPath(`${folder}/${name}.md`) !== null;
 	const path = `${folder}/${unique_name(prayer_file_name(input.name), is_taken)}.md`;
 	const subject = input.person ? person_link(app, input.person, path) : null;
-	const title = t('prayer.note_title', { name: input.name });
+	const title = prayer_title(settings.prayerTitle, input.name);
 	const text = prayer_note_text({ title, subject, list: input.list, cycle: input.cycle });
 	let file: TFile;
 	try {

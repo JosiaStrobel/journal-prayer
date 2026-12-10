@@ -227,9 +227,14 @@ Karte (ersetzt „Link person“) öffnet ein Fenster (auf Mobile oben) mit Tite
   Textfeld (Wochentage); auch beim Anlegen. „Standard“ entfernt `prayer-cycle`.
 - Geschrieben werden nur geänderte Felder, zeilenweise; unsichere Form → nichts schreiben, Hinweis.
 
-**Anzeige-Name (2026-12-05):** In Menüs, Fenstertiteln und der Übersicht steht der Titel ohne das
-Präfix neuer Gebets-Notizen (`Gebet: `, `Prayer: ` – aus den Sprachdateien); in Notizen (Link in der
+**Anzeige-Name (2026-12-05):** In Menüs, Fenstertiteln und der Übersicht steht der Titel ohne den
+Text um den Namen (Vorlage aus der Einstellung, dazu die alten `Gebet: ` und `Prayer: `); in Notizen (Link in der
 Tagebuch-Zeile) bleibt der volle Titel.
+
+**Titel-Vorlage (2026-12-10):** Der Titel neuer Gebets-Notizen kommt aus der Einstellung
+`prayerTitle` („Prayer note title“, Standard `Gebet: {name}`, muss `{name}` enthalten), nicht mehr
+aus der Sprache der Oberfläche. Grund: Der Titel ist Inhalt der Notiz; je nach Gerätesprache
+entstanden sonst „Gebet: …“ und „Prayer: …“ nebeneinander. Standard deutsch wie die Abschnitte.
 
 **Pausieren (abgestimmt 2026-12-05):** Pausierte Notizen sind nie fällig (nicht in „Due“, nicht in
 der Zahl), erscheinen in „All“ blass mit „Paused“ statt Datum; Anliegen bleiben in „Ask“/„Answered“.
@@ -242,7 +247,7 @@ der Zahl), erscheinen in „All“ blass mit „Paused“ statt Datum; Anliegen 
   nicht in den Einstellungen stehen (Import), lassen sich über die Überschrift pausieren.
 
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
-Name (Pflicht, ergibt `title` „Gebet: <Name>“), Person (optional, Vorschläge nach Titel und Aliassen),
+Name (Pflicht, ergibt `title` „Gebet: <Name>“ nach der Vorlage `prayerTitle`), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.
 
 ### Gebetet-Protokoll

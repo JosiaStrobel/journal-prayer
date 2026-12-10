@@ -86,6 +86,9 @@ describe('prayer settings', () => {
 		expect(parse_settings({ personTag: ' #Leute ' }).personTag).toBe('Leute');
 		expect(parse_settings({ personTag: '' }).personTag).toBe('');
 		expect(parse_settings({ personTag: 'per son' }).personTag).toBe('person');
+		expect(parse_settings({}).prayerTitle).toBe('Gebet: {name}');
+		expect(parse_settings({ prayerTitle: ' Prayer: {name} ' }).prayerTitle).toBe('Prayer: {name}');
+		expect(parse_settings({ prayerTitle: 'Gebet' }).prayerTitle).toBe('Gebet: {name}');
 	});
 
 	it('validates the list names', () => {

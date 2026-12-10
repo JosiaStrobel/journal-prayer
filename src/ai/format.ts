@@ -14,7 +14,7 @@ export const FORMAT_FILE_NAME = 'journal-prayer/format.md';
 /** Settings the description depends on. */
 export type FormatSettings = Pick<
 	PluginSettings,
-	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists'
+	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists' | 'prayerTitle'
 >;
 
 /** Text safe for one table cell. */
@@ -154,7 +154,8 @@ function render_prayer_notes(settings: FormatSettings): string[] {
 		'',
 		`- Folder \`${settings.prayerFolder}/\`. File name \`prayer_<name>.md\`: name in lower case,`,
 		'  umlauts transcribed (`ä` → `ae`, `ß` → `ss`), every other character outside `a-z0-9`',
-		'  becomes `_`; taken names get `_2`, `_3` … The display name is `title` (also an alias).',
+		'  becomes `_`; taken names get `_2`, `_3` … The display name is `title` (also an alias),',
+		`  made from the template \`${settings.prayerTitle}\`; earlier notes may start with \`Prayer: \`.`,
 		'',
 		...table(
 			['Property', 'Meaning'],

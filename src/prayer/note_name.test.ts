@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prayer_file_name, strip_title_prefix, unique_name } from './note_name';
+import { prayer_file_name, prayer_title, strip_title_template, unique_name } from './note_name';
 
 describe('prayer_file_name', () => {
 	it('builds lower case ASCII names', () => {
@@ -22,16 +22,25 @@ describe('unique_name', () => {
 	});
 });
 
-describe('strip_title_prefix', () => {
-	const prefixes = ['Gebet: ', 'Prayer: '];
+describe('prayer_title', () => {
+	it('fills in the name', () => {
+		expect(prayer_title('Gebet: {name}', ' Anna ')).toBe('Gebet: Anna');
+		expect(prayer_title('{name} (Gebet)', 'Bob')).toBe('Bob (Gebet)');
+	});
+});
 
-	it('removes a known prefix', () => {
-		expect(strip_title_prefix('Gebet: Anna', prefixes)).toBe('Anna');
-		expect(strip_title_prefix('Prayer: Bob', prefixes)).toBe('Bob');
+describe('strip_title_template', () => {
+	const templates = ['Gebet: {name}', 'Prayer: {name}', '{name} (Gebet)'];
+
+	it('removes the text around the name', () => {
+		expect(strip_title_template('Gebet: Anna', templates)).toBe('Anna');
+		expect(strip_title_template('Prayer: Bob', templates)).toBe('Bob');
+		expect(strip_title_template('Carl (Gebet)', templates)).toBe('Carl');
 	});
 
-	it('keeps other titles and a bare prefix', () => {
-		expect(strip_title_prefix('Gemeinde', prefixes)).toBe('Gemeinde');
-		expect(strip_title_prefix('Gebet: ', prefixes)).toBe('Gebet: ');
+	it('keeps other titles, a bare prefix and titles for a bare placeholder', () => {
+		expect(strip_title_template('Gemeinde', templates)).toBe('Gemeinde');
+		expect(strip_title_template('Gebet: ', templates)).toBe('Gebet: ');
+		expect(strip_title_template('Anna', ['{name}'])).toBe('Anna');
 	});
 });

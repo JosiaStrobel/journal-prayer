@@ -58,6 +58,7 @@ describe('render_format', () => {
 			prayerFolder: 'Gebet',
 			prayerLogFolder: 'Gebet-Log',
 			prayerLists: ['A|B'],
+			prayerTitle: '{name} (Gebet)',
 			sections: [{ id: 'notes', heading: 'Notizen', hint: 'x | y' }],
 		});
 		const custom = render_format(settings);
@@ -65,6 +66,7 @@ describe('render_format', () => {
 		expect(custom).toContain('`Gebet/prayer_<name>.md`');
 		expect(custom).toContain('`Gebet-Log/<device>.md`');
 		expect(custom).toContain('`A\\|B`');
+		expect(custom).toContain('template `{name} (Gebet)`');
 		expect(custom).toContain('| `notes` | `Notizen` | x \\| y |');
 		// Without `bible` and `prayer` sections the plugin writes no such lines.
 		expect(custom).not.toContain('Gelesen');

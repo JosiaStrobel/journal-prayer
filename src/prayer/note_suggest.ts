@@ -1,6 +1,5 @@
 import { AbstractInputSuggest, type App, getAllTags, type TFile } from 'obsidian';
-import { LANGUAGES } from '../i18n';
-import { strip_title_prefix } from './note_name';
+import { strip_title_template } from './note_name';
 import { search_notes, type SearchCandidate } from './note_search';
 
 /** Shown name of a note: `title` from the frontmatter, else the file name. */
@@ -9,12 +8,20 @@ export function note_title(app: App, file: TFile): string {
 	return typeof title === 'string' && title.trim() !== '' ? title.trim() : file.basename;
 }
 
-/** Title prefixes of new prayer notes in all UI languages (`Gebet: `, `Prayer: `). */
-const PRAYER_PREFIXES = Object.values(LANGUAGES).map((m) => m['prayer.note_title'].split('{name}')[0] ?? '');
+/** Title templates of earlier versions, which followed the UI language. */
+const OLD_TITLES = ['Gebet: {name}', 'Prayer: {name}'];
+
+/** Title template from the settings (`prayerTitle`). */
+let title_template = 'Gebet: {name}';
+
+/** Set the title template used to find the name in prayer note titles. */
+export function set_prayer_title(template: string): void {
+	title_template = template;
+}
 
 /** Shown name of a prayer note in menus and the overview: title without `Gebet: ` and alike. */
 export function prayer_name(app: App, file: TFile): string {
-	return strip_title_prefix(note_title(app, file), PRAYER_PREFIXES);
+	return strip_title_template(note_title(app, file), [title_template, ...OLD_TITLES]);
 }
 
 /** Which notes the person search offers: `exclude` drops notes, `tag` (without `#`) ranks first. */

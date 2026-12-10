@@ -185,6 +185,16 @@ export class SettingsTab extends PluginSettingTab {
 						control: { type: 'toggle', key: 'showRoundAge' },
 					},
 					{
+						name: t('settings.prayer_title.name'),
+						desc: t('settings.prayer_title.desc'),
+						control: {
+							type: 'text',
+							key: 'prayerTitle',
+							defaultValue: DEFAULT_SETTINGS.prayerTitle,
+							placeholder: DEFAULT_SETTINGS.prayerTitle,
+						},
+					},
+					{
 						name: t('settings.prayer_moc.name'),
 						desc: t('settings.prayer_moc.desc'),
 						control: {

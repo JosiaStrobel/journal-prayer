@@ -22,10 +22,25 @@ export function unique_name(base: string, is_taken: (name: string) => boolean): 
 	return `${base}_${n}`;
 }
 
-/** Title without one of the `prefixes` (e.g. `Gebet: `); unchanged if nothing would remain. */
-export function strip_title_prefix(title: string, prefixes: readonly string[]): string {
-	for (const prefix of prefixes) {
-		if (prefix !== '' && title.startsWith(prefix) && title.length > prefix.length) return title.slice(prefix.length).trim();
+/** Placeholder for the name in the title template of prayer notes. */
+export const NAME_PLACEHOLDER = '{name}';
+
+/** Title of a new prayer note from the template, e.g. `Gebet: {name}` → `Gebet: Anna`. */
+export function prayer_title(template: string, name: string): string {
+	return template.replace(NAME_PLACEHOLDER, name.trim());
+}
+
+/** The name inside `title` for the first matching template (text around `{name}`); else `title`. */
+export function strip_title_template(title: string, templates: readonly string[]): string {
+	for (const template of templates) {
+		const at = template.indexOf(NAME_PLACEHOLDER);
+		if (at < 0) continue;
+		const prefix = template.slice(0, at);
+		const suffix = template.slice(at + NAME_PLACEHOLDER.length);
+		if (prefix === '' && suffix === '') continue;
+		if (title.length <= prefix.length + suffix.length || !title.startsWith(prefix) || !title.endsWith(suffix)) continue;
+		const name = title.slice(prefix.length, title.length - suffix.length).trim();
+		if (name !== '') return name;
 	}
 	return title;
 }

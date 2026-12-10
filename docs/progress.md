@@ -140,6 +140,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - 2026-12-06: Anliegen bearbeiten, Updates, mehrzeilige Anliegen abgestimmt und umgesetzt. Erkenntnis: Die eingerückten Zeilen des Prayer-Mate-Imports sind Anliegen-Text, keine Notizen; deshalb Notizen mit Emoji-Kennzeichen. Ältere Abschluss-Notizen ohne Emoji gelten jetzt als Text (bei Bedarf von Hand kennzeichnen). Build, Lint, 178 Tests ohne Meldungen. Desktop getestet.
 
+- 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; „SOBS Leute“ pausiert. „Prayer: Cornelius & Elena“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
+
 - 2026-12-07: Fehler im Diarium-Import (nicht fette Vorlagen) behoben, „Abend“ → „Tagesrückblick“. Tablet: erst Plugin aktualisieren, dann synchronisieren.
 
 ## Bekannte Probleme
@@ -164,11 +166,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 18c Tab „Open“ (id `due` bleibt), neuer Tab „Prayed“ (am längsten her zuerst, Verblassen per `is-fade-0…3`), „Random next“ immer aus „Open“, „Back“ zum Tab der Kacheln, Hinweise bei leeren Tabs, Dauer der Runde unter der Listen-Überschrift (`round_age`); Farben des Verblassens am Desktop abgestimmt (kräftiger, Rand nah an der Füllung, Dark Mode stärker) – übrige Testschritte offen
   - [x] 18e Ein Tab „Pray“ statt „Open“/„Prayed“ (`render_by_area`/`render_by_list` in `prayer_view.ts`): ohne Überschriften zwei Bereiche, nach Listen je Liste offene oben und gebetete darunter (Layout `schemaVersion` 3); „Aktuelle Runde seit …“ bzw. „Neue Runde startet morgen“ – Desktop getestet; danach Liste als ein Raster auf grauem Grund, Überschrift in der ersten Zelle (`journal-prayer-group`, `contain: size`) – Desktop getestet
   - [ ] 18d Test auf Tablet und Handy
+- [x] Titel neuer Gebets-Notizen aus der Einstellung „Prayer note title“ (`prayerTitle`, Standard `Gebet: {name}`) statt aus der Sprache (`prayer_title`/`strip_title_template` in `note_name.ts` mit Tests, `set_prayer_title`) – Desktop getestet
 
 ## Offen
 
 - `src/prayer/prayer_view.ts` hat ~490 Zeilen (Richtwert 200–300): bei Gelegenheit aufteilen (z. B. Tab-Leiste und „Open“/„Prayed“ in eigene Module).
-- Echter Vault: „Gebet“-Notizen mit `prayer-cycle` (eine mit `1d`, eine mit `1w`) laufen weiter nach Zyklus statt in der Runde; bei Bedarf im Bearbeiten-Fenster auf „Round (default)“ stellen.
 
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 

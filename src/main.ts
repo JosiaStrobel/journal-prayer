@@ -15,6 +15,7 @@ import { PrayerLogStore } from './prayer/prayer_log_store';
 import { ask_add_request } from './prayer/prayer_note_pick';
 import { RequestActions } from './prayer/request_actions';
 import { ask_new_prayer_note, in_prayer_folder, is_prayer_note } from './prayer/prayer_notes';
+import { set_prayer_title } from './prayer/note_suggest';
 import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
@@ -116,12 +117,14 @@ export default class MainPlugin extends Plugin {
 	async load_settings(): Promise<void> {
 		this.settings = parse_settings(await this.loadData());
 		set_date_format(this.settings.dateFormat);
+		set_prayer_title(this.settings.prayerTitle);
 	}
 
 	/** Persist the current settings to data.json and refresh open editors. */
 	async save_settings(): Promise<void> {
 		await this.saveData(this.settings);
 		set_date_format(this.settings.dateFormat);
+		set_prayer_title(this.settings.prayerTitle);
 		this.app.workspace.updateOptions();
 		this.note_display.update();
 		this.ai_format.schedule();

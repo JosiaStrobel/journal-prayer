@@ -1,3 +1,4 @@
+import { NAME_PLACEHOLDER } from './prayer/note_name';
 import { clean_tag } from './prayer/note_search';
 
 /** Current version of the stored settings format. */
@@ -31,6 +32,8 @@ export interface PluginSettings {
 	pausedLists: string[];
 	/** Folder of the prayer logs (one file per device). */
 	prayerLogFolder: string;
+	/** Title template of new prayer notes, with `{name}`; note content, so not tied to the UI language. */
+	prayerTitle: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
 	prayerMocNote: string;
 	/** Tag of person notes (without `#`), listed first in the person search; empty = off. */
@@ -70,6 +73,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	showRoundAge: true,
 	pausedLists: [],
 	prayerLogFolder: 'prayer-log',
+	prayerTitle: 'Gebet: {name}',
 	prayerMocNote: '',
 	personTag: 'person',
 	dateFormat: 'dd DD.MM.YY',
@@ -148,6 +152,9 @@ export function parse_settings(raw: unknown): PluginSettings {
 		settings.prayerLogFolder = clean_folder(raw.prayerLogFolder);
 	}
 	if (typeof raw.showRoundAge === 'boolean') settings.showRoundAge = raw.showRoundAge;
+	if (typeof raw.prayerTitle === 'string' && clean_line(raw.prayerTitle).includes(NAME_PLACEHOLDER)) {
+		settings.prayerTitle = clean_line(raw.prayerTitle);
+	}
 	if (typeof raw.prayerMocNote === 'string') settings.prayerMocNote = clean_folder(raw.prayerMocNote);
 	if (typeof raw.personTag === 'string') settings.personTag = clean_tag(raw.personTag) ?? settings.personTag;
 	if (typeof raw.dateFormat === 'string' && clean_line(raw.dateFormat) !== '') {
