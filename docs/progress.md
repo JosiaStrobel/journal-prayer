@@ -174,6 +174,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 19c „Add prayer list“ im Menü „More“; leere Listen in „All“ mit „No prayer notes yet“ – Desktop getestet
   - [x] 19d Kartenmenü: „Remove from list“, „Delete prayer note …“ (`trashFile`, Rückfrage) – Desktop getestet
   - [ ] 19e Test auf Tablet und Handy
+- Teilschritt 20 (Gebetsfeuer, abgestimmt 2026-12-10, siehe Konzept):
+  - [x] 20a `src/prayer/prayer_fire.ts` (`prayer_days`, `fire_level`) mit Tests
+  - [x] 20b `Subject.fire` (Tage je Anliegen), `render_fire` in `subject_parts.ts`: Flamme in Detail (oben rechts im Anliegen) und „Answered“; Aufflackern nach „Prayed“ (`fire_burst` in `prayer_view.ts`, nach Neuzeichnen fortgesetzt), stärker bei neuer Stufe, aus bei „Reduce motion“ – Desktop getestet, Tablet/Handy offen
 - [x] Titel neuer Gebets-Notizen aus der Einstellung „Prayer note title“ (`prayerTitle`, Standard `Gebet: {name}`) statt aus der Sprache (`prayer_title`/`strip_title_template` in `note_name.ts` mit Tests, `set_prayer_title`) – Desktop getestet
 
 ## Offen

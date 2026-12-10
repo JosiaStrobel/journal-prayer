@@ -7,7 +7,7 @@ import type { Impression } from './impressions';
 import { text_parts } from './impression_text';
 import { pick_random_next } from './overview';
 import { first_line, type PrayerRequest } from './requests';
-import { press_request, render_person, render_text_more, state_text } from './subject_parts';
+import { press_request, render_fire, render_person, render_text_more, state_text } from './subject_parts';
 import type { Subject } from './subjects';
 import { short_date } from '../views/date_text';
 import { create_record_parts, show_recording as show_record_state } from '../views/record_button';
@@ -41,6 +41,8 @@ export interface DueContext {
 	recording(): boolean;
 	/** Save an impression (prayer note and journal), marked to pass on if `share`; true if written. */
 	save_impression(subject: Subject, text: string, share: boolean): Promise<boolean>;
+	/** Time in ms since "Prayed" for the subject while its fire bursts, else null. */
+	fire_burst(subject: Subject): number | null;
 }
 
 /** Impressions shown below the field, newest first. */
@@ -126,7 +128,11 @@ export function render_detail(
 	});
 	head.createSpan({ cls: 'journal-prayer-card-state', text: state_text(subject) });
 	if (subject.person) render_person(ctx.app, card, subject.person, hold);
-	for (const request of subject.open) render_request(card, request, (at) => ctx.request_menu(subject, request, at));
+	const burst = ctx.fire_burst(subject);
+	for (const request of subject.open) {
+		const box = render_request(card, request, (at) => ctx.request_menu(subject, request, at));
+		render_fire(box, subject.fire.get(request) ?? 0, burst);
+	}
 	if (subject.open.length === 0)
 		card.createDiv({ cls: 'journal-prayer-empty journal-prayer-detail-none', text: t('prayer.view.no_requests') });
 	for (const request of subject.asks) {
@@ -290,9 +296,11 @@ function share_mark(impression: Impression): string {
 	return t('prayer.view.impression_shared_on', { date }).trim();
 }
 
-/** Field of one open request: text, deadline and notes; tap or hold = its menu. */
-function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at: PressPoint) => void): void {
+/** Field of one open request: text, deadline and notes; tap or hold = its menu. Returns the field. */
+function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at: PressPoint) => void): HTMLElement {
 	const box = el.createDiv({ cls: 'journal-prayer-request' });
+	// Fire at the top right, the text flows around it.
+	const fire_slot = box.createDiv({ cls: 'journal-prayer-request-fire' });
 	const line = box.createDiv({ cls: 'journal-prayer-request-text', text: first_line(request.text) });
 	if (request.deadline) {
 		const date = short_date(request.deadline);
@@ -305,4 +313,5 @@ function render_request(el: HTMLElement, request: PrayerRequest, open_menu: (at:
 		for (const note of notes) list.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
 	}
 	press_request(box, open_menu);
+	return fire_slot;
 }

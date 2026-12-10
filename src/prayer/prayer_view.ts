@@ -32,6 +32,7 @@ import { ask_add_request } from './prayer_note_pick';
 import { ask_new_prayer_note } from './prayer_notes';
 import { ListMenu } from './list_menu';
 import { SubjectMenu } from './subject_menu';
+import { FIRE_BURST_MS } from './subject_parts';
 import { load_subjects, type Subject } from './subjects';
 
 /** View type of the prayer overview. */
@@ -116,6 +117,8 @@ export class PrayerView extends ItemView {
 	}
 
 	/** Reload shortly after changes to prayer notes or logs. */
+	/** Subject whose fire bursts after "Prayed", and when it was pressed (ms). */
+	private fire_burst: { path: string; at: number } | null = null;
 	private readonly schedule_reload = debounce(() => void this.reload(), 500, true);
 
 	async onOpen(): Promise<void> {
@@ -307,6 +310,12 @@ export class PrayerView extends ItemView {
 			record: this.watch_recording() ? (subject) => void this.record_impression(subject) : null,
 			recording: () => voice_notes_api(this.app)?.is_recording() ?? false,
 			save_impression: (subject, text, share) => this.actions.add_impression(subject.file, text, share),
+			fire_burst: (subject) => {
+				const burst = this.fire_burst;
+				if (!burst || burst.path !== subject.file.path) return null;
+				const elapsed = Date.now() - burst.at;
+				return elapsed < FIRE_BURST_MS ? elapsed : null;
+			},
 		};
 		// The detail stays while its note exists, even if it is no longer due (e.g. paused).
 		const detail = this.subjects.find((s) => s.file.path === this.detail);
@@ -506,6 +515,8 @@ export class PrayerView extends ItemView {
 
 	/** Log a prayer or take it back, then reload. */
 	private async toggle(subject: Subject): Promise<void> {
+		// The fire bursts only after "Prayed"; a redraw meanwhile resumes it (see `fire_burst`).
+		this.fire_burst = subject.prayed_today ? null : { path: subject.file.path, at: Date.now() };
 		await this.log.toggle(subject.file, this.today, subject.prayed_today);
 		await this.reload();
 	}

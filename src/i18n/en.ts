@@ -173,6 +173,7 @@ const en = {
 	'prayer.view.ask': 'Ask',
 	'prayer.view.none_ask': 'Nothing to ask about.',
 	'prayer.view.ask_hint': 'Ask: {text}',
+	'prayer.view.fire_tooltip': 'Days prayed: {count}',
 	'prayer.view.until': 'until {date}',
 	'prayer.view.deadline_on': 'Deadline {date}',
 	'prayer.view.switch_to_archived': 'Mark as archived',

@@ -7,7 +7,7 @@ import { matches_query, sort_answered } from './overview';
 import type { ClosedState } from './request_edit';
 import type { RequestActions } from './request_actions';
 import { first_line, type PrayerRequest } from './requests';
-import { render_text_more } from './subject_parts';
+import { render_fire, render_text_more } from './subject_parts';
 import { request_search_texts, type Subject } from './subjects';
 import { short_date } from '../views/date_text';
 
@@ -94,6 +94,7 @@ export class AnsweredTab {
 		const icon = head.createSpan({ cls: `journal-prayer-card-check is-${state}` });
 		setIcon(icon, state === 'answered' ? 'check-circle-2' : 'archive');
 		head.createSpan({ cls: 'journal-prayer-card-title', text: first_line(request.text) });
+		render_fire(head, subject.fire.get(request) ?? 0);
 		const on = state === 'answered' ? request.answered_on : request.archived_on;
 		head.createSpan({
 			cls: 'journal-prayer-card-state',

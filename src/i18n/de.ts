@@ -175,6 +175,7 @@ const de: Messages = {
 	'prayer.view.ask': 'Nachfragen',
 	'prayer.view.none_ask': 'Nichts zum Nachfragen.',
 	'prayer.view.ask_hint': 'Nachfragen: {text}',
+	'prayer.view.fire_tooltip': 'Tage gebetet: {count}',
 	'prayer.view.until': 'bis {date}',
 	'prayer.view.deadline_on': 'Deadline {date}',
 	'prayer.view.switch_to_archived': 'Als abgelegt markieren',

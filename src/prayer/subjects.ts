@@ -6,6 +6,7 @@ import { fade_days, fade_level, round_state, type RoundState } from './rounds';
 import { type Impression, parse_impressions } from './impressions';
 import { note_title, prayer_name } from './note_suggest';
 import { PRAYER_SCHEMA_VERSION } from './prayer_note';
+import { prayer_days } from './prayer_fire';
 import type { PrayerLogStore } from './prayer_log_store';
 import { is_active, needs_ask, parse_requests, type PrayerRequest } from './requests';
 
@@ -44,6 +45,8 @@ export interface Subject {
 	person: LinkedPerson | null;
 	/** Entries of the impressions section, in note order. */
 	impressions: Impression[];
+	/** Days each request was prayed for (prayer fire, see `prayer_fire.ts`). */
+	fire: Map<PrayerRequest, number>;
 }
 
 /** The person a prayer note links to. */
@@ -115,6 +118,7 @@ export async function load_subjects(
 			fade: 0,
 			person: linked_person(app, file, front),
 			impressions: parse_impressions(lines),
+			fire: new Map(requests.map((r) => [r, prayer_days(dates, r, today)])),
 		});
 	}
 	apply_rounds(result, prayers, today);

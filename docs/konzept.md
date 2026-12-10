@@ -338,6 +338,22 @@ alle drankommen. Ersetzt den Standard-Zyklus.
   zum Tab der Kacheln zurück; „Random next“ wählt immer aus „Open“. In „All“ zeigt der Status bei
   Runden-Notizen „Gebetet <Datum>“, bei eigenem Zyklus weiter den nächsten Termin.
 
+### Gebetsfeuer (abgestimmt 2026-12-10)
+
+Sichtbar sammeln, wie oft für ein Anliegen gebetet wurde: eine Flamme, die in Stufen wächst.
+
+- **Zählung pro Anliegen, nichts Neues gespeichert:** Tage aus dem Gebetet-Protokoll der Notiz
+  (mehrmals am selben Tag = einmal), ab `created` bis zum frühesten von `answered`, `archived`,
+  `ask`, `deadline` und heute (danach wird nicht mehr dafür gebetet). Ohne `created` (z. B.
+  Prayer-Mate-Import) zählen alle Tage bis zum Ende. Ein „Prayed“ erhöht damit alle gerade
+  aktuellen Anliegen der Notiz gleichzeitig.
+- **Stufen** bei 1, 3, 7, 15, 30, 60 Tagen (etwa verdoppelt): Flamme größer und von Gelb über
+  Orange nach Rot, daneben die Zahl; bei 0 nichts. Tooltip „An n Tagen dafür gebetet“.
+- **Sichtbar** in der Detailansicht an jedem aktiven Anliegen (oben rechts) und im Tab „Answered“
+  an jeder Karte (Erinnerung, wie viel gebetet wurde); nicht auf den Kacheln.
+- **Animation** nur direkt nach „Prayed“: Flamme lodert kurz auf, bei neuer Stufe stärker. Bei
+  „Reduce motion“ (`prefers-reduced-motion`) keine Animation.
+
 ### Gebetsübersicht (Ansicht)
 
 Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und Ribbon-Symbol.
@@ -681,6 +697,9 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       Einstellung Standard-Zyklus entfernen mit Migration, Feld „Round (default)“, `format.md`);
       18c Tabs „Open“ und „Prayed“ (Kacheln, Sortierung, Verblassen, Hinweis, Dauer der Runde,
       i18n); 18d Test auf Tablet und Handy.
+20. Gebetsfeuer (siehe „Gebetsfeuer“).
+    - 20a reine Funktionen mit Tests (`src/prayer/prayer_fire.ts`: Tage je Anliegen, Stufe);
+      20b Anzeige in Detail und „Answered“, Animation nach „Prayed“, i18n.
 
 ## Offen
 

@@ -1,6 +1,7 @@
-import { type App, setIcon } from 'obsidian';
+import { type App, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
-import { ask_icon } from '../views/icons';
+import { ask_icon, first_icon } from '../views/icons';
+import { fire_level } from './prayer_fire';
 import { on_press, type PressPoint } from '../views/press';
 import type { LinkedPerson, Subject } from './subjects';
 import { first_line, type PrayerRequest } from './requests';
@@ -13,6 +14,25 @@ export function state_text(subject: Subject): string {
 	if (subject.due) return t('prayer.view.due_now');
 	if (subject.next) return short_date(subject.next);
 	return subject.latest ? t('prayer.view.prayed_on', { date: short_date(subject.latest) }) : '';
+}
+
+/** Time in ms the burst of the fire lasts (as in `styles.css`), to resume it after a redraw. */
+export const FIRE_BURST_MS = 1400;
+
+/**
+ * Prayer fire of a request: flame growing by level, with the number of days; nothing at 0.
+ * `burst_ms`: time since "Prayed" while the burst runs (resumed there after a redraw), else null.
+ */
+export function render_fire(el: HTMLElement, days: number, burst_ms: number | null = null): void {
+	const level = fire_level(days);
+	if (level === 0) return;
+	const fire = el.createSpan({ cls: `journal-prayer-fire is-level-${level}` });
+	setIcon(fire.createSpan({ cls: 'journal-prayer-fire-icon' }), first_icon('flame', 'flame-kindling'));
+	fire.createSpan({ text: String(days) });
+	setTooltip(fire, t('prayer.view.fire_tooltip', { count: days }));
+	if (burst_ms === null) return;
+	fire.addClass(fire_level(days - 1) < level ? 'is-level-up' : 'is-burst');
+	fire.setCssProps({ '--journal-prayer-fire-elapsed': String(Math.round(burst_ms)) });
 }
 
 /** Linked person; tap opens the person's note, hold runs `hold`. Presses stay away from the card. */
