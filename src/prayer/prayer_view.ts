@@ -1,4 +1,4 @@
-import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent, setIcon, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent, setIcon, setTooltip, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { days_between, format_date } from '../shared/dates';
@@ -16,6 +16,7 @@ import {
 	load_grouped,
 	RECORD_BUTTON_CLASS,
 	render_detail,
+	add_tiles,
 	render_tiles,
 	save_grouped,
 	show_recording,
@@ -340,19 +341,25 @@ export class PrayerView extends ItemView {
 	}
 
 	/**
-	 * Layout "By list": one heading per list (with the round's age), below it the open tiles, then
-	 * with some space the prayed ones (longest ago first).
+	 * Layout "By list": one grid per list on an accent background. Its first cell (no frame) holds
+	 * the heading and the round's age; the open tiles follow right next to it, then in a new row the
+	 * prayed ones (longest ago first).
 	 */
 	private render_by_list(el: HTMLElement, open: readonly Subject[], prayed: readonly Subject[], ctx: DueContext): void {
 		if (open.length === 0) el.createDiv({ cls: 'journal-prayer-empty', text: this.none_open_text() });
 		const groups = group_by_list([...open, ...prayed], (s) => s.list, this.settings().prayerLists);
 		this.round_groups = groups;
 		for (const group of groups) {
-			this.render_round_age(this.render_heading(el, group.list), group.list);
+			const grid = el.createDiv({ cls: 'journal-prayer-tiles journal-prayer-group' });
+			const head = grid.createDiv({ cls: 'journal-prayer-group-head' });
+			// Long names are cut in the cell: full name as tooltip.
+			setTooltip(this.render_heading(head, group.list), group.list || t('prayer.view.no_list'));
+			this.render_round_age(head, group.list);
 			const open_part = group.items.filter((s) => open.includes(s));
 			const prayed_part = group.items.filter((s) => !open.includes(s));
-			if (open_part.length > 0) render_tiles(el, open_part, false, ctx);
-			if (prayed_part.length > 0) render_tiles(el, prayed_part, true, ctx);
+			add_tiles(grid, open_part, false, ctx);
+			if (open_part.length > 0 && prayed_part.length > 0) grid.createDiv({ cls: 'journal-prayer-group-break' });
+			add_tiles(grid, prayed_part, true, ctx);
 		}
 	}
 
@@ -373,16 +380,16 @@ export class PrayerView extends ItemView {
 	private round_groups: readonly ListGroup<Subject>[] = [];
 
 	/**
-	 * Small text next to a list heading ("By list"): since when its round runs, or that a new one
+	 * Small line under a list heading ("By list"): since when its round runs, or that a new one
 	 * starts tomorrow (setting `showRoundAge`).
 	 */
-	private render_round_age(heading: HTMLElement, list: string): void {
+	private render_round_age(el: HTMLElement, list: string): void {
 		if (!this.settings().showRoundAge) return;
 		const round = this.round_groups.find((g) => g.list === list)?.items.find((s) => s.round)?.round;
 		if (!round?.start) return;
 		const age = round_age(days_between(round.start, this.today));
 		const text = round.complete ? t('prayer.view.round_next') : t(`prayer.view.round_age_${age.unit}`, { count: age.count });
-		heading.createSpan({ cls: 'journal-prayer-round-age', text: ` · ${text}` });
+		el.createDiv({ cls: 'journal-prayer-round-age', text });
 	}
 
 	/**

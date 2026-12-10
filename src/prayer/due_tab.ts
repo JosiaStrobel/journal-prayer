@@ -73,12 +73,18 @@ export function save_grouped(app: App, grouped: boolean): void {
 	app.saveLocalStorage(LAYOUT_KEY, { schemaVersion: LAYOUT_SCHEMA_VERSION, grouped });
 }
 
+/** Grid of tiles with the names (see `add_tiles`); returns the grid. */
+export function render_tiles(el: HTMLElement, subjects: readonly Subject[], fade: boolean, ctx: DueContext): HTMLElement {
+	const grid = el.createDiv({ cls: 'journal-prayer-tiles' });
+	add_tiles(grid, subjects, fade, ctx);
+	return grid;
+}
+
 /**
- * Grid of tiles with the names; tap = detail, hold = card menu. With `fade`, tiles fade from
+ * Tiles with the names into a grid; tap = detail, hold = card menu. With `fade`, tiles fade from
  * yellow to neutral by the time since the last prayer ("Prayed").
  */
-export function render_tiles(el: HTMLElement, subjects: readonly Subject[], fade: boolean, ctx: DueContext): void {
-	const grid = el.createDiv({ cls: 'journal-prayer-tiles' });
+export function add_tiles(grid: HTMLElement, subjects: readonly Subject[], fade: boolean, ctx: DueContext): void {
 	for (const subject of subjects) {
 		const tile = grid.createDiv({ cls: 'journal-prayer-tile' });
 		if (fade) tile.addClass(`is-fade-${subject.fade}`);

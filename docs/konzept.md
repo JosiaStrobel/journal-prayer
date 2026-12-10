@@ -291,7 +291,7 @@ alle drankommen. Ersetzt den Standard-Zyklus.
   ohne abgeschlossene Runde 4 Wochen. Notizen mit eigenem Zyklus verblassen ebenso. Gelb kräftiger
   als im Detail, Rand nur wenig stärker als die Füllung, im Dark Mode etwa ein Drittel kräftiger
   (abgestimmt 2026-12-09).
-- **Dauer der Runde:** dezent neben der Listen-Überschrift („Current round since 3 weeks“ /
+- **Dauer der Runde:** dezent unter der Listen-Überschrift („Current round since 3 weeks“ /
   „Aktuelle Runde seit 3 Wochen“, geändert 2026-12-10; Tage unter 2 Wochen, Wochen unter 2 Monaten,
   sonst Monate); ist die Runde fertig „New round starts tomorrow“ / „Neue Runde startet morgen“.
   Abschaltbar (Einstellung `showRoundAge`, Standard an).
@@ -299,9 +299,11 @@ alle drankommen. Ersetzt den Standard-Zyklus.
   und „Prayed“. Symbol des Tabs wie die Ansicht, Zahl = offene. Ein Kachel-Layout im Menü „⋯“, pro
   Gerät (`schemaVersion` 3; aus Version 2 mit einem Wert je Bereich gilt der von „Open“):
   „Without headings“: oben Bereich „Open“ (Überschrift mit Symbol und Zahl), darunter „Prayed“, je
-  ein Raster, leere Bereiche mit Hinweis. „By list“: Listen-Überschriften nur einmal (mit Dauer der
-  Runde), darunter erst die offenen, dann mit etwas Abstand die gebeteten Kacheln der Liste (ohne
-  eigene Überschrift).
+  ein Raster, leere Bereiche mit Hinweis. „By list“: je Liste ein Raster auf gemeinsamem, neutral grauem
+  Hintergrund; die erste Zelle (ohne Rahmen, Größe einer Kachel, lange Namen auf zwei Zeilen
+  gekürzt mit Tooltip) trägt Überschrift und darunter die Dauer der Runde, daneben folgen
+  die offenen Kacheln, die gebeteten nach etwas Abstand in einer neuen Zeile (ohne eigene
+  Überschrift). Verblassende Kacheln liegen auf deckendem Grund, damit der Hintergrund nicht durchscheint.
 - **Symbole:** „Open“ gestrichelter Kreis (blau), „Prayed“ Sonne (gelb). „Back“ im Detail führt
   zum Tab der Kacheln zurück; „Random next“ wählt immer aus „Open“. In „All“ zeigt der Status bei
   Runden-Notizen „Gebetet <Datum>“, bei eigenem Zyklus weiter den nächsten Termin.

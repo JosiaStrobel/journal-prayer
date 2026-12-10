@@ -776,9 +776,49 @@
 	gap: var(--size-4-2);
 }
 
-/* "By list": space between the open and the prayed tiles of a list. */
-.journal-prayer-tiles + .journal-prayer-tiles {
-	margin-top: var(--size-4-6);
+/* "By list": one grid per list on a neutral gray background, heading in the first cell */
+.journal-prayer-group {
+	margin-bottom: var(--size-4-3);
+	padding: var(--size-4-2);
+	border-radius: var(--radius-l);
+	background-color: var(--background-modifier-hover);
+}
+
+/* Size containment: the cell takes the row's height from the tiles instead of setting it; long
+   names are cut to two lines (full name as tooltip). */
+.journal-prayer-group-head {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 3.5rem;
+	padding: var(--size-4-1) var(--size-4-2);
+	contain: size;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+.journal-prayer-group-head .journal-prayer-list-heading {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	flex-shrink: 1;
+	min-height: 0;
+	margin: 0;
+	overflow: hidden;
+	line-height: var(--line-height-tight);
+}
+
+.journal-prayer-group-head .journal-prayer-round-age {
+	flex-shrink: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Prayed tiles start in a new row; with the grid gaps about 24 px of space */
+.journal-prayer-group-break {
+	grid-column: 1 / -1;
+	height: var(--size-4-2);
 }
 
 .journal-prayer-tile {
@@ -799,51 +839,56 @@
 	-webkit-touch-callout: none;
 }
 
-/* "Prayed": yellow right after praying, fading to neutral (level 4 = plain tile) */
+/* "Prayed": yellow right after praying, fading to neutral (level 4 = plain tile); over an opaque
+   base so the accent of a list group does not shine through */
+.journal-prayer-tile:is(.is-fade-0, .is-fade-1, .is-fade-2, .is-fade-3) {
+	background: linear-gradient(var(--journal-prayer-fade), var(--journal-prayer-fade)), var(--background-primary);
+}
+
 .journal-prayer-tile.is-fade-0 {
-	background-color: rgba(var(--color-yellow-rgb), 0.38);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.38);
 	border-color: rgba(var(--color-yellow-rgb), 0.5);
 }
 
 .journal-prayer-tile.is-fade-1 {
-	background-color: rgba(var(--color-yellow-rgb), 0.26);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.26);
 	border-color: rgba(var(--color-yellow-rgb), 0.34);
 }
 
 .journal-prayer-tile.is-fade-2 {
-	background-color: rgba(var(--color-yellow-rgb), 0.15);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.15);
 	border-color: rgba(var(--color-yellow-rgb), 0.2);
 }
 
 .journal-prayer-tile.is-fade-3 {
-	background-color: rgba(var(--color-yellow-rgb), 0.07);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.07);
 	border-color: rgba(var(--color-yellow-rgb), 0.1);
 }
 
 .theme-dark .journal-prayer-tile.is-fade-0 {
-	background-color: rgba(var(--color-yellow-rgb), 0.5);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.5);
 	border-color: rgba(var(--color-yellow-rgb), 0.65);
 }
 
 .theme-dark .journal-prayer-tile.is-fade-1 {
-	background-color: rgba(var(--color-yellow-rgb), 0.35);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.35);
 	border-color: rgba(var(--color-yellow-rgb), 0.45);
 }
 
 .theme-dark .journal-prayer-tile.is-fade-2 {
-	background-color: rgba(var(--color-yellow-rgb), 0.2);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.2);
 	border-color: rgba(var(--color-yellow-rgb), 0.27);
 }
 
 .theme-dark .journal-prayer-tile.is-fade-3 {
-	background-color: rgba(var(--color-yellow-rgb), 0.1);
+	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.1);
 	border-color: rgba(var(--color-yellow-rgb), 0.14);
 }
 
-/* "By list": since when the round of the list runs, next to its heading */
+/* "By list": since when the round of the list runs, under its heading */
 .journal-prayer-round-age {
+	margin-top: var(--size-2-1);
 	font-size: var(--font-ui-smaller);
-	font-weight: var(--font-normal);
 	color: var(--text-faint);
 }
 
