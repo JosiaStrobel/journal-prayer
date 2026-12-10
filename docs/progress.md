@@ -166,6 +166,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 18c Tab „Open“ (id `due` bleibt), neuer Tab „Prayed“ (am längsten her zuerst, Verblassen per `is-fade-0…3`), „Random next“ immer aus „Open“, „Back“ zum Tab der Kacheln, Hinweise bei leeren Tabs, Dauer der Runde unter der Listen-Überschrift (`round_age`); Farben des Verblassens am Desktop abgestimmt (kräftiger, Rand nah an der Füllung, Dark Mode stärker) – übrige Testschritte offen
   - [x] 18e Ein Tab „Pray“ statt „Open“/„Prayed“ (`render_by_area`/`render_by_list` in `prayer_view.ts`): ohne Überschriften zwei Bereiche, nach Listen je Liste offene oben und gebetete darunter (Layout `schemaVersion` 3); „Aktuelle Runde seit …“ bzw. „Neue Runde startet morgen“ – Desktop getestet; danach Liste als ein Raster auf grauem Grund, Überschrift in der ersten Zelle (`journal-prayer-group`, `contain: size`) – Desktop getestet
   - [ ] 18d Test auf Tablet und Handy
+- Teilschritt 19 (Listen bearbeiten, abgestimmt 2026-12-10, siehe Konzept):
+  - [x] 19a `src/prayer/list_settings.ts` (hinzufügen, umbenennen, verschieben, löschen) mit Tests; `group_by_list` mit `keep_empty`
+  - [x] 19b Listen-Menü an den Überschriften in „Pray“ und „All“ (`src/prayer/list_menu.ts`): Rename (schreibt `prayer-list` zeilenweise), Move up/down, Pause/Resume, Add prayer note (Liste vorausgewählt), Delete; nicht eingestellte Listen grau/kursiv, „Add to prayer lists“, beim Verschieben eingestellt; „All“ ohne Kreis-Symbol auf den Karten; aus der Übersicht angelegte Notizen werden nicht geöffnet – Desktop getestet
+  - [x] 19c „Add prayer list“ im Menü „More“; leere Listen in „All“ mit „No prayer notes yet“ – Desktop getestet
+  - [x] 19d Kartenmenü: „Remove from list“, „Delete prayer note …“ (`trashFile`, Rückfrage) – Desktop getestet
+  - [ ] 19e Test auf Tablet und Handy
 - [x] Titel neuer Gebets-Notizen aus der Einstellung „Prayer note title“ (`prayerTitle`, Standard `Gebet: {name}`) statt aus der Sprache (`prayer_title`/`strip_title_template` in `note_name.ts` mit Tests, `set_prayer_title`) – Desktop getestet
 
 ## Offen
@@ -176,4 +182,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
+Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

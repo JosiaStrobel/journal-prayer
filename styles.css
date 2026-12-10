@@ -760,6 +760,11 @@
 }
 
 .journal-prayer-card.is-paused,
+.journal-prayer-list-heading.is-unlisted {
+	color: var(--text-faint);
+	font-style: italic;
+}
+
 .journal-prayer-list-heading.is-paused {
 	opacity: 0.55;
 }

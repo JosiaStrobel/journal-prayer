@@ -10,9 +10,15 @@ export interface ListGroup<T> {
 
 /**
  * Group items by list: lists in settings order first, then other lists alphabetically, then
- * items without a list. Items keep their order within a group; empty groups are left out.
+ * items without a list. Items keep their order within a group; empty groups are left out, with
+ * `keep_empty` only the lists of `order` are kept.
  */
-export function group_by_list<T>(items: readonly T[], list_of: (item: T) => string, order: readonly string[]): ListGroup<T>[] {
+export function group_by_list<T>(
+	items: readonly T[],
+	list_of: (item: T) => string,
+	order: readonly string[],
+	keep_empty = false,
+): ListGroup<T>[] {
 	const groups = new Map<string, T[]>();
 	for (const item of items) {
 		const list = list_of(item);
@@ -20,8 +26,8 @@ export function group_by_list<T>(items: readonly T[], list_of: (item: T) => stri
 	}
 	const others = [...groups.keys()].filter((l) => l !== '' && !order.includes(l)).sort((a, b) => a.localeCompare(b));
 	return [...order, ...others, '']
-		.filter((list) => groups.has(list))
-		.map((list) => ({ list, items: groups.get(list)! }));
+		.filter((list) => groups.has(list) || (keep_empty && list !== '' && order.includes(list)))
+		.map((list) => ({ list, items: groups.get(list) ?? [] }));
 }
 
 /** Answered items, newest first; items without a date at the end; ties keep their order. */

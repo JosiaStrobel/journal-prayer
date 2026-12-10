@@ -20,6 +20,15 @@ describe('group_by_list', () => {
 			['', 'a'],
 		]);
 	});
+
+	it('keeps empty configured lists on request', () => {
+		const groups = group_by_list([{ l: 'Gemeinde' }, { l: 'Alpha' }], (i) => i.l, ['Familie', 'Gemeinde'], true);
+		expect(groups.map((g) => [g.list, g.items.length])).toEqual([
+			['Familie', 0],
+			['Gemeinde', 1],
+			['Alpha', 1],
+		]);
+	});
 });
 
 describe('sort_answered', () => {

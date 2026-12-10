@@ -30,6 +30,7 @@ import type { PrayerLogStore } from './prayer_log_store';
 import type { RequestActions } from './request_actions';
 import { ask_add_request } from './prayer_note_pick';
 import { ask_new_prayer_note } from './prayer_notes';
+import { ListMenu } from './list_menu';
 import { SubjectMenu } from './subject_menu';
 import { load_subjects, type Subject } from './subjects';
 
@@ -64,6 +65,7 @@ export class PrayerView extends ItemView {
 	private readonly answered: AnsweredTab;
 	private readonly ask: AskTab;
 	private readonly menus: SubjectMenu;
+	private readonly lists: ListMenu;
 	private readonly all: AllTab;
 	/** Search text per tab; kept while the view is open. */
 	private readonly queries: Partial<Record<Tab, string>> = {};
@@ -92,6 +94,7 @@ export class PrayerView extends ItemView {
 		super(leaf);
 		this.answered = new AnsweredTab(this.app, actions);
 		this.ask = new AskTab(this.app, actions);
+		this.lists = new ListMenu(this.app, settings, save_settings);
 		this.menus = new SubjectMenu(this.app, settings, actions, (subject) => void this.toggle(subject));
 		this.all = new AllTab(this.app, settings, {
 			heading: (el, list) => this.render_heading(el, list),
@@ -430,7 +433,7 @@ export class PrayerView extends ItemView {
 	}
 
 	/**
-	 * "More" menu of the tab bar: new prayer note, add request, and per tab expand/collapse all
+	 * "More" menu of the tab bar: new prayer note, add request, add list, and per tab expand/collapse all
 	 * cards ("all", not while searching) or the tile layout ("due").
 	 */
 	private open_more_menu(at: PressPoint): void {
@@ -441,8 +444,9 @@ export class PrayerView extends ItemView {
 				item_color(item, color);
 			});
 		};
-		add(t('command.new_prayer_note'), 'user-plus', 'blue', () => ask_new_prayer_note(this.app, this.settings()));
+		add(t('command.new_prayer_note'), 'user-plus', 'blue', () => ask_new_prayer_note(this.app, this.settings(), { open: false }));
 		add(t('prayer.view.add_request'), 'plus', 'green', () => ask_add_request(this.app, this.settings(), this.actions, null));
+		add(t('prayer.list.add'), 'list-plus', 'cyan', () => this.lists.ask_add());
 		if (this.tab === 'all' && (this.queries.all ?? '').trim() === '' && this.subjects.length > 0) {
 			menu.addSeparator();
 			const expanded = this.all.all_expanded();
@@ -465,39 +469,23 @@ export class PrayerView extends ItemView {
 		menu.showAtPosition(at);
 	}
 
-	/** List heading (returned); in tab "all" holding it opens the menu to pause or resume the list. */
+	/** List heading (returned); holding it opens the list menu (rename, order, pause, delete). */
 	private render_heading(el: HTMLElement, list: string): HTMLElement {
 		const heading = el.createEl('h4', { cls: 'journal-prayer-list-heading', text: list || t('prayer.view.no_list') });
 		if (list === '') return heading;
 		const paused = this.settings().pausedLists.includes(list);
+		// Lists only found in notes (not configured) are greyed out.
+		heading.toggleClass('is-unlisted', !this.settings().prayerLists.includes(list));
 		if (paused) {
 			heading.addClass('is-paused');
 			heading.createSpan({ cls: 'journal-prayer-list-paused', text: ` · ${t('prayer.view.paused')}` });
 		}
-		if (this.tab !== 'all') return heading;
 		on_press(
 			heading,
 			() => {},
-			(at) => {
-				const menu = new Menu();
-				menu.addItem((item) =>
-					item
-						.setTitle(t(paused ? 'prayer.view.resume_list' : 'prayer.view.pause_list'))
-						.setIcon(paused ? 'play' : 'pause')
-						.onClick(() => void this.set_list_paused(list, !paused)),
-				);
-				menu.showAtPosition(at);
-			},
+			(at) => this.lists.show(list, at),
 		);
 		return heading;
-	}
-
-	/** Pause or resume a whole list (settings); the view redraws after saving. */
-	private async set_list_paused(list: string, paused: boolean): Promise<void> {
-		const settings = this.settings();
-		const others = settings.pausedLists.filter((l) => l !== list);
-		settings.pausedLists = paused ? [...others, list] : others;
-		await this.save_settings();
 	}
 
 	/** Show the prayer detail of a subject from another tab; "Back" returns there. */

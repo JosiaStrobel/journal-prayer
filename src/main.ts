@@ -93,7 +93,7 @@ export default class MainPlugin extends Plugin {
 					item
 						.setTitle(t('menu.new_prayer_note'))
 						.setIcon('heart-handshake')
-						.onClick(() => ask_new_prayer_note(this.app, this.settings, file)),
+						.onClick(() => ask_new_prayer_note(this.app, this.settings, { person: file })),
 				);
 			}),
 		);

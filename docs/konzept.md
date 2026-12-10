@@ -246,6 +246,31 @@ der Zahl), erscheinen in „All“ blass mit „Paused“ statt Datum; Anliegen 
   Einstellungen (Umbenennen behält den Zustand). Überschrift blass mit „· Paused“. Auch Listen, die
   nicht in den Einstellungen stehen (Import), lassen sich über die Überschrift pausieren.
 
+**Listen bearbeiten (abgestimmt 2026-12-10):** Gedrückthalten/Rechtsklick auf eine
+Listen-Überschrift in „Pray“ (Layout nach Listen) und „All“ öffnet das Listen-Menü
+(`src/prayer/list_menu.ts`); Tippen tut nichts.
+
+| Eintrag | Wirkung |
+|---|---|
+| Add to prayer lists | nur bei nicht eingestellten Listen (nur in Notizen vorhanden; Überschrift grau und kursiv): ans Ende von `prayerLists` |
+| Rename list … | Fenster (mobil oben); ändert den Namen in `prayerLists`/`pausedLists` und `prayer-list` aller Notizen der Liste (zeilenweise, unsichere Form → übersprungen, gemeldet); vorher Bestätigung mit Zahl der Notizen; vorhandener Name → abgelehnt |
+| Move up / Move down | Reihenfolge in `prayerLists`; Menü öffnet sich danach wieder; eine nicht eingestellte Liste (steht hinter den eingestellten) wird dabei eingestellt: „Move up“ vor die letzte, „Move down“ ans Ende |
+| Pause list / Resume list | wie oben |
+| Add prayer note … | „New prayer note“ mit dieser Liste vorausgewählt |
+
+**Kartenmenü: aus der Liste nehmen, löschen (abgestimmt 2026-12-10):** „Remove from list“ (nur mit
+Liste) entfernt `prayer-list` (Notiz steht dann unter „Without list“). „Delete prayer note …“ (unten,
+rot) mit Rückfrage (Name, Zahl der Anliegen) verschiebt die Notiz per `fileManager.trashFile` in den
+Papierkorb nach Obsidians Einstellung „Deleted files“. Links (Tagebuch, Protokoll, `children`) bleiben
+unverändert; tote Links aufzuräumen ist nicht Aufgabe des Plugins.
+
+Aus der Gebetsübersicht angelegte Gebets-Notizen („More“, Listen-Menü) werden nicht geöffnet (die Übersicht bleibt); über Befehl und Dateimenü weiterhin schon.
+| Delete list … | nur aus den Einstellungen (auch `pausedLists`); mit Notizen vorher Rückfrage, die Notizen bleiben unverändert (erscheinen als nicht eingestellte Liste alphabetisch dahinter); nur für eingestellte Listen |
+
+„Add prayer list …“ im Menü „More“ der Tab-Leiste (unter „Add request“) hängt eine Liste ans Ende.
+In „All“ erscheinen eingestellte Listen ohne Notizen als Überschrift mit „No prayer notes yet“
+(nicht beim Suchen, nicht in „Pray“).
+
 **Anlegen:** Befehl „Neue Gebets-Notiz“ (`new-prayer-note`) mit Eingabefenster (auf Mobile oben):
 Name (Pflicht, ergibt `title` „Gebet: <Name>“ nach der Vorlage `prayerTitle`), Person (optional, Vorschläge nach Titel und Aliassen),
 Liste, Zyklus. Im Dateimenü einer Notiz „Gebets-Notiz anlegen“ mit der Notiz als Person.

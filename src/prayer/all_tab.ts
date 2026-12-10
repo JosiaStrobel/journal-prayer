@@ -41,8 +41,10 @@ export class AllTab {
 		const searching = query.trim() !== '';
 		this.shown = found;
 		this.cards_el = el;
-		for (const group of group_by_list(found, (s) => s.list, this.settings().prayerLists)) {
+		// Without a search, configured lists without notes show too, so they can be edited.
+		for (const group of group_by_list(found, (s) => s.list, this.settings().prayerLists, !searching)) {
 			this.hooks.heading(el, group.list);
+			if (group.items.length === 0) el.createDiv({ cls: 'journal-prayer-empty', text: t('prayer.list.empty') });
 			for (const subject of group.items) this.render_card(el, subject, searching);
 		}
 	}
@@ -73,7 +75,6 @@ export class AllTab {
 		card.toggleClass('is-paused', subject.paused);
 		card.toggleClass('is-collapsed', !searching && !this.expanded.has(path));
 		const head = card.createDiv({ cls: 'journal-prayer-card-head' });
-		setIcon(head.createSpan({ cls: 'journal-prayer-card-check' }), subject.prayed_today ? 'check-circle-2' : 'circle');
 		head.createSpan({ cls: 'journal-prayer-card-title', text: subject.title });
 		head.createSpan({ cls: 'journal-prayer-card-state', text: state_text(subject) });
 		setIcon(head.createSpan({ cls: 'journal-prayer-card-chevron' }), 'chevron-down');

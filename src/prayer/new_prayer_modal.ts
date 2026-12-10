@@ -29,11 +29,12 @@ export class NewPrayerModal extends Modal {
 		person: TFile | null,
 		private readonly person_filter: PersonFilter,
 		private readonly on_done: (input: NewPrayerInput) => void,
+		list: string | null = null,
 	) {
 		super(app);
 		this.person = person;
 		this.name = person ? note_title(app, person) : '';
-		this.list = lists[0] ?? '';
+		this.list = list ?? lists[0] ?? '';
 		this.cycle = '';
 	}
 

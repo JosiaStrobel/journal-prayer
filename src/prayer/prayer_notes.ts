@@ -32,19 +32,27 @@ export function is_folder_note(app: App, file: TFile): boolean {
 	return app.metadataCache.getFileCache(file)?.frontmatter?.[CHILDREN] !== undefined;
 }
 
-/** Ask for a new prayer note (optionally about `person`), create it and open it. */
-export function ask_new_prayer_note(app: App, settings: PluginSettings, person: TFile | null = null): void {
+/** Options of a new prayer note: preset person and list; `open` = open the note afterwards (default). */
+export interface NewPrayerOptions {
+	person?: TFile | null;
+	list?: string | null;
+	open?: boolean;
+}
+
+/** Ask for a new prayer note, create it and (unless `open` is false) open it. */
+export function ask_new_prayer_note(app: App, settings: PluginSettings, options: NewPrayerOptions = {}): void {
 	new NewPrayerModal(
 		app,
 		settings.prayerLists,
-		person,
+		options.person ?? null,
 		person_filter(settings),
-		(input) => void create_prayer_note(app, settings, input),
+		(input) => void create_prayer_note(app, settings, input, options.open ?? true),
+		options.list ?? null,
 	).open();
 }
 
-/** Create a prayer note, add it to the MOC folder notes and open it. */
-async function create_prayer_note(app: App, settings: PluginSettings, input: NewPrayerInput): Promise<void> {
+/** Create a prayer note, add it to the MOC folder notes and open it if `open`. */
+async function create_prayer_note(app: App, settings: PluginSettings, input: NewPrayerInput, open: boolean): Promise<void> {
 	const folder = normalizePath(settings.prayerFolder);
 	// Unique in the whole vault, so `[[prayer_anna]]` links stay unambiguous.
 	const is_taken = (name: string): boolean =>
@@ -64,7 +72,7 @@ async function create_prayer_note(app: App, settings: PluginSettings, input: New
 		return;
 	}
 	for (const target of moc_targets(app, settings, input.person)) await add_child(app, target, file);
-	await app.workspace.getLeaf(false).openFile(file);
+	if (open) await app.workspace.getLeaf(false).openFile(file);
 }
 
 /** Folder notes that get the new prayer note: the person's (if a folder note) and the prayer MOC note. */

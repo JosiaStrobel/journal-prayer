@@ -1,7 +1,9 @@
-import { type App, Menu } from 'obsidian';
+import { type App, Menu, Notice } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
+import { ConfirmModal } from '../views/confirm_modal';
 import { first_icon } from '../views/icons';
+import { item_color } from '../views/menu_tooltips';
 import type { PressPoint } from '../views/press';
 import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { type RequestActions, short_text } from './request_actions';
@@ -58,12 +60,27 @@ export class SubjectMenu {
 				.setIcon(subject.note_paused ? 'play' : 'pause')
 				.onClick(() => void write_prayer_note_changes(this.app, subject.file, { paused: !subject.note_paused })),
 		);
+		if (subject.list !== '')
+			menu.addItem((item) =>
+				item
+					.setTitle(t('prayer.view.remove_from_list'))
+					.setIcon(first_icon('list-x', 'list-minus', 'x'))
+					.onClick(() => void write_prayer_note_changes(this.app, subject.file, { list: '' })),
+			);
 		menu.addItem((item) =>
 			item
 				.setTitle(t('prayer.view.open_note'))
 				.setIcon('file-text')
 				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
 		);
+		menu.addSeparator();
+		menu.addItem((item) => {
+			item
+				.setTitle(t('prayer.view.delete_note'))
+				.setIcon('trash-2')
+				.onClick(() => this.ask_delete(subject));
+			item_color(item, 'red');
+		});
 		const listed = requests ? subject.open : [];
 		if (listed.length > 0) menu.addSeparator();
 		for (const request of listed) {
@@ -76,6 +93,27 @@ export class SubjectMenu {
 		}
 		menu.showAtPosition(at);
 		return menu;
+	}
+
+	/** Confirm, then move the prayer note to the trash (Obsidian's "Deleted files" setting); links stay. */
+	private ask_delete(subject: Subject): void {
+		new ConfirmModal(
+			this.app,
+			t('prayer.delete.title'),
+			t('prayer.delete.confirm', { name: subject.title, count: subject.requests.length }),
+			t('prayer.delete.button'),
+			() => void this.delete(subject),
+		).open();
+	}
+
+	/** Move the note to the trash; report failures. */
+	private async delete(subject: Subject): Promise<void> {
+		try {
+			await this.app.fileManager.trashFile(subject.file);
+		} catch (error) {
+			new Notice(t('notice.delete_failed'));
+			console.error('journal-prayer: deleting prayer note failed', error);
+		}
 	}
 
 	/**
