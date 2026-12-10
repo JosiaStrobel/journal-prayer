@@ -856,9 +856,20 @@
 	background: linear-gradient(var(--journal-prayer-fade), var(--journal-prayer-fade)), var(--background-primary);
 }
 
+/* Yellow right after praying: shared by the tile (level 0) and the detail */
+body {
+	--journal-prayer-prayed-fill: rgba(var(--color-yellow-rgb), 0.38);
+	--journal-prayer-prayed-border: rgba(var(--color-yellow-rgb), 0.5);
+}
+
+.theme-dark {
+	--journal-prayer-prayed-fill: rgba(var(--color-yellow-rgb), 0.5);
+	--journal-prayer-prayed-border: rgba(var(--color-yellow-rgb), 0.65);
+}
+
 .journal-prayer-tile.is-fade-0 {
-	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.38);
-	border-color: rgba(var(--color-yellow-rgb), 0.5);
+	--journal-prayer-fade: var(--journal-prayer-prayed-fill);
+	border-color: var(--journal-prayer-prayed-border);
 }
 
 .journal-prayer-tile.is-fade-1 {
@@ -874,11 +885,6 @@
 .journal-prayer-tile.is-fade-3 {
 	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.07);
 	border-color: rgba(var(--color-yellow-rgb), 0.1);
-}
-
-.theme-dark .journal-prayer-tile.is-fade-0 {
-	--journal-prayer-fade: rgba(var(--color-yellow-rgb), 0.5);
-	border-color: rgba(var(--color-yellow-rgb), 0.65);
 }
 
 .theme-dark .journal-prayer-tile.is-fade-1 {
@@ -982,12 +988,15 @@
 }
 
 .journal-prayer-detail {
+	border-color: var(--background-modifier-border-hover);
+	box-shadow: var(--shadow-s);
 	cursor: default;
 }
 
+/* Same yellow as a tile right after praying, over the same opaque base */
 .journal-prayer-detail.is-prayed {
-	background-color: rgba(var(--color-yellow-rgb), 0.18);
-	border-color: rgba(var(--color-yellow-rgb), 0.7);
+	background: linear-gradient(var(--journal-prayer-prayed-fill), var(--journal-prayer-prayed-fill)), var(--background-primary);
+	border-color: var(--journal-prayer-prayed-border);
 }
 
 .journal-prayer-detail-head {
@@ -1008,15 +1017,15 @@
 .journal-prayer-request {
 	margin-top: var(--size-4-2);
 	padding: var(--size-4-2) var(--size-4-3);
-	border: var(--border-width) solid var(--background-modifier-border);
+	border: var(--border-width) solid var(--background-modifier-border-hover);
 	border-radius: var(--radius-s);
 	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
 	cursor: var(--cursor);
 }
 
 .journal-prayer-detail.is-prayed .journal-prayer-request {
-	background-color: rgba(var(--color-yellow-rgb), 0.12);
-	border-color: rgba(var(--color-yellow-rgb), 0.5);
+	border-color: var(--journal-prayer-prayed-border);
 }
 
 .journal-prayer-due-bar {
