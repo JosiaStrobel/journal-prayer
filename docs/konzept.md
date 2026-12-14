@@ -22,7 +22,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 | Plugin | Kopplung |
 |---|---|
 | MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
-| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von voice-notes (siehe „Eindruck als Sprachnotiz“) |
+| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von voice-notes (siehe „Eindruck als Sprachnotiz“). Ablageort der Aufnahmen über die Ordnerregeln von voice-notes (2026-12-14), z. B. `Journal` → `media/audios/journal`: Tagebuch braucht keine Änderung hier |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
 
 ## Tagebuch
@@ -423,6 +423,9 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   (unter schon getippten Text), die Audiodatei bei „Save“ und „Link“ als Link (kein Embed) in
   derselben Zeile, z. B. `- 2026-12-09 Text [[Voice 2026-12-09.webm]]`, damit der Eintrag einzeilig
   bleibt. Gespeichert wird erst mit „Save“ (Text vorher prüfbar).
+  Beim Aufruf gibt journal-prayer `note_path` mit, den Pfad der Notiz des Anliegens (abgestimmt
+  2026-12-14); voice-notes legt die Audiodatei dann nach seinen Ordnerregeln ab, z. B. `prayer` →
+  `media/audios/prayer`. Ältere voice-notes ignorieren das Feld (Standardordner).
 - **Menü und Links der Eindrücke (abgestimmt 2026-12-09):** Tippen, Gedrückthalten oder Rechtsklick
   auf einen Eindruck im Detail öffnet ein Menü: „To pass on“ (nicht markiert) bzw. „Passed on“ und
   „Don't pass on“ (markiert), „Edit …“ (Text im Dialog; Aufzählungszeichen, Datum, Audio-Links und
@@ -709,6 +712,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 20. Gebetsfeuer (siehe „Gebetsfeuer“).
     - 20a reine Funktionen mit Tests (`src/prayer/prayer_fire.ts`: Tage je Anliegen, Stufe);
       20b Anzeige in Detail und „Answered“, Animation nach „Prayed“, i18n.
+21. Audio der Eindrücke nach Ordnerregeln: `note_path` an `record` übergeben (nach voice-notes 8b),
+    `VoiceNotesApi` in `src/shared/voice_notes.ts` ergänzen.
 
 ## Offen
 

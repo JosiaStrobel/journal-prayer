@@ -9,8 +9,14 @@ const API_VERSION = 1;
 export interface VoiceNotesApi {
 	version: number;
 	is_recording(): boolean;
-	/** Start a recording whose reviewed text goes to `on_text`; stops a running one instead. */
-	record(request: { on_text: (text: string, audio: TFile | null) => void | Promise<void> }): Promise<void>;
+	/**
+	 * Start a recording whose reviewed text goes to `on_text`; stops a running one instead.
+	 * `note_path` picks the audio folder by voice-notes' folder rules (older builds ignore it).
+	 */
+	record(request: {
+		on_text: (text: string, audio: TFile | null) => void | Promise<void>;
+		note_path?: string;
+	}): Promise<void>;
 	/** Report start (true) and end (false) of recordings; returns the unsubscribe. Missing in early builds. */
 	on_recording_change?: (listener: (recording: boolean) => void) => () => void;
 }

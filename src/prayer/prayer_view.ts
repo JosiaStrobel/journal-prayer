@@ -256,6 +256,7 @@ export class PrayerView extends ItemView {
 					const link = audio ? audio_link(this.app, audio, path) : null;
 					this.append_draft(path, text, link);
 				},
+				note_path: path,
 			});
 		} catch (error) {
 			console.error('journal-prayer: voice note failed', error);
