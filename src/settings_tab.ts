@@ -17,9 +17,13 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [...this.journal_definitions(), ...this.prayer_definitions(), this.general_definition(), this.ai_definition()];
+	}
+
+	/** Journal group: folder, notes, calendar and the list of sections. */
+	private journal_definitions(): SettingDefinitionItem[] {
 		const sections = this.plugin.settings.sections;
 		return [
-			this.display_definition(),
 			{
 				type: 'group',
 				heading: t('settings.group.journal'),
@@ -34,7 +38,39 @@ export class SettingsTab extends PluginSettingTab {
 							placeholder: DEFAULT_SETTINGS.journalFolder,
 						},
 					},
-					{ name: t('settings.sections.heading'), desc: t('settings.sections.desc') },
+					{
+						name: t('settings.title_format.name'),
+						render: (setting: Setting) => this.render_moment_format(setting, 'titleFormat', t('settings.title_format.desc')),
+					},
+					{
+						name: t('settings.note_style.name'),
+						desc: t('settings.note_style.desc'),
+						control: {
+							type: 'dropdown',
+							key: 'journalNoteStyle',
+							defaultValue: DEFAULT_SETTINGS.journalNoteStyle,
+							options: Object.fromEntries(NOTE_STYLES.map((style) => [style, t(`settings.note_style.${style}`)])),
+						},
+					},
+					{
+						name: t('settings.hide_properties.name'),
+						desc: t('settings.hide_properties.desc'),
+						control: { type: 'toggle', key: 'hideJournalProperties' },
+					},
+					{
+						name: t('settings.on_this_day.name'),
+						desc: t('settings.on_this_day.desc'),
+						control: { type: 'toggle', key: 'showOnThisDay' },
+					},
+					{
+						name: t('settings.sections.heading'),
+						render: (setting: Setting) =>
+							add_button(setting, t('settings.sections.desc'), t('settings.sections.add'), () =>
+								void this.update_sections((list) =>
+									list.push({ id: new_section_id(list), heading: this.unused_heading(list), hint: '' }),
+								),
+							),
+					},
 				],
 			},
 			{
@@ -47,52 +83,19 @@ export class SettingsTab extends PluginSettingTab {
 				onReorder: (from, to) =>
 					void this.update_sections((list) => list.splice(to, 0, ...list.splice(from, 1))),
 				onDelete: (index) => void this.update_sections((list) => list.splice(index, 1)),
-				addItem: {
-					name: t('settings.sections.add'),
-					action: () =>
-						void this.update_sections((list) =>
-							list.push({ id: new_section_id(list), heading: this.unused_heading(list), hint: '' }),
-						),
-				},
 			},
-			...this.prayer_definitions(),
-			this.ai_definition(),
 		];
 	}
 
-	/** Display group: format of short dates with a live sample, "On this day" in the calendar. */
-	private display_definition(): SettingDefinitionItem {
+	/** General group: format of short dates with a live sample. */
+	private general_definition(): SettingDefinitionItem {
 		return {
 			type: 'group',
-			heading: t('settings.group.display'),
+			heading: t('settings.group.general'),
 			items: [
 				{
 					name: t('settings.date_format.name'),
 					render: (setting: Setting) => this.render_moment_format(setting, 'dateFormat', t('settings.date_format.desc')),
-				},
-				{
-					name: t('settings.title_format.name'),
-					render: (setting: Setting) => this.render_moment_format(setting, 'titleFormat', t('settings.title_format.desc')),
-				},
-				{
-					name: t('settings.on_this_day.name'),
-					desc: t('settings.on_this_day.desc'),
-					control: { type: 'toggle', key: 'showOnThisDay' },
-				},
-				{
-					name: t('settings.hide_properties.name'),
-					desc: t('settings.hide_properties.desc'),
-					control: { type: 'toggle', key: 'hideJournalProperties' },
-				},
-				{
-					name: t('settings.note_style.name'),
-					desc: t('settings.note_style.desc'),
-					control: {
-						type: 'dropdown',
-						key: 'journalNoteStyle',
-						defaultValue: DEFAULT_SETTINGS.journalNoteStyle,
-						options: Object.fromEntries(NOTE_STYLES.map((style) => [style, t(`settings.note_style.${style}`)])),
-					},
 				},
 			],
 		};
@@ -147,7 +150,7 @@ export class SettingsTab extends PluginSettingTab {
 		};
 	}
 
-	/** Prayer group: folder, cycle, MOC note and the list of prayer lists. */
+	/** Prayer groups: notes and lists, then the prayer log of this device. */
 	private prayer_definitions(): SettingDefinitionItem[] {
 		const lists = this.plugin.settings.prayerLists;
 		return [
@@ -165,6 +168,64 @@ export class SettingsTab extends PluginSettingTab {
 						},
 					},
 					{
+						name: t('settings.prayer_title.name'),
+						desc: t('settings.prayer_title.desc'),
+						control: {
+							type: 'text',
+							key: 'prayerTitle',
+							defaultValue: DEFAULT_SETTINGS.prayerTitle,
+							placeholder: DEFAULT_SETTINGS.prayerTitle,
+						},
+					},
+					{
+						name: t('settings.person_tag.name'),
+						desc: t('settings.person_tag.desc'),
+						control: {
+							type: 'text',
+							key: 'personTag',
+							defaultValue: DEFAULT_SETTINGS.personTag,
+							placeholder: DEFAULT_SETTINGS.personTag,
+						},
+					},
+					{
+						name: t('settings.prayer_moc.name'),
+						desc: t('settings.prayer_moc.desc'),
+						control: {
+							type: 'file',
+							key: 'prayerMocNote',
+							defaultValue: '',
+							filter: (file) => this.app.metadataCache.getFileCache(file)?.frontmatter?.children !== undefined,
+						},
+					},
+					{
+						name: t('settings.round_age.name'),
+						desc: t('settings.round_age.desc'),
+						control: { type: 'toggle', key: 'showRoundAge' },
+					},
+					{
+						name: t('settings.prayer_lists.heading'),
+						render: (setting: Setting) =>
+							add_button(setting, t('settings.prayer_lists.desc'), t('settings.prayer_lists.add'), () =>
+								void this.update_lists((list) => list.push(this.unused_name(list))),
+							),
+					},
+				],
+			},
+			{
+				type: 'list',
+				emptyState: t('settings.prayer_lists.empty'),
+				items: lists.map((name, index) => ({
+					name,
+					render: (setting: Setting) => this.render_prayer_list(setting, index),
+				})),
+				onReorder: (from, to) => void this.update_lists((list) => list.splice(to, 0, ...list.splice(from, 1))),
+				onDelete: (index) => void this.update_lists((list) => list.splice(index, 1)),
+			},
+			{
+				type: 'group',
+				heading: t('settings.group.prayer_log'),
+				items: [
+					{
 						name: t('settings.prayer_log_folder.name'),
 						desc: t('settings.prayer_log_folder.desc'),
 						control: {
@@ -179,57 +240,7 @@ export class SettingsTab extends PluginSettingTab {
 						desc: t('settings.device_name.desc'),
 						control: { type: 'text', key: DEVICE_KEY, defaultValue: '' },
 					},
-					{
-						name: t('settings.round_age.name'),
-						desc: t('settings.round_age.desc'),
-						control: { type: 'toggle', key: 'showRoundAge' },
-					},
-					{
-						name: t('settings.prayer_title.name'),
-						desc: t('settings.prayer_title.desc'),
-						control: {
-							type: 'text',
-							key: 'prayerTitle',
-							defaultValue: DEFAULT_SETTINGS.prayerTitle,
-							placeholder: DEFAULT_SETTINGS.prayerTitle,
-						},
-					},
-					{
-						name: t('settings.prayer_moc.name'),
-						desc: t('settings.prayer_moc.desc'),
-						control: {
-							type: 'file',
-							key: 'prayerMocNote',
-							defaultValue: '',
-							filter: (file) => this.app.metadataCache.getFileCache(file)?.frontmatter?.children !== undefined,
-						},
-					},
-					{
-						name: t('settings.person_tag.name'),
-						desc: t('settings.person_tag.desc'),
-						control: {
-							type: 'text',
-							key: 'personTag',
-							defaultValue: DEFAULT_SETTINGS.personTag,
-							placeholder: DEFAULT_SETTINGS.personTag,
-						},
-					},
-					{ name: t('settings.prayer_lists.heading'), desc: t('settings.prayer_lists.desc') },
 				],
-			},
-			{
-				type: 'list',
-				emptyState: t('settings.prayer_lists.empty'),
-				items: lists.map((name, index) => ({
-					name,
-					render: (setting: Setting) => this.render_prayer_list(setting, index),
-				})),
-				onReorder: (from, to) => void this.update_lists((list) => list.splice(to, 0, ...list.splice(from, 1))),
-				onDelete: (index) => void this.update_lists((list) => list.splice(index, 1)),
-				addItem: {
-					name: t('settings.prayer_lists.add'),
-					action: () => void this.update_lists((list) => list.push(this.unused_name(list))),
-				},
 			},
 		];
 	}
@@ -341,4 +352,10 @@ export class SettingsTab extends PluginSettingTab {
 		for (let n = 2; list.some((s) => s.heading === name); n++) name = `${base} ${n}`;
 		return name;
 	}
+}
+
+/** Row that announces a list, with its "+" button (instead of the list's own add control). */
+function add_button(setting: Setting, desc: string, tooltip: string, add: () => void): void {
+	setting.setDesc(desc);
+	setting.addExtraButton((button) => button.setIcon('plus').setTooltip(tooltip).onClick(add));
 }
