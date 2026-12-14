@@ -245,7 +245,7 @@ export class SettingsTab extends PluginSettingTab {
 		];
 	}
 
-	/** One prayer list row: name as a text field (empty or duplicate names are not stored) and paused toggle. */
+	/** One prayer list row: name as a text field (empty or duplicate names are not stored) and active toggle (off = paused). */
 	private render_prayer_list(setting: Setting, index: number): void {
 		setting.addText((text) =>
 			text.setValue(this.plugin.settings.prayerLists[index] ?? '').onChange(async (value) => {
@@ -263,12 +263,12 @@ export class SettingsTab extends PluginSettingTab {
 		);
 		setting.addToggle((toggle) =>
 			toggle
-				.setTooltip(t('settings.prayer_lists.paused'))
-				.setValue(this.plugin.settings.pausedLists.includes(this.plugin.settings.prayerLists[index] ?? ''))
+				.setTooltip(t('settings.prayer_lists.active'))
+				.setValue(!this.plugin.settings.pausedLists.includes(this.plugin.settings.prayerLists[index] ?? ''))
 				.onChange(async (value) => {
 					const name = this.plugin.settings.prayerLists[index] ?? '';
 					const others = this.plugin.settings.pausedLists.filter((l) => l !== name);
-					this.plugin.settings.pausedLists = value ? [...others, name] : others;
+					this.plugin.settings.pausedLists = value ? others : [...others, name];
 					await this.plugin.save_settings();
 				}),
 		);
