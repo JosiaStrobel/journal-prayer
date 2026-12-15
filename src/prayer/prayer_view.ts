@@ -75,6 +75,8 @@ export class PrayerView extends ItemView {
 	private detail: string | null = null;
 	/** Tab that "Back" in the detail returns to (the detail can be opened from "all"). */
 	private back_tab: Tab = 'due';
+	/** Scroll position (px) of the tab the detail was opened from, restored by "Back". */
+	private back_scroll_px = 0;
 	/** Unsaved impressions by note path; kept while the view is open. */
 	private readonly drafts = new Map<string, string>();
 	/** Plays voice notes linked in impressions. */
@@ -287,11 +289,15 @@ export class PrayerView extends ItemView {
 			show: (subject) => {
 				if (subject) {
 					// "Back" returns to the tab of the tiles (kept when going on with "Random next").
-					if (this.detail === null) this.back_tab = this.tab;
+					if (this.detail === null) this.remember_back();
 					this.detail = subject.file.path;
-				} else this.close_detail();
-				this.render();
-				this.contentEl.scrollTop = 0;
+					this.render();
+					this.contentEl.scrollTop = 0;
+				} else {
+					this.close_detail();
+					this.render();
+					this.contentEl.scrollTop = this.back_scroll_px;
+				}
 			},
 			toggle: (subject) => void this.toggle(subject),
 			menu: (subject, at, requests) => void this.menus.show(subject, at, undefined, requests),
@@ -500,11 +506,17 @@ export class PrayerView extends ItemView {
 
 	/** Show the prayer detail of a subject from another tab; "Back" returns there. */
 	private open_detail(subject: Subject): void {
-		this.back_tab = this.tab;
+		this.remember_back();
 		this.tab = 'due';
 		this.detail = subject.file.path;
 		this.render();
 		this.contentEl.scrollTop = 0;
+	}
+
+	/** Remember the current tab and its scroll position for "Back" from the detail. */
+	private remember_back(): void {
+		this.back_tab = this.tab;
+		this.back_scroll_px = this.contentEl.scrollTop;
 	}
 
 	/** Leave the detail: back to the tab it was opened from. */

@@ -786,7 +786,14 @@
 	margin-bottom: var(--size-4-3);
 	padding: var(--size-4-2);
 	border-radius: var(--radius-l);
+	border: var(--border-width) solid var(--background-modifier-border);
 	background-color: var(--background-modifier-hover);
+}
+
+/* Dark mode: the hover tint is barely visible on the dark page, so mix in more of the text color */
+.theme-dark .journal-prayer-group {
+	border-color: var(--background-modifier-border-hover);
+	background-color: color-mix(in srgb, var(--text-normal) 11%, var(--background-primary));
 }
 
 /* Size containment: the cell takes the row's height from the tiles instead of setting it; long
@@ -811,6 +818,17 @@
 	margin: 0;
 	overflow: hidden;
 	line-height: var(--line-height-tight);
+}
+
+/* List names in yellow (text, not fill: a yellow fill means "prayed" on the tiles); light mode
+   darker for contrast on the gray list background, dark mode darkened (gold). Unlisted/paused
+   lists stay gray. */
+.journal-prayer-group-head .journal-prayer-list-heading:not(.is-unlisted) {
+	color: color-mix(in srgb, var(--color-yellow) 70%, var(--text-normal));
+}
+
+.theme-dark .journal-prayer-group-head .journal-prayer-list-heading:not(.is-unlisted) {
+	color: color-mix(in srgb, var(--color-yellow) 65%, black);
 }
 
 .journal-prayer-group-head .journal-prayer-round-age {

@@ -184,6 +184,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Teilschritt 21 (Audio der Eindrücke nach Ordnerregeln von voice-notes, 2026-12-14): `note_path` (Pfad des Anliegens) an `record` – Desktop getestet
 - [x] Einstellungen neu gruppiert (Journal, Prayer, Prayer log, General, AI tools), „+“ von „Sections“ und „Prayer lists“ in der ankündigenden Zeile, Schalter der Gebets-Listen zeigt „aktiv“ statt „pausiert“ – Desktop getestet 2026-12-14
 - [x] Titel neuer Gebets-Notizen aus der Einstellung „Prayer note title“ (`prayerTitle`, Standard `Gebet: {name}`) statt aus der Sprache (`prayer_title`/`strip_title_template` in `note_name.ts` mit Tests, `set_prayer_title`) – Desktop getestet
+- [x] Gebets-Detail: „Back“ kehrt an die vorherige Scrollposition von „Pray“ bzw. „All“ zurück statt an den Seitenanfang (`remember_back` in `prayer_view.ts`) – Desktop getestet
+- [x] „Pray“ nach Listen: Listen-Kästen mit Rahmen, im Dark Mode heller (11 % Textfarbe), Listennamen gelb (Light Mode 70 % Gelb mit Textfarbe, Dark Mode 65 % Gelb mit Schwarz; nicht eingestellte Listen grau) – Desktop getestet
 
 ## Offen
 
