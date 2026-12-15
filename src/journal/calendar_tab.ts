@@ -210,18 +210,20 @@ export class CalendarTab {
 		for (const entry of found) render_entry_card(body, entry, this.ctx);
 	}
 
-	/** One year (at the top or the bottom): heading with the number of entries, then its matching small months. */
+	/** One year (at the top or the bottom): heading, its matching small months and the number of entries. */
 	private render_year(year: number, at_top: boolean): void {
 		if (!this.years_el) return;
-		const el = createDiv({ cls: 'journal-prayer-cal-year-box' });
+		// Alternating marks by the year number (stays the same when older years are added above).
+		const el = createDiv({ cls: `journal-prayer-cal-year-box ${year % 2 === 0 ? 'is-even' : 'is-odd'}` });
 		if (at_top) this.years_el.prepend(el);
 		else this.years_el.appendChild(el);
-		const heading = el.createEl('h4', { cls: 'journal-prayer-list-heading journal-prayer-cal-year', text: String(year) });
-		const count = this.counts.get(year) ?? 0;
-		heading.createSpan({ cls: 'journal-prayer-cal-year-count', text: this.count_text(count) });
+		// Only the year in the heading: it stays pinned below the view's head while its year is in view.
+		const heading = el.createEl('h4', { cls: 'journal-prayer-list-heading journal-prayer-cal-year' });
+		heading.createSpan({ cls: 'journal-prayer-cal-year-label', text: String(year) });
 		const months = el.createDiv({ cls: 'journal-prayer-cal-months' });
 		const ctx = this.month_context();
 		for (const month of filter_months(year, this.filter)) render_small_month(months, month, ctx, (m) => this.open_month(m));
+		el.createDiv({ cls: 'journal-prayer-cal-year-count', text: this.count_text(this.counts.get(year) ?? 0) });
 	}
 
 	/**

@@ -1854,3 +1854,62 @@ body {
 .is-phone .journal-prayer-search input {
 	height: var(--journal-prayer-bar-row);
 }
+
+/* Year overview: each year as one tinted box with a stripe and a coloured year heading; years
+   alternate between blue and orange (fixed, independent of the accent colour), so the next year
+   stands out while scrolling */
+.journal-prayer-cal-year-box {
+	--year-base: var(--color-blue);
+	--year-bg: 6%;
+	/* Year label: as strong as the box tint plus 14 % on top */
+	--year-head-solid: 19%;
+	margin-bottom: var(--size-4-4);
+	padding: 0 var(--size-4-3) var(--size-4-3);
+	border: var(--border-width) solid color-mix(in srgb, var(--year-base) 30%, transparent);
+	border-inline-start: 2px solid color-mix(in srgb, var(--year-base) 70%, transparent);
+	border-radius: var(--radius-l);
+	background-color: color-mix(in srgb, var(--year-base) var(--year-bg), transparent);
+}
+
+.journal-prayer-cal-year-box.is-odd {
+	--year-base: var(--color-orange);
+}
+
+/* Phone: stronger tint, the small screen shows only a part of a year */
+.is-phone .journal-prayer-cal-year-box {
+	--year-bg: 20%;
+	/* Year label: box tint plus 15 % on top */
+	--year-head-solid: 32%;
+}
+
+.journal-prayer-cal-year-box .journal-prayer-cal-year {
+	/* Pinned below the view's head while its year is in view; only the year label is opaque, the rest
+	   of the row is see-through and lets taps through to the days below */
+	position: sticky;
+	top: var(--journal-prayer-head-height, 0px);
+	z-index: 1;
+	margin: 0 0 var(--size-2-2);
+	padding: var(--size-4-2) 0 0;
+	pointer-events: none;
+	font-size: var(--font-ui-large);
+	color: var(--year-base);
+}
+
+.journal-prayer-cal-year-label {
+	padding: var(--size-2-1) var(--size-4-3);
+	border: var(--border-width) solid color-mix(in srgb, var(--year-base) 40%, transparent);
+	border-radius: var(--radius-l);
+	background-color: color-mix(in srgb, var(--year-base) var(--year-head-solid), var(--background-primary));
+	box-shadow: var(--shadow-s);
+}
+
+.is-phone .journal-prayer-cal-year-box {
+	padding-inline: var(--size-4-2);
+}
+
+
+/* Number of entries of a year, below its months */
+.journal-prayer-cal-year-box > .journal-prayer-cal-year-count {
+	margin-top: var(--size-4-2);
+	text-align: end;
+}

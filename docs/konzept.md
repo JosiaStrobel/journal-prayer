@@ -124,6 +124,8 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
   Monatsleiste bleibt in allen Tabs oben): Auswahl „Year“, „Month“, „Day“, anfangs
   leer, frei kombinierbar; gezeigt werden nur passende Jahre und Monate (Monate ohne den Tag entfallen),
   andere Tage blass; „×“ setzt zurück. Nur solange die Ansicht offen ist, nicht gespeichert;
+  jedes Jahr als Kasten, abwechselnd Blau/Orange (unabhängig von der Akzentfarbe), Jahreszahl bleibt
+  als Plakette oben angepinnt, bis das nächste Jahr sie ablöst (2026-12-15);
   Tippen auf den Monatsnamen öffnet das große Monatsraster (‹ ›, „Today“, zurück zur Jahresübersicht).
   Tage mit Eintrag gefüllt (Akzentfarbe), Punkt für Tage mit Traum, heute umrandet; Woche nach der
   moment-Locale. Tippen öffnet den Tag in neuem Tab (ohne Notiz die Tagesansicht, nur bis heute),

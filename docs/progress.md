@@ -110,6 +110,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 16f Zeitraum „Custom …“ in der Search (`custom_period`/`custom_bounds` in `journal_search.ts` mit Tests): Tag oder von–bis, einzelner Tag ohne Eintrag zeigt „Create entry“ – getestet
   - [x] 16g Calendar: Jahre aufsteigend (älteste oben, öffnet beim aktuellen Monat, ältere beim Scrollen nach oben: `fill_above`/`place` in `calendar_tab.ts`), Filterzeile Year/Month/Day (`filter_months` in `calendar.ts` mit Tests, andere Tage blass) – Desktop getestet; fester Kopf (`journal-prayer-overview-head`) mit Tab-Leiste und Filter – Desktop getestet; Kopf jetzt in allen Tabs (auch Monatsleiste), ohne Streifen darüber – Desktop getestet
 - [x] Handy: flachere Leisten (30 px, Variable `--journal-prayer-bar-row`): Tab-Leisten beider Übersichten, Monatsleiste, Calendar-Filter, Search-Chips und Zeitraum, Suchfelder – Handy getestet
+- [x] Calendar-Jahresübersicht: jedes Jahr als Kasten, abwechselnd Blau/Orange (fest, nach Jahreszahl; am Handy kräftiger), Jahreszahl als Plakette unter dem Kopf angepinnt (`--journal-prayer-head-height` per ResizeObserver in `journal_view.ts`), Zahl der Einträge unter den Monaten – Desktop und Handy getestet
 
 - Teilschritt 17 (Anzeige der Journal-Notizen, abgestimmt 2026-12-07):
   - [x] 17a Properties ausblenden (`src/journal/note_display.ts`, Einstellung `hideJournalProperties`, CSS-Variablen `--metadata-display-*`) – Desktop getestet

@@ -51,6 +51,8 @@ export class JournalView extends ItemView {
 	private stop_listening: (() => void) | null = null;
 	/** Sticky head of the view (tab bar, calendar filter or month bar). */
 	private head: HTMLElement | null = null;
+	/** Keeps `--journal-prayer-head-height` up to date, for the pinned year headings below the head. */
+	private head_observer: ResizeObserver | null = null;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -99,6 +101,9 @@ export class JournalView extends ItemView {
 
 	async onOpen(): Promise<void> {
 		this.stop_listening = this.index.on_change(() => void this.reload());
+		this.head_observer = new ResizeObserver(() => {
+			this.contentEl.style.setProperty('--journal-prayer-head-height', `${this.head?.offsetHeight ?? 0}px`);
+		});
 		this.registerDomEvent(this.contentEl, 'scroll', () => this.fill());
 		this.registerDomEvent(this.contentEl, 'pointerdown', (evt) => this.popup.pointer_down(evt), { capture: true });
 		this.registerDomEvent(this.contentEl, 'click', (evt) => this.popup.click(evt), { capture: true });
@@ -110,6 +115,8 @@ export class JournalView extends ItemView {
 		this.stop_listening?.();
 		this.stop_listening = null;
 		this.search.cancel();
+		this.head_observer?.disconnect();
+		this.head_observer = null;
 	}
 
 	onResize(): void {
@@ -154,6 +161,8 @@ export class JournalView extends ItemView {
 		// Sticky head: the tab bar (with the calendar filter), or the month bar of the calendar's month
 		// grid, which has its own buttons for the other tabs.
 		this.head = el.createDiv({ cls: 'journal-prayer-overview-head' });
+		this.head_observer?.disconnect();
+		this.head_observer?.observe(this.head);
 		if (this.tab !== 'calendar' || this.calendar_state.mode !== 'month') this.render_tab_bar(this.head);
 		if (this.entries === null) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.loading') });
