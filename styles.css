@@ -1822,3 +1822,35 @@ body {
 	padding: var(--size-2-2) var(--size-4-2);
 	border-radius: 0 0 var(--radius-m) var(--radius-m);
 }
+
+/* Phone: lower bars (tab bars of both overviews, calendar month bar and filter, search chips) */
+.is-phone {
+	--journal-prayer-bar-row: 30px;
+}
+
+.is-phone :is(.journal-prayer-tabs, .journal-prayer-cal-nav) {
+	padding: 2px;
+}
+
+.is-phone :is(.journal-prayer-tab, .journal-prayer-cal-nav button, .journal-prayer-chip, .journal-prayer-cal-filter-field select, .journal-prayer-period select, .journal-prayer-cal-filter-clear) {
+	height: var(--journal-prayer-bar-row);
+	min-height: 0;
+	padding-block: 0;
+}
+
+.is-phone .journal-prayer-overview-head .journal-prayer-tabs:not(:last-child) {
+	margin-bottom: var(--size-2-2);
+}
+
+.is-phone .journal-prayer-style-parchment .journal-prayer-cal-filter {
+	padding-block: var(--size-2-1);
+}
+
+/* Phone: search fields as low as the bars (Obsidian sizes field and clear button by --input-height) */
+.is-phone .journal-prayer-search {
+	--input-height: var(--journal-prayer-bar-row);
+}
+
+.is-phone .journal-prayer-search input {
+	height: var(--journal-prayer-bar-row);
+}
