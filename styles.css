@@ -1936,3 +1936,44 @@ body {
 	margin-top: var(--size-4-2);
 	text-align: end;
 }
+
+/* Not on phones: year, month and day line up with Timeline, Calendar and Search; same padding and
+   gap as the tab bar, and the end slot of the filter (clear button) as wide as the "+" */
+body:not(.is-phone) .journal-prayer-overview-head {
+	--journal-prayer-bar-end: 44px;
+}
+
+body:not(.is-phone) .journal-prayer-overview-head .journal-prayer-tab-new {
+	flex: 0 0 var(--journal-prayer-bar-end);
+	padding-inline: 0;
+}
+
+body:not(.is-phone) .journal-prayer-overview-head .journal-prayer-cal-filter {
+	gap: var(--size-2-1);
+	padding-inline: var(--size-2-1);
+}
+
+body:not(.is-phone) .journal-prayer-cal-filter-end {
+	flex: 0 0 var(--journal-prayer-bar-end);
+	display: flex;
+	justify-content: center;
+}
+
+/* Small gap between the tab bar and the second row: calendar filter (inside the head) and search field */
+.journal-prayer-overview-head .journal-prayer-tabs:not(:last-child) {
+	margin-bottom: var(--size-2-2);
+}
+
+.journal-prayer-overview-head:has(+ .journal-prayer-search) {
+	margin-bottom: var(--size-2-2);
+}
+
+/* Phone: search field close to the tab bar above and the chips below (no extra margin of Obsidian's
+   search container) */
+.is-phone .journal-prayer-search {
+	margin-bottom: var(--size-2-2);
+}
+
+.is-phone .journal-prayer-search .search-input-container {
+	margin: 0;
+}

@@ -176,8 +176,10 @@ export class CalendarTab {
 		const days: [number, string][] = [];
 		for (let d = 1; d <= 31; d++) days.push([d, String(d)]);
 		add('day', t('journal.view.filter_day'), days);
+		// Slot below the tab bar's "+" (kept empty without a filter, so the fields line up with the tabs).
+		const slot = row.createDiv({ cls: 'journal-prayer-cal-filter-end' });
 		if (!filter_active(this.filter)) return;
-		const clear = row.createEl('button', { cls: 'clickable-icon journal-prayer-cal-filter-clear', attr: { 'aria-label': t('journal.view.filter_clear') } });
+		const clear = slot.createEl('button', { cls: 'clickable-icon journal-prayer-cal-filter-clear', attr: { 'aria-label': t('journal.view.filter_clear') } });
 		setIcon(clear, 'x');
 		clear.addEventListener('click', () => {
 			this.filter.year = this.filter.month = this.filter.day = null;
