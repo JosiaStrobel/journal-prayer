@@ -49,6 +49,8 @@ export class JournalView extends ItemView {
 	private readonly calendar_state: CalendarState = { mode: 'year', on_this_day_open: true };
 	private readonly popup: AnchorPopup;
 	private stop_listening: (() => void) | null = null;
+	/** Sticky head of the view (tab bar, calendar filter or month bar). */
+	private head: HTMLElement | null = null;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -76,6 +78,7 @@ export class JournalView extends ItemView {
 		this.calendar = new CalendarTab(this.ctx, this.calendar_state, save, this.contentEl, this.popup, {
 			show_on_this_day,
 			redraw: () => this.render(),
+			head: () => this.head,
 			add_tab_button: (bar, tab, labels) => this.tab_button(bar, tab, labels, true),
 			add_new_button: (bar, labels) => this.new_button(bar, labels),
 		});
@@ -147,8 +150,11 @@ export class JournalView extends ItemView {
 		el.empty();
 		this.popup.forget();
 		el.addClass('journal-prayer-overview');
-		// The month grid of the calendar has its own bar with the other tabs.
-		if (this.tab !== 'calendar' || this.calendar_state.mode !== 'month') this.render_tab_bar(el);
+		el.addClass('journal-prayer-journal-overview');
+		// Sticky head: the tab bar (with the calendar filter), or the month bar of the calendar's month
+		// grid, which has its own buttons for the other tabs.
+		this.head = el.createDiv({ cls: 'journal-prayer-overview-head' });
+		if (this.tab !== 'calendar' || this.calendar_state.mode !== 'month') this.render_tab_bar(this.head);
 		if (this.entries === null) {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.loading') });
 			return;
@@ -158,6 +164,7 @@ export class JournalView extends ItemView {
 		else if (this.entries.length === 0) el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.no_entries') });
 		else this.timeline.render(el.createDiv(), this.entries, keep);
 		if (keep_place) el.scrollTop = scroll;
+		if (this.tab === 'calendar') this.calendar.place();
 		this.fill();
 	}
 
@@ -202,14 +209,18 @@ export class JournalView extends ItemView {
 			if (tab === this.tab) return;
 			this.tab = tab;
 			this.save_state();
-			this.render();
 			this.contentEl.scrollTop = 0;
+			this.render();
 		});
 	}
 
-	/** Draw further pages while the end of the content is near (also when it does not fill the view). */
+	/**
+	 * Draw further pages while the end of the content is near (also when it does not fill the view);
+	 * the calendar draws older years at the top.
+	 */
 	private fill(): void {
 		const el = this.contentEl;
+		if (this.tab === 'calendar') this.calendar.fill_above();
 		while (el.clientHeight > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - MORE_MARGIN_PX) {
 			if (!this.current().more()) return;
 		}

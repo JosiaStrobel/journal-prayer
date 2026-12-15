@@ -16,6 +16,8 @@ export interface MonthContext {
 	entries: ReadonlyMap<string, JournalEntry>;
 	today: string;
 	sections: readonly SectionDef[];
+	/** Day of the month chosen in the filter; other days are dimmed. */
+	day: number | null;
 	/** Tap on a day that has an entry or is not in the future. */
 	tap(date: string): void;
 	/** Hold or right click on a day with an entry. */
@@ -65,6 +67,7 @@ function render_day(grid: HTMLElement, date: string, ctx: MonthContext, large: b
 	cell.toggleClass('has-dot', present.includes(DOT_SECTION));
 	cell.toggleClass('is-today', date === ctx.today);
 	cell.toggleClass('is-open', entry !== undefined || date <= ctx.today);
+	cell.toggleClass('is-dimmed', ctx.day !== null && Number(date.slice(8)) !== ctx.day);
 	cell.createSpan({ cls: 'journal-prayer-cal-number', text: String(Number(date.slice(8))) });
 	if (!large || !entry) return;
 	const icons = cell.createDiv({ cls: 'journal-prayer-cal-icons' });

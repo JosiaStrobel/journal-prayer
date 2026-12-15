@@ -65,7 +65,7 @@
 }
 
 /* Parchment style: bars as leather binding (journal bar, overview tabs, calendar month bar) */
-.journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav) {
+.journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav, .journal-prayer-cal-filter) {
 	--leather: #6e4426;
 	--leather-light: #8c5a35;
 	--background-primary: var(--leather-light);
@@ -98,7 +98,7 @@
 	color: var(--text-normal);
 }
 
-.theme-dark .journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav) {
+.theme-dark .journal-prayer-style-parchment :is(.journal-prayer-bar, .journal-prayer-tabs, .journal-prayer-cal-nav, .journal-prayer-cal-filter) {
 	--leather: #4b2c17;
 	--leather-light: #6a4126;
 	box-shadow:
@@ -1750,4 +1750,75 @@ body {
 .journal-prayer-hint-record-icon svg {
 	width: var(--icon-s);
 	height: var(--icon-s);
+}
+
+/* Head of the journal overview: tab bar (and calendar filter) or month bar stay at the top while
+   scrolling; the view's top padding moves into the head, so no strip is left above it (selector as
+   specific as Obsidian's padding rule) */
+.workspace-leaf-content .view-content.journal-prayer-journal-overview {
+	padding-top: 0;
+}
+
+.journal-prayer-overview-head {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin-bottom: var(--size-4-3);
+	padding: 0 0 var(--size-4-1);
+	background-color: var(--background-primary);
+}
+
+.journal-prayer-overview-head > :is(.journal-prayer-tabs, .journal-prayer-cal-nav):last-child {
+	margin-bottom: 0;
+}
+
+.journal-prayer-overview-head .journal-prayer-tabs {
+	margin-bottom: var(--size-4-2);
+}
+
+/* Calendar filter: year, month, day */
+.journal-prayer-cal-filter {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.journal-prayer-cal-filter-field {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.journal-prayer-cal-filter-field select {
+	width: 100%;
+	color: var(--text-muted);
+}
+
+.journal-prayer-cal-filter-field select.is-set {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+}
+
+.journal-prayer-cal-filter-clear {
+	flex: 0 0 auto;
+}
+
+.journal-prayer-cal-day.is-dimmed {
+	opacity: 0.25;
+}
+
+/* Parchment style: tab bar and filter row as one leather block (no plain band over the paper) */
+.journal-prayer-style-parchment .journal-prayer-overview-head {
+	padding: 0;
+	background-color: transparent;
+}
+
+.journal-prayer-style-parchment .journal-prayer-overview-head .journal-prayer-tabs:not(:last-child) {
+	margin-bottom: 0;
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.journal-prayer-style-parchment .journal-prayer-cal-filter {
+	padding: var(--size-2-2) var(--size-4-2);
+	border-radius: 0 0 var(--radius-m) var(--radius-m);
 }

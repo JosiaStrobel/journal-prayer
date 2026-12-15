@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { calendar_years, count_by_year, month_of, month_weeks, on_this_day, shift_month } from './calendar';
+import {
+	calendar_years,
+	count_by_year,
+	days_in_month,
+	filter_active,
+	filter_months,
+	month_of,
+	month_weeks,
+	on_this_day,
+	shift_month,
+} from './calendar';
 
 describe('shift_month', () => {
 	it('moves across year ends', () => {
@@ -36,17 +46,39 @@ describe('month_weeks', () => {
 });
 
 describe('calendar_years', () => {
-	it('runs from today down to the oldest entry, gaps included', () => {
-		expect(calendar_years(['2026-01-01', '2022-03-04'], '2026-12-07')).toEqual([2026, 2025, 2024, 2023, 2022]);
+	it('runs from the oldest entry up to today, gaps included', () => {
+		expect(calendar_years(['2026-01-01', '2022-03-04'], '2026-12-07')).toEqual([2022, 2023, 2024, 2025, 2026]);
 	});
 
 	it('shows the current year without entries and later years with entries', () => {
 		expect(calendar_years([], '2026-12-07')).toEqual([2026]);
-		expect(calendar_years(['2027-01-02'], '2026-12-07')).toEqual([2027, 2026]);
+		expect(calendar_years(['2027-01-02'], '2026-12-07')).toEqual([2026, 2027]);
 	});
 
 	it('counts entries per year', () => {
 		expect(count_by_year(['2026-01-01', '2026-02-01', '2025-01-01'])).toEqual(new Map([[2026, 2], [2025, 1]]));
+	});
+});
+
+describe('filter_months', () => {
+	const none = { year: null, month: null, day: null };
+
+	it('gives all months without a filter', () => {
+		expect(filter_active(none)).toBe(false);
+		expect(filter_months(2026, none)).toHaveLength(12);
+	});
+
+	it('filters by year and month', () => {
+		expect(filter_months(2025, { ...none, year: 2026 })).toEqual([]);
+		expect(filter_months(2026, { ...none, year: 2026, month: 3 })).toEqual(['2026-03']);
+		expect(filter_months(2025, { ...none, month: 12 })).toEqual(['2025-12']);
+	});
+
+	it('drops months without the chosen day', () => {
+		expect(days_in_month('2024-02')).toBe(29);
+		expect(filter_months(2026, { ...none, day: 31 })).toEqual(['2026-01', '2026-03', '2026-05', '2026-07', '2026-08', '2026-10', '2026-12']);
+		expect(filter_months(2025, { ...none, month: 2, day: 29 })).toEqual([]);
+		expect(filter_months(2024, { ...none, month: 2, day: 29 })).toEqual(['2024-02']);
 	});
 });
 

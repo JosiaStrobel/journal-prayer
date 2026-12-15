@@ -117,7 +117,13 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
 - **Calendar:** Monatsraster, Tage mit Eintrag markiert; Tippen öffnet den Tag (ohne Notiz die
   Tagesansicht). Darunter „An diesem Tag“: dasselbe Datum in früheren Jahren.
   Umsetzung (16d, abgestimmt 2026-12-07, Variante C): Tab zwischen Timeline und Search.
-  Jahresübersicht mit 12 kleinen Monaten je Jahr, neueste Jahre oben, weitere beim Scrollen;
+  Jahresübersicht mit 12 kleinen Monaten je Jahr, älteste Jahre oben (geändert 2026-12-15, vorher
+  neueste oben: Monate liefen abwärts, Jahre aufwärts), öffnet beim aktuellen bzw. zuletzt gezeigten
+  Monat, ältere Jahre beim Scrollen nach oben;
+  Filterzeile unter der Tab-Leiste, beide bleiben beim Scrollen oben stehen (2026-12-15; Tab-Leiste bzw.
+  Monatsleiste bleibt in allen Tabs oben): Auswahl „Year“, „Month“, „Day“, anfangs
+  leer, frei kombinierbar; gezeigt werden nur passende Jahre und Monate (Monate ohne den Tag entfallen),
+  andere Tage blass; „×“ setzt zurück. Nur solange die Ansicht offen ist, nicht gespeichert;
   Tippen auf den Monatsnamen öffnet das große Monatsraster (‹ ›, „Today“, zurück zur Jahresübersicht).
   Tage mit Eintrag gefüllt (Akzentfarbe), Punkt für Tage mit Traum, heute umrandet; Woche nach der
   moment-Locale. Tippen öffnet den Tag in neuem Tab (ohne Notiz die Tagesansicht, nur bis heute),

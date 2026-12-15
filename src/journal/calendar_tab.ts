@@ -1,13 +1,22 @@
 /** Tab "Calendar" of the journal overview: year overview, large month grid and "On this day". */
 
-import { Platform, setIcon } from 'obsidian';
+import { DropdownComponent, Platform, setIcon } from 'obsidian';
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import type { AnchorPopup } from '../views/anchor_popup';
 import { month_name } from '../views/date_text';
 import { LongPressLabels } from '../views/long_press_labels';
-import { PagedList } from '../views/paged_list';
-import { calendar_years, count_by_year, type MonthKey, month_of, on_this_day, shift_month } from './calendar';
+import {
+	type CalendarFilter,
+	calendar_years,
+	count_by_year,
+	filter_active,
+	filter_months,
+	type MonthKey,
+	month_of,
+	on_this_day,
+	shift_month,
+} from './calendar';
 import { type MonthContext, render_large_month, render_small_month } from './calendar_month';
 import type { JournalEntry } from './entry';
 import { type CardContext, open_entry, render_entry_card } from './entry_card';
@@ -23,6 +32,8 @@ export interface CalendarHost {
 	show_on_this_day(): boolean;
 	/** Redraw the whole view (its tab bar is hidden in the month grid). */
 	redraw(): void;
+	/** Sticky head of the view, for the filter row and the month bar. */
+	head(): HTMLElement | null;
 	/** Icon button of another tab, for the month bar. */
 	add_tab_button(bar: HTMLElement, tab: 'timeline' | 'search', labels: LongPressLabels | null): void;
 	/** Button "+" for a new entry, for the month bar. */
@@ -32,17 +43,31 @@ export interface CalendarHost {
 /** Years drawn at once in the year overview. */
 const YEARS_PER_PAGE = 2;
 
-/** Year overview or month grid; switching redraws only this tab. */
+/** Distance from the top of the content at which older years are drawn, in px. */
+const MORE_MARGIN_PX = 800;
+
+/**
+ * Year overview (oldest year at the top, opens at the current month; older years are drawn when
+ * scrolling up) or month grid; switching redraws only this tab.
+ */
 export class CalendarTab {
-	private readonly years: PagedList<number>;
 	private month: MonthKey = month_of(format_date(new Date()));
 	private entries: readonly JournalEntry[] = [];
 	private by_date = new Map<string, JournalEntry>();
 	private counts = new Map<number, number>();
 	private root: HTMLElement | null = null;
 	private today = '';
-	/** Years to draw at least on the next render (back to the year overview). */
-	private keep_next = 0;
+	/** Chosen year, month and day; only while the view is open. */
+	private readonly filter: CalendarFilter = { year: null, month: null, day: null };
+	/** Years of the overview that match the filter, oldest first. */
+	private years: number[] = [];
+	/** Index in `years` of the first year drawn; the years after it are drawn too. */
+	private first = 0;
+	private years_el: HTMLElement | null = null;
+	/** Filter row or month bar drawn into the view's head. */
+	private head_el: HTMLElement | null = null;
+	/** Scroll to `month` (or to the top with a filter) at the next `place()`. */
+	private pending = false;
 
 	constructor(
 		private readonly ctx: CardContext,
@@ -51,28 +76,51 @@ export class CalendarTab {
 		private readonly scroller: HTMLElement,
 		private readonly popup: AnchorPopup,
 		private readonly host: CalendarHost,
-	) {
-		this.years = new PagedList((el, year) => this.render_year(el, year), YEARS_PER_PAGE);
-	}
+	) {}
 
-	/** Draw the tab; `keep` = number of years to draw at least (redraw after a change). */
+	/** Draw the tab; `keep` = number of newest years to draw at least (redraw after a change). */
 	render(el: HTMLElement, entries: readonly JournalEntry[], keep = 0): void {
 		this.entries = entries;
 		this.by_date = new Map(entries.map((e) => [e.date, e]));
 		this.counts = count_by_year(entries.map((e) => e.date));
 		this.root = el.createDiv({ cls: 'journal-prayer-calendar' });
-		this.draw(Math.max(keep, this.keep_next));
-		this.keep_next = 0;
+		if (keep === 0 && this.state.mode === 'year') this.pending = true;
+		this.draw(keep);
 	}
 
-	/** Number of years drawn. */
+	/** Number of years drawn (counted from the newest). */
 	get count(): number {
-		return this.state.mode === 'year' ? this.years.count : 0;
+		return this.years_el ? this.years.length - this.first : 0;
 	}
 
-	/** Draw the next years; false if there are no more. */
+	/** Nothing to draw below: the newest year is always drawn. */
 	more(): boolean {
-		return this.state.mode === 'year' && this.years.more();
+		return false;
+	}
+
+	/** After drawing: scroll to the month shown last (or to the top with a filter). */
+	place(): void {
+		if (!this.pending || !this.years_el) return;
+		this.pending = false;
+		if (filter_active(this.filter)) {
+			this.scroller.scrollTop = 0;
+			return;
+		}
+		this.root?.querySelector(`[data-month="${this.month}"]`)?.scrollIntoView({ block: 'center' });
+	}
+
+	/** Draw older years while the top of the content is near; keeps what is on screen in place. */
+	fill_above(): void {
+		const el = this.scroller;
+		while (this.years_el && this.first > 0 && el.clientHeight > 0 && el.scrollTop < MORE_MARGIN_PX) {
+			const anchor = this.years_el.firstElementChild;
+			const before = anchor?.getBoundingClientRect().top ?? 0;
+			const start = Math.max(0, this.first - YEARS_PER_PAGE);
+			for (let i = this.first - 1; i >= start; i--) this.render_year(this.years[i]!, true);
+			this.first = start;
+			// Compensate the added height unless the browser's scroll anchoring did it already.
+			el.scrollTop += (anchor?.getBoundingClientRect().top ?? 0) - before;
+		}
 	}
 
 	private draw(keep = 0): void {
@@ -82,12 +130,66 @@ export class CalendarTab {
 		root.empty();
 		this.today = format_date(new Date());
 		if (this.host.show_on_this_day()) this.render_on_this_day(root);
-		if (this.state.mode === 'month') {
-			this.years.reset();
-			this.render_month_view(root);
-		} else {
-			this.years.render(root.createDiv(), calendar_years([...this.by_date.keys()], this.today), keep);
+		this.years_el = null;
+		this.head_el?.remove();
+		this.head_el = null;
+		if (this.state.mode === 'month') this.render_month_view(root);
+		else this.render_years(root, keep);
+	}
+
+	/** Filter row and the newest years (at least `keep`, and the year of `month` when placing). */
+	private render_years(el: HTMLElement, keep: number): void {
+		const all = calendar_years([...this.by_date.keys()], this.today);
+		this.render_filter(this.host.head() ?? el, all);
+		this.years = all.filter((year) => filter_months(year, this.filter).length > 0);
+		this.years_el = el.createDiv({ cls: 'journal-prayer-cal-years' });
+		if (this.years.length === 0) {
+			this.years_el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.calendar_no_match') });
+			return;
 		}
+		let count = Math.max(keep, YEARS_PER_PAGE);
+		if (filter_active(this.filter)) count = this.years.length;
+		const month_index = this.years.indexOf(Number(this.month.slice(0, 4)));
+		if (this.pending && month_index >= 0) count = Math.max(count, this.years.length - month_index);
+		this.first = Math.max(0, this.years.length - count);
+		for (let i = this.first; i < this.years.length; i++) this.render_year(this.years[i]!, false);
+	}
+
+	/** Sticky row with year, month and day dropdowns (empty = any) and a button to clear them. */
+	private render_filter(el: HTMLElement, years: readonly number[]): void {
+		const row = el.createDiv({ cls: 'journal-prayer-cal-filter' });
+		this.head_el = row;
+		const add = (key: keyof CalendarFilter, placeholder: string, options: [number, string][]): void => {
+			const dropdown = new DropdownComponent(row.createDiv({ cls: 'journal-prayer-cal-filter-field' })).addOption('', placeholder);
+			for (const [value, text] of options) dropdown.addOption(String(value), text);
+			dropdown.setValue(this.filter[key] === null ? '' : String(this.filter[key]));
+			dropdown.selectEl.toggleClass('is-set', this.filter[key] !== null);
+			dropdown.onChange((value) => {
+				this.filter[key] = value === '' ? null : Number(value);
+				this.redraw_filtered();
+			});
+		};
+		add('year', t('journal.view.filter_year'), years.map((y) => [y, String(y)]));
+		const months: [number, string][] = [];
+		for (let m = 1; m <= 12; m++) months.push([m, month_name(`2000-${String(m).padStart(2, '0')}`)]);
+		add('month', t('journal.view.filter_month'), months);
+		const days: [number, string][] = [];
+		for (let d = 1; d <= 31; d++) days.push([d, String(d)]);
+		add('day', t('journal.view.filter_day'), days);
+		if (!filter_active(this.filter)) return;
+		const clear = row.createEl('button', { cls: 'clickable-icon journal-prayer-cal-filter-clear', attr: { 'aria-label': t('journal.view.filter_clear') } });
+		setIcon(clear, 'x');
+		clear.addEventListener('click', () => {
+			this.filter.year = this.filter.month = this.filter.day = null;
+			this.redraw_filtered();
+		});
+	}
+
+	/** Redraw after a filter change and scroll to the matching years. */
+	private redraw_filtered(): void {
+		this.pending = true;
+		this.draw();
+		this.place();
 	}
 
 	/** Collapsible "On this day": entries of today's date in earlier years. */
@@ -108,16 +210,18 @@ export class CalendarTab {
 		for (const entry of found) render_entry_card(body, entry, this.ctx);
 	}
 
-	/** One year: heading with the number of entries, then its twelve small months. */
-	private render_year(el: HTMLElement, year: number): void {
+	/** One year (at the top or the bottom): heading with the number of entries, then its matching small months. */
+	private render_year(year: number, at_top: boolean): void {
+		if (!this.years_el) return;
+		const el = createDiv({ cls: 'journal-prayer-cal-year-box' });
+		if (at_top) this.years_el.prepend(el);
+		else this.years_el.appendChild(el);
 		const heading = el.createEl('h4', { cls: 'journal-prayer-list-heading journal-prayer-cal-year', text: String(year) });
 		const count = this.counts.get(year) ?? 0;
 		heading.createSpan({ cls: 'journal-prayer-cal-year-count', text: this.count_text(count) });
 		const months = el.createDiv({ cls: 'journal-prayer-cal-months' });
 		const ctx = this.month_context();
-		for (let m = 1; m <= 12; m++) {
-			render_small_month(months, `${year}-${String(m).padStart(2, '0')}`, ctx, (month) => this.open_month(month));
-		}
+		for (const month of filter_months(year, this.filter)) render_small_month(months, month, ctx, (m) => this.open_month(m));
 	}
 
 	/**
@@ -125,7 +229,8 @@ export class CalendarTab {
 	 * search, new entry), then the large grid. On mobile, holding an icon shows its label.
 	 */
 	private render_month_view(el: HTMLElement): void {
-		const nav = el.createDiv({ cls: 'journal-prayer-cal-nav' });
+		const nav = (this.host.head() ?? el).createDiv({ cls: 'journal-prayer-cal-nav' });
+		this.head_el = nav;
 		const labels = Platform.isMobile ? new LongPressLabels(nav, 'button[aria-label]') : null;
 		const button = (cls: string, label: string, action: () => void): HTMLElement => {
 			const b = nav.createEl('button', { cls, attr: { 'aria-label': label } });
@@ -162,6 +267,7 @@ export class CalendarTab {
 			entries: this.by_date,
 			today: this.today,
 			sections: this.ctx.sections,
+			day: this.state.mode === 'year' ? this.filter.day : null,
 			tap: (date) => void open_entry(this.ctx, date),
 			hold: (date, cell) => {
 				const entry = this.by_date.get(date);
@@ -188,9 +294,7 @@ export class CalendarTab {
 	private open_year(): void {
 		this.state.mode = 'year';
 		this.save();
-		const years = calendar_years([...this.by_date.keys()], format_date(new Date()));
-		this.keep_next = years.indexOf(Number(this.month.slice(0, 4))) + 1;
+		this.pending = true;
 		this.host.redraw();
-		this.root?.querySelector(`[data-month="${this.month}"]`)?.scrollIntoView({ block: 'center' });
 	}
 }

@@ -32,7 +32,7 @@ export function month_weeks(month: MonthKey, week_start: number): (string | null
 	return weeks;
 }
 
-/** Years to show, newest first: from today's year (or a later entry) down to the oldest entry. */
+/** Years to show, oldest first: from the oldest entry up to today's year (or a later entry). */
 export function calendar_years(dates: readonly string[], today: string): number[] {
 	let newest = Number(today.slice(0, 4));
 	let oldest = newest;
@@ -42,8 +42,39 @@ export function calendar_years(dates: readonly string[], today: string): number[
 		if (year < oldest) oldest = year;
 	}
 	const years: number[] = [];
-	for (let year = newest; year >= oldest; year--) years.push(year);
+	for (let year = oldest; year <= newest; year++) years.push(year);
 	return years;
+}
+
+/** Year, month (1–12) and day (1–31) chosen in the year overview; null = any. */
+export interface CalendarFilter {
+	year: number | null;
+	month: number | null;
+	day: number | null;
+}
+
+/** True if a year, month or day is chosen. */
+export function filter_active(filter: CalendarFilter): boolean {
+	return filter.year !== null || filter.month !== null || filter.day !== null;
+}
+
+/** Number of days of a month `YYYY-MM`. */
+export function days_in_month(month: MonthKey): number {
+	const [y, m] = month.split('-').map(Number) as [number, number];
+	return new Date(y, m, 0).getDate();
+}
+
+/** Months of a year that match the filter (the chosen day must exist in the month). */
+export function filter_months(year: number, filter: CalendarFilter): MonthKey[] {
+	if (filter.year !== null && filter.year !== year) return [];
+	const months: MonthKey[] = [];
+	for (let m = 1; m <= 12; m++) {
+		if (filter.month !== null && filter.month !== m) continue;
+		const month = `${year}-${String(m).padStart(2, '0')}`;
+		if (filter.day !== null && filter.day > days_in_month(month)) continue;
+		months.push(month);
+	}
+	return months;
 }
 
 /** Number of entries per year. */
