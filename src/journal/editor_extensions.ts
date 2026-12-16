@@ -20,6 +20,8 @@ import { find_sections, plan_append, plan_insert, type TextPos } from './section
 import { open_journal_view } from './journal_view';
 import { bible_reading_icon } from '../views/icons';
 import { BAR_LABEL_SELECTOR, type BarNav, BarFit, render_section_buttons } from './section_buttons';
+import { format_date } from '../shared/dates';
+import { open_today } from './new_entry';
 
 /** Path of the journal note shown in an editor, or null for other files. */
 function journal_file(state: EditorState, journal: Journal): string | null {
@@ -137,6 +139,9 @@ class SectionBar implements Panel {
 		const nav: BarNav = {
 			...(date ? this.journal.neighbours(date) : { prev: null, next: null }),
 			go: (d: string) => void this.journal.open_day(d),
+			create: date && date < format_date(new Date())
+				? () => open_today(this.journal.app, this.journal, () => this.journal.app.workspace.getLeaf(false), { current: date, confirm: true })
+				: undefined,
 			overview: () => void open_journal_view(this.journal.app),
 			labels: this.labels,
 		};

@@ -107,9 +107,16 @@ Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise un
 - Beim Verlassen entfernt das Plugin von ihm eingefügte, leer gebliebene Überschriften.
 
 - Befehl „Heutiger Tagebucheintrag“ (`open-today`).
+- Nachtregel (2026-12-16): Vor 4:00 Uhr (fest, wie `day-start-hour` des Worklog-Skripts) fragt
+  „Today“ (Befehl, Menü „+“ der Übersicht, „+“ in der Leiste), ob der Eintrag von gestern gemeint
+  ist („Today (…)“ / „Yesterday (…)“, Vorschlag gestern) – nur, wenn die Notiz von heute noch nicht
+  existiert; existiert sie, öffnet sie ohne Frage.
 - Blättern (entschieden 2026-12-07): In der Leiste links „‹ <Datum>“ zum vorherigen, rechts „<Datum> ›“ zum
   nächsten **vorhandenen** Eintrag (Lücken werden übersprungen), auch in der Tagesansicht; die Leiste
   erscheint damit in jeder Tagebuch-Notiz mit Nachbarn. Übersicht siehe „Journal-Übersicht“.
+  Gibt es keinen nächsten Eintrag und liegt der Tag vor heute, steht rechts statt des Pfeils ein
+  „+“ (2026-12-16): Es fragt „Eintrag für heute (…) anlegen?“ (nachts die Nachtregel, außer die
+  offene Notiz ist schon die von gestern) und öffnet dann den Tag.
 - Leiste als einzeilige Toolbar (2026-12-07): flache Knöpfe mit Symbol und Text; Pfeile ganz links
   und rechts, Übersicht, Abschnitte und Bibellese mittig dazwischen. Symbole der
   Standard-Abschnitte fest nach `id` (wie in der Journal-Übersicht: Traum Mond, Gedanken Glühbirne, Gebet Händedruck mit Herz, Bibel Buch,

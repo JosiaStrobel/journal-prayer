@@ -6,6 +6,7 @@ import { LongPressLabels } from '../views/long_press_labels';
 import { open_journal_view } from './journal_view';
 import { BAR_LABEL_SELECTOR, BarFit, render_section_buttons } from './section_buttons';
 import { bible_reading_icon } from '../views/icons';
+import { open_today } from './new_entry';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
 function long_date(date: string): string {
@@ -81,6 +82,9 @@ export class DayView extends ItemView {
 			{
 				...this.journal.neighbours(this.date),
 				go: (date) => void this.journal.open_day(date, this.leaf),
+				create: this.date < format_date(new Date())
+					? () => open_today(this.app, this.journal, () => this.leaf, { current: this.date, confirm: true })
+					: undefined,
 				overview: () => void open_journal_view(this.app),
 				labels: Platform.isMobile ? new LongPressLabels(bar, BAR_LABEL_SELECTOR) : null,
 			},

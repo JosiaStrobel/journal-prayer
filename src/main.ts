@@ -5,12 +5,11 @@ import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
-import { choose_day } from './journal/new_entry';
+import { choose_day, open_today } from './journal/new_entry';
 import { JournalNoteDisplay } from './journal/note_display';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
 import { set_date_format } from './views/date_text';
 import { journal_icon } from './views/icons';
-import { format_date } from './journal/journal_path';
 import { PrayerLogStore } from './prayer/prayer_log_store';
 import { ask_add_request } from './prayer/prayer_note_pick';
 import { RequestActions } from './prayer/request_actions';
@@ -45,7 +44,7 @@ export default class MainPlugin extends Plugin {
 		this.addCommand({
 			id: 'open-today',
 			name: t('command.open_today'),
-			callback: () => void this.journal.open_day(format_date(new Date())),
+			callback: () => open_today(this.app, this.journal, () => this.app.workspace.getLeaf(false)),
 		});
 		this.addCommand({
 			id: 'open-day',

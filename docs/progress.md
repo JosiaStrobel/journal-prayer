@@ -133,6 +133,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 22a `src/journal/day_logs.ts` (`day_log_links`, `in_day_log_folder`), `parse_day_logs` in `settings.ts` (Tests)
   - [x] 22b Einstellungsgruppe `src/settings_day_logs.ts`, Link-Zeile unter dem Titel (`show_logs` in `note_display.ts`), i18n, CSS – Desktop, Tablet und Handy getestet; Testdaten `worklog/`/`devlog/` im Test-Vault
 - [x] Doppelte Titel nach häufigem Notizwechsel: eigener Titel wird jetzt unter allen Geschwistern gesucht, Überzählige entfernt, direkt hinter den Inline title gesetzt (`own_sibling`/`place_after` in `note_display.ts`) – Desktop, Tablet und Handy getestet
+- [x] „+“ statt Pfeil, wenn es keinen nächsten Eintrag gibt (`BarNav.create`, `open_today` in `new_entry.ts`, `src/views/choice_modal.ts`) und Nachtregel vor 4:00 (`src/journal/night.ts` mit Tests) – ohne Test in Obsidian committet, Nacht-Dialog ungetestet
 
 ## Notizen zur Sitzung
 

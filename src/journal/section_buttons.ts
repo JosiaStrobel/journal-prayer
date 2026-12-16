@@ -21,6 +21,8 @@ export interface BarNav {
 	prev: string | null;
 	next: string | null;
 	go: (date: string) => void;
+	/** Shown as "+" in place of the next-entry button when there is no next entry. */
+	create?: () => void;
 	overview?: () => void;
 	labels?: LongPressLabels | null;
 }
@@ -115,6 +117,10 @@ export function render_section_buttons(
 	if (!group.hasChildNodes()) group.remove();
 	else add_insert_menu_button(middle, sections, on_pick, actions, labels);
 	if (nav?.next) add_nav_button(el, nav.next, true, nav);
+	else if (nav?.create) {
+		const create = nav.create;
+		add_button(el, 'journal-prayer-nav-button is-next is-create', 'plus', t('day.new_today'), '', () => leave(el, create), labels);
+	}
 }
 
 /**
