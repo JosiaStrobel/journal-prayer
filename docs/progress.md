@@ -137,23 +137,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Notizen zur Sitzung
 
-- 2026-12-04: Diarium-Export ausgewertet, Import im Konzept festgelegt (Zuordnung auch älterer Vorlagen-Überschriften). Doppelpunkt steht im Export oft außerhalb des Fettdrucks (`**Gedanken**:`).
-
-- 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
-
-- 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort inzwischen committet.
-
-- 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
-
-- 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt in `~/Downloads/Backup_05-12-26_00-17.json` (persönliche Daten, nicht ins Repo).
-
-- 2026-12-06: Anliegen bearbeiten, Updates, mehrzeilige Anliegen abgestimmt und umgesetzt. Erkenntnis: Die eingerückten Zeilen des Prayer-Mate-Imports sind Anliegen-Text, keine Notizen; deshalb Notizen mit Emoji-Kennzeichen. Ältere Abschluss-Notizen ohne Emoji gelten jetzt als Text (bei Bedarf von Hand kennzeichnen). Build, Lint, 178 Tests ohne Meldungen. Desktop getestet.
-
 - 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; „SOBS Leute“ pausiert. „Prayer: Cornelius & Elena“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
 
 - 2026-12-10: Gebetskacheln heben sich stärker ab (Rand, Schatten, auf Listen-Hintergrund `--background-primary`), Abstand 6 px. Detailansicht: gleiches Gelb wie die Kachel nach dem Beten (gemeinsame Variablen `--journal-prayer-prayed-fill`/`-border`), Karte und Anliegen mit Rand und Schatten wie die Kacheln. Desktop getestet.
 
-- 2026-12-07: Fehler im Diarium-Import (nicht fette Vorlagen) behoben, „Abend“ → „Tagesrückblick“. Tablet: erst Plugin aktualisieren, dann synchronisieren.
+- 2026-12-16: Wunsch, Schlaf-/Routinezeiten (Aufwachen, Aufstehen … Schlafengehen) und Sport zu tracken, bewusst nicht in journal-prayer: eigenes Plugin `day-rhythm` angelegt (Konzept dort, GitHub `JosiaStrobel/day-rhythm`). Das Worklog-Skript erfasst es schon über den Glob für `PluginDev/.obsidian/plugins/*`.
 
 ## Bekannte Probleme
 
