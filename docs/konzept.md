@@ -24,6 +24,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 | MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
 | voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von voice-notes (siehe „Eindruck als Sprachnotiz“). Ablageort der Aufnahmen über die Ordnerregeln von voice-notes (2026-12-14), z. B. `Journal` → `media/audios/journal`: Tagebuch braucht keine Änderung hier |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
+| Tages-Logs (Work log, Dev log) | Nur lesend, siehe „Verknüpfte Tages-Logs“ |
 
 ## Tagebuch
 
@@ -73,6 +74,21 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
     Dateiname dem der Tagebuch-Notiz gleicht), Anzeigetext mit `title` des Plans.
   - Erneutes Drücken fügt nur Neues hinzu (Stelle bzw. Link schon irgendwo in der Notiz → nicht
     nochmal); nichts Neues → Hinweis.
+
+### Verknüpfte Tages-Logs (abgestimmt 2026-12-16)
+
+Arbeitstagebuch (Work log) und Dev-Log für private Projekte entstehen außerhalb des Plugins: ein
+eigenes Python-Skript (eigenes Repo, eigenes Konzept) fasst einmal am Tag die Claude-Code-Sitzungen
+und Commits zusammen und schreibt `<Ordner>/<Jahr>/<JJJJ-MM-TT>.md`; welches Repo wohin gehört,
+regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
+
+- Einstellung `linkedDayLogs` (Liste: Bezeichnung, Ordner), Standard leer = aus.
+- Die Tagebuch-Notiz zeigt je Log einen Link (z. B. „Work log“), **nur wenn** die Tagebuch-Notiz
+  existiert **und** die Log-Datei des Tages auch. Der Link wird nur angezeigt, nie in die Notiz
+  geschrieben; es wird nie eine Tagebuch-Notiz eigens dafür angelegt. Genaue Stelle beim Umsetzen.
+- Grund für die Trennung vom Tagebuch: Ausschnitte des Work logs werden geteilt, automatisch
+  erzeugte Einträge würden Übersicht und Kalender füllen, und Git/`~/.claude` sind für das Plugin
+  tabu (offline, mobil).
 
 ### Bedienung
 
@@ -641,6 +657,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | Gerätename fürs Gebetet-Protokoll | gerätespezifisch (`saveLocalStorage`) |
 | `dateFormat` (Datumsformat, moment.js-Syntax wie bei „Daily notes“, Live-Vorschau) – gilt für alle kurzen Daten in Listen, Karten, Knöpfen und Meldungen; die Überschrift der Tagesansicht bleibt lang (abgestimmt 2026-12-07) | `dd DD.MM.YY` → „Mo 03.12.26“ |
 | `journalNoteStyle` (Stil der Tagebuch-Notizen: `default`, `parchment`) – Klasse `journal-prayer-style-<stil>` am Fenster, auch an Journal-Übersicht und Tagesansicht; jede Tagebuch-Notiz trägt außerdem immer `journal-prayer-note` für eigene CSS-Snippets (2026-12-07) | `default` |
+| `linkedDayLogs` (Bezeichnung, Ordner) | leer |
 | `aiFolder` | `.ai-context` |
 | `aiFormatFile` | aus |
 
@@ -722,6 +739,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       20b Anzeige in Detail und „Answered“, Animation nach „Prayed“, i18n.
 21. Audio der Eindrücke nach Ordnerregeln: `note_path` an `record` übergeben (nach voice-notes 8b),
     `VoiceNotesApi` in `src/shared/voice_notes.ts` ergänzen.
+22. Verknüpfte Tages-Logs (siehe dort), nachdem das Worklog-Skript Dateien schreibt.
+    - 22a reine Funktion mit Tests (Pfad je Log und Tag); 22b Einstellung, Anzeige, i18n.
 
 ## Offen
 
