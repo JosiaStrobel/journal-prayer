@@ -1977,3 +1977,17 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 .is-phone .journal-prayer-search .search-input-container {
 	margin: 0;
 }
+
+/* Links to the linked day logs under the title of journal notes */
+.journal-prayer-day-logs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-1) var(--size-4-4);
+	margin-top: calc(-1 * var(--size-4-2));
+	margin-bottom: var(--size-4-4);
+	font-size: var(--font-ui-small);
+}
+
+.journal-prayer-day-logs a {
+	padding: var(--size-2-1) 0;
+}

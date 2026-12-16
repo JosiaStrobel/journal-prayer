@@ -85,7 +85,11 @@ regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
 - Einstellung `linkedDayLogs` (Liste: Bezeichnung, Ordner), Standard leer = aus.
 - Die Tagebuch-Notiz zeigt je Log einen Link (z. B. „Work log“), **nur wenn** die Tagebuch-Notiz
   existiert **und** die Log-Datei des Tages auch. Der Link wird nur angezeigt, nie in die Notiz
-  geschrieben; es wird nie eine Tagebuch-Notiz eigens dafür angelegt. Genaue Stelle beim Umsetzen.
+  geschrieben; es wird nie eine Tagebuch-Notiz eigens dafür angelegt.
+- Stelle (entschieden 2026-12-16): kleine Link-Zeile direkt unter dem langen Datumstitel, in Live
+  Preview und Reading view, auf allen Geräten gleich; Leiste und schwebende Knöpfe bleiben frei.
+  Ändert sich eine Log-Datei (Sync, Skript), wird die Zeile neu gezeichnet. Einstellung als eigene
+  Gruppe „Linked day logs“ (Liste mit Bezeichnung und Ordner).
 - Grund für die Trennung vom Tagebuch: Ausschnitte des Work logs werden geteilt, automatisch
   erzeugte Einträge würden Übersicht und Kalender füllen, und Git/`~/.claude` sind für das Plugin
   tabu (offline, mobil).

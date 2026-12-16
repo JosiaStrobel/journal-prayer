@@ -129,6 +129,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Eindrücke im Detail: Menü (To pass on/Passed on/Don't pass on, Edit …, Delete, Open note; `impression_menu.ts`, `edit_impression`/`delete_impression`/`mark_share` mit Tests), Links anklickbar, Audio-Links als Abspielknopf (`impression_text.ts` mit Tests, `src/views/audio_button.ts`), `src/views/confirm_modal.ts` – Desktop getestet
 - [x] Eindrücke teilen (beide Menüs): Share …, WhatsApp, Copy text, am Desktop „Show audio in system explorer“ (`impression_share.ts`, `share_text`/`audio_targets` mit Tests) – getestet
 - [x] „Share audio …“ (nur wenn `navigator.canShare` Dateien annimmt; Desktop und Android: nicht vorhanden), „Open audio in default app“ – Desktop und Handy getestet; „Copy audio path“ (Desktop, absolut) bzw. „Copy audio file name“ (mobil), „Show audio in system explorer“ nur Desktop (`audio_mime` mit Tests) – getestet
+- Teilschritt 22 (Verknüpfte Tages-Logs):
+  - [x] 22a `src/journal/day_logs.ts` (`day_log_links`, `in_day_log_folder`), `parse_day_logs` in `settings.ts` (Tests)
+  - [x] 22b Einstellungsgruppe `src/settings_day_logs.ts`, Link-Zeile unter dem Titel (`show_logs` in `note_display.ts`), i18n, CSS – Desktop, Tablet und Handy getestet; Testdaten `worklog/`/`devlog/` im Test-Vault
+- [x] Doppelte Titel nach häufigem Notizwechsel: eigener Titel wird jetzt unter allen Geschwistern gesucht, Überzählige entfernt, direkt hinter den Inline title gesetzt (`own_sibling`/`place_after` in `note_display.ts`) – Desktop, Tablet und Handy getestet
 
 ## Notizen zur Sitzung
 
@@ -196,4 +200,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search. Teilschritt 22 (verknüpfte Tages-Logs, abgestimmt 2026-12-16) erst, wenn das separate Worklog-Skript Dateien schreibt.
+Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

@@ -1,6 +1,8 @@
-import { type App, type Component, MarkdownView } from 'obsidian';
+import { type App, type Component, Keymap, MarkdownView } from 'obsidian';
+import { t } from '../i18n';
 import { NOTE_STYLES, type NoteStyle, type PluginSettings } from '../settings';
 import { format_date_as } from '../views/date_text';
+import { day_log_links, in_day_log_folder, type DayLogLink } from './day_logs';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { JOURNAL_VIEW_TYPE } from './journal_view';
 
@@ -12,13 +14,16 @@ const STYLE_CLASS_PREFIX = 'journal-prayer-style-';
 const HIDE_PROPERTIES_CLASS = 'journal-prayer-hide-properties';
 /** Own title element, placed right after Obsidian's inline title. */
 const TITLE_CLASS = 'journal-prayer-title';
+/** Line with links to the linked day logs, placed right after the own title. */
+const LOGS_CLASS = 'journal-prayer-day-logs';
 /** Class that hides Obsidian's inline title while the own title is shown. */
 const INLINE_HIDDEN_CLASS = 'journal-prayer-inline-title-hidden';
 
 /**
  * Display of journal notes in markdown views: marks their containers with CSS classes, so
  * styles.css can apply the chosen note style and hide the properties in Live Preview and Reading view (Source mode keeps the YAML),
- * and shows a long date title in place of the inline title (file name unchanged).
+ * shows a long date title in place of the inline title (file name unchanged) and below it links to
+ * the linked day logs of that date.
  */
 export class JournalNoteDisplay {
 	constructor(
@@ -33,11 +38,22 @@ export class JournalNoteDisplay {
 		component.registerEvent(this.app.workspace.on('file-open', update));
 		component.registerEvent(this.app.workspace.on('layout-change', update));
 		component.registerEvent(this.app.vault.on('rename', update));
+		// A log file of an open day may appear or vanish (sync, worklog script).
+		const on_log_change = (file: { path: string }): void => {
+			if (in_day_log_folder(this.settings().linkedDayLogs, file.path)) update();
+		};
+		this.app.workspace.onLayoutReady(() => {
+			component.registerEvent(this.app.vault.on('create', on_log_change));
+			component.registerEvent(this.app.vault.on('delete', on_log_change));
+		});
 		this.app.workspace.onLayoutReady(update);
 		component.register(() =>
 			this.each_view((view) => {
 				view.containerEl.removeClass(NOTE_CLASS, HIDE_PROPERTIES_CLASS, ...style_classes());
-				for (const inline of inline_titles(view)) show_title(inline, null);
+				for (const inline of inline_titles(view)) {
+					show_title(inline, null);
+					show_logs(inline, [], () => undefined);
+				}
 			}),
 		);
 		component.register(() => {
@@ -55,7 +71,16 @@ export class JournalNoteDisplay {
 			el.toggleClass(HIDE_PROPERTIES_CLASS, settings.hideJournalProperties && date !== null);
 			set_style(el, date !== null ? settings.journalNoteStyle : 'default');
 			const title = date ? format_date_as(date, settings.titleFormat) : null;
-			for (const inline of inline_titles(view)) show_title(inline, title);
+			const links = date
+				? day_log_links(settings.linkedDayLogs, date, (path) => this.app.vault.getFileByPath(path) !== null)
+				: [];
+			const source = view.file?.path ?? '';
+			const open = (path: string, event: MouseEvent): void =>
+				void this.app.workspace.openLinkText(path, source, Keymap.isModEvent(event));
+			for (const inline of inline_titles(view)) {
+				show_title(inline, title);
+				show_logs(inline, links, open);
+			}
 		});
 		for (const el of this.journal_view_containers()) set_style(el, settings.journalNoteStyle);
 	}
@@ -91,20 +116,59 @@ function inline_titles(view: MarkdownView): HTMLElement[] {
 }
 
 /**
+ * The own element with class `cls` among the siblings of `inline`, or null; extra copies are removed.
+ * Obsidian may insert elements (e.g. properties) after the inline title when switching files, so
+ * the own element is not always the next sibling; looking only there created duplicate titles.
+ */
+function own_sibling(inline: HTMLElement, cls: string): HTMLElement | null {
+	const parent = inline.parentElement;
+	if (!parent) return null;
+	const [first, ...extra] = Array.from(parent.children).filter(
+		(el): el is HTMLElement => el.instanceOf(HTMLElement) && el.hasClass(cls),
+	);
+	for (const el of extra) el.remove();
+	return first ?? null;
+}
+
+/** Make sure `el` comes right after `before`. */
+function place_after(before: HTMLElement, el: HTMLElement): void {
+	if (before.nextElementSibling !== el) before.insertAdjacentElement('afterend', el);
+}
+
+/**
  * Show `title` instead of an inline title, or restore the inline title for null. The own element
  * also carries `inline-title`, so it looks the same and hides with Obsidian's "Show inline title".
  */
 function show_title(inline: HTMLElement, title: string | null): void {
-	const next = inline.nextElementSibling;
-	let own = next instanceof HTMLElement && next.hasClass(TITLE_CLASS) ? next : null;
+	let own = own_sibling(inline, TITLE_CLASS);
 	inline.toggleClass(INLINE_HIDDEN_CLASS, title !== null);
 	if (title === null) {
 		own?.remove();
 		return;
 	}
-	if (!own) {
-		own = createDiv({ cls: ['inline-title', TITLE_CLASS] });
-		inline.insertAdjacentElement('afterend', own);
-	}
+	if (!own) own = createDiv({ cls: ['inline-title', TITLE_CLASS] });
+	place_after(inline, own);
 	if (own.getText() !== title) own.setText(title);
+}
+
+/** Show links to the day logs after the own title (or the inline title); none removes the line. */
+function show_logs(inline: HTMLElement, links: readonly DayLogLink[], open: (path: string, event: MouseEvent) => void): void {
+	let line = own_sibling(inline, LOGS_CLASS);
+	if (links.length === 0) {
+		line?.remove();
+		return;
+	}
+	if (!line) line = createDiv({ cls: LOGS_CLASS, attr: { 'aria-label': t('day_logs.aria') } });
+	place_after(own_sibling(inline, TITLE_CLASS) ?? inline, line);
+	const key = links.map((link) => `${link.label}\n${link.path}`).join('\n');
+	if (line.dataset.links === key) return;
+	line.dataset.links = key;
+	line.empty();
+	for (const link of links) {
+		const a = line.createEl('a', { cls: 'internal-link', text: link.label, href: link.path });
+		a.addEventListener('click', (event) => {
+			event.preventDefault();
+			open(link.path, event);
+		});
+	}
 }

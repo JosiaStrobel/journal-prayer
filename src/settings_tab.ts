@@ -2,6 +2,7 @@ import { type App, PluginSettingTab, type Setting, type SettingDefinitionItem } 
 import { t } from './i18n';
 import type MainPlugin from './main';
 import { load_device_name, save_device_name } from './prayer/device';
+import { day_log_definitions } from './settings_day_logs';
 import { clean_folder, DEFAULT_SETTINGS, new_section_id, NOTE_STYLES, parse_settings, type SectionDef } from './settings';
 
 /** Control key of the device name; stored on the device, not in data.json. */
@@ -17,7 +18,13 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
-		return [...this.journal_definitions(), ...this.prayer_definitions(), this.general_definition(), this.ai_definition()];
+		return [
+			...this.journal_definitions(),
+			...day_log_definitions(this.plugin, () => this.update()),
+			...this.prayer_definitions(),
+			this.general_definition(),
+			this.ai_definition(),
+		];
 	}
 
 	/** Journal group: folder, notes, calendar and the list of sections. */

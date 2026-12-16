@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, new_section_id, parse_names, parse_sections, parse_settings } from './settings';
+import { DEFAULT_SETTINGS, new_section_id, parse_day_logs, parse_names, parse_sections, parse_settings } from './settings';
 
 describe('parse_settings', () => {
 	it('returns defaults for missing data', () => {
@@ -99,5 +99,28 @@ describe('prayer settings', () => {
 	it('does not share the default lists', () => {
 		parse_settings(null).prayerLists.push('X');
 		expect(DEFAULT_SETTINGS.prayerLists).toHaveLength(4);
+	});
+});
+
+describe('parse_day_logs', () => {
+	it('keeps logs with a unique label and cleans the folder', () => {
+		expect(
+			parse_day_logs([
+				{ label: ' Work log ', folder: ' /worklog/ ' },
+				{ label: 'Work log', folder: 'other' },
+				{ label: 'Dev log' },
+				{ label: ' ', folder: 'x' },
+				{ folder: 'y' },
+				'z',
+			]),
+		).toEqual([
+			{ label: 'Work log', folder: 'worklog' },
+			{ label: 'Dev log', folder: '' },
+		]);
+	});
+
+	it('is empty for non-arrays and in the defaults', () => {
+		expect(parse_day_logs('x')).toEqual([]);
+		expect(parse_settings({}).linkedDayLogs).toEqual([]);
 	});
 });

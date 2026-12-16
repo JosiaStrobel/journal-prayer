@@ -1,5 +1,6 @@
 import { NAME_PLACEHOLDER } from './prayer/note_name';
 import { clean_tag } from './prayer/note_search';
+import type { DayLogDef } from './journal/day_logs';
 
 /** Current version of the stored settings format. */
 export const SETTINGS_SCHEMA_VERSION = 2;
@@ -48,6 +49,8 @@ export interface PluginSettings {
 	titleFormat: string;
 	/** Look of journal notes (background and font). */
 	journalNoteStyle: NoteStyle;
+	/** Logs written outside the plugin (e.g. work log), linked under the title of journal notes. */
+	linkedDayLogs: DayLogDef[];
 	/** Folder for generated AI helper files (shared convention with MOC Tree, Ripe, Drum Notes). */
 	aiFolder: string;
 	/** Keep `<aiFolder>/journal-prayer/format.md` (format description) up to date. */
@@ -81,6 +84,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	hideJournalProperties: true,
 	titleFormat: 'dddd, D. MMMM YYYY',
 	journalNoteStyle: 'default',
+	linkedDayLogs: [],
 	aiFolder: '.ai-context',
 	aiFormatFile: false,
 };
@@ -128,6 +132,20 @@ export function parse_names(raw: unknown, fallback: readonly string[]): string[]
 	return result;
 }
 
+/** Validate stored linked day logs: label required and unique, folder cleaned (may be empty). */
+export function parse_day_logs(raw: unknown): DayLogDef[] {
+	if (!Array.isArray(raw)) return [];
+	const result: DayLogDef[] = [];
+	for (const item of raw) {
+		if (!is_record(item) || typeof item.label !== 'string') continue;
+		const label = clean_line(item.label);
+		if (label === '' || result.some((log) => log.label === label)) continue;
+		const folder = typeof item.folder === 'string' ? clean_folder(item.folder) : '';
+		result.push({ label, folder });
+	}
+	return result;
+}
+
 /** Validate raw stored data, migrate old schema versions and fill in defaults. */
 export function parse_settings(raw: unknown): PluginSettings {
 	const settings: PluginSettings = {
@@ -135,6 +153,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 		sections: parse_sections(undefined),
 		prayerLists: [...DEFAULT_SETTINGS.prayerLists],
 		pausedLists: [],
+		linkedDayLogs: [],
 	};
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
@@ -167,6 +186,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	}
 	const style = NOTE_STYLES.find((v) => v === raw.journalNoteStyle);
 	if (style) settings.journalNoteStyle = style;
+	if (raw.linkedDayLogs !== undefined) settings.linkedDayLogs = parse_day_logs(raw.linkedDayLogs);
 	if (typeof raw.aiFolder === 'string' && clean_folder(raw.aiFolder) !== '') {
 		settings.aiFolder = clean_folder(raw.aiFolder);
 	}
