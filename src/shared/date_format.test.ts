@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { split_date_format } from './date_format';
+import { split_date_format, without_year } from './date_format';
 
 describe('split_date_format', () => {
 	it('separates weekday and month names', () => {
@@ -21,5 +21,20 @@ describe('split_date_format', () => {
 
 	it('handles an empty format', () => {
 		expect(split_date_format('')).toEqual([]);
+	});
+});
+
+describe('without_year', () => {
+	it('removes the year with its separator', () => {
+		expect(without_year('dd DD.MM.YY')).toBe('dd DD.MM.');
+		expect(without_year('YYYY-MM-DD')).toBe('MM-DD');
+		expect(without_year('MM/DD/YYYY')).toBe('MM/DD');
+		expect(without_year('dddd, D. MMMM YYYY')).toBe('dddd, D. MMMM');
+		expect(without_year('D. MMM, YYYY')).toBe('D. MMM');
+	});
+
+	it('keeps escaped text and formats without year', () => {
+		expect(without_year('[YY] DD.MM.')).toBe('[YY] DD.MM.');
+		expect(without_year('dd DD.MM.')).toBe('dd DD.MM.');
 	});
 });

@@ -90,6 +90,12 @@ regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
   Preview und Reading view, auf allen Geräten gleich; Leiste und schwebende Knöpfe bleiben frei.
   Ändert sich eine Log-Datei (Sync, Skript), wird die Zeile neu gezeichnet. Einstellung als eigene
   Gruppe „Linked day logs“ (Liste mit Bezeichnung und Ordner).
+- Navigation in den Logs (entschieden 2026-12-17, Variante A): Jede Tagesdatei eines eingestellten
+  Logs zeigt mittig unter dem Titel „‹ <Datum>“ (vorherige vorhandene Datei desselben Logs, Tage
+  ohne Log übersprungen), Tagebuch-Symbol mit ausgeschriebenem Wochentag des Logs (Link zur Tagebuch-Notiz; fehlt
+  sie, blass ohne Link) und „<Datum> ›“. Daten ohne Jahr, feste Plätze (verschieben sich nicht mit
+  der Länge der Daten), am Handy nur die Pfeile. Nur Anzeige, auch in der Reading view; bewusst
+  keine Leiste bzw. schwebenden Knöpfe wie im Tagebuch (Logs sind kurz, weniger Aufwand).
 - Grund für die Trennung vom Tagebuch: Ausschnitte des Work logs werden geteilt, automatisch
   erzeugte Einträge würden Übersicht und Kalender füllen, und Git/`~/.claude` sind für das Plugin
   tabu (offline, mobil).

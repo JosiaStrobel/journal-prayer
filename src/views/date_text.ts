@@ -3,7 +3,7 @@
 import type moment_type from 'moment';
 import { moment } from 'obsidian';
 import { DEFAULT_SETTINGS } from '../settings';
-import { split_date_format } from '../shared/date_format';
+import { split_date_format, without_year } from '../shared/date_format';
 
 // Obsidian types its `moment` export as a namespace import, which is not callable; at runtime it is the function.
 const moment_fn = moment as unknown as typeof moment_type;
@@ -20,6 +20,11 @@ export function short_date(date: string): string {
 	return moment_fn(date, 'YYYY-MM-DD').format(format);
 }
 
+/** Like `short_date` without the year, e.g. "Mo 03.12." (dates close to each other). */
+export function short_date_no_year(date: string): string {
+	return moment_fn(date, 'YYYY-MM-DD').format(without_year(format));
+}
+
 /** Date `YYYY-MM-DD` in a given moment.js format; names follow Obsidian's language. */
 export function format_date_as(date: string, date_format: string): string {
 	return moment_fn(date, 'YYYY-MM-DD').format(date_format);
@@ -33,14 +38,15 @@ function name_variants(kind: 'weekday' | 'month', token: string): string[] {
 }
 
 /**
- * Render a short date into `el` so that dates in a list line up: weekday and month names take the
- * width of the widest name (all names stacked invisibly in one grid cell), digits are tabular (CSS).
+ * Render a short date (or one in `date_format`) into `el` so that dates in a list line up: weekday and
+ * month names take the width of the widest name (all names stacked invisibly in one grid cell),
+ * digits are tabular (CSS).
  */
-export function render_short_date(el: HTMLElement, date: string): void {
+export function render_short_date(el: HTMLElement, date: string, date_format = format): void {
 	const value = moment_fn(date, 'YYYY-MM-DD');
 	el.addClass('journal-prayer-date');
-	el.setAttr('aria-label', value.format(format));
-	for (const part of split_date_format(format)) {
+	el.setAttr('aria-label', value.format(date_format));
+	for (const part of split_date_format(date_format)) {
 		const text = value.format(part.format);
 		if (part.kind === 'plain') {
 			el.appendText(text);

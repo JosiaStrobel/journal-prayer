@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { day_log_links, in_day_log_folder } from './day_logs';
+import { day_log_links, day_log_of, in_day_log_folder, log_dates } from './day_logs';
 
 const LOGS = [
 	{ label: 'Work log', folder: 'worklog' },
@@ -28,5 +28,31 @@ describe('in_day_log_folder', () => {
 		expect(in_day_log_folder(LOGS, 'logs/dev/x.md')).toBe(true);
 		expect(in_day_log_folder(LOGS, 'worklog-old/2026/2026-12-15.md')).toBe(false);
 		expect(in_day_log_folder(LOGS, 'journal/2026/2026-12-15.md')).toBe(false);
+	});
+});
+
+describe('day_log_of', () => {
+	it('finds the log and date of a day file', () => {
+		expect(day_log_of(LOGS, 'logs/dev/2026/2026-12-15.md')).toEqual({ log: LOGS[2], date: '2026-12-15' });
+	});
+
+	it('ignores other files and logs without folder', () => {
+		expect(day_log_of(LOGS, 'worklog/2026-12-15.md')).toBeNull();
+		expect(day_log_of(LOGS, 'worklog/2025/2026-12-15.md')).toBeNull();
+		expect(day_log_of(LOGS, 'journal/2026/2026-12-15.md')).toBeNull();
+		expect(day_log_of(LOGS, '/2026/2026-12-15.md')).toBeNull();
+	});
+});
+
+describe('log_dates', () => {
+	it('returns the sorted dates of day files of the folder only', () => {
+		const paths = [
+			'worklog/2026/2026-12-15.md',
+			'worklog/2025/2025-12-31.md',
+			'worklog/2026/notes.md',
+			'worklog/2026/2026-12-14.md',
+			'logs/dev/2026/2026-12-13.md',
+		];
+		expect(log_dates('worklog', paths)).toEqual(['2025-12-31', '2026-12-14', '2026-12-15']);
 	});
 });
