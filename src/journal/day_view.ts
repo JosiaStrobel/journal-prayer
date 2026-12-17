@@ -1,4 +1,4 @@
-import { getLanguage, ItemView, Platform, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { getLanguage, ItemView, Keymap, Platform, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { display_date, format_date, is_date } from './journal_path';
@@ -7,6 +7,7 @@ import { open_journal_view } from './journal_view';
 import { BAR_LABEL_SELECTOR, BarFit, render_section_buttons } from './section_buttons';
 import { bible_reading_icon } from '../views/icons';
 import { open_today } from './new_entry';
+import { render_log_line } from './log_line';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
 function long_date(date: string): string {
@@ -43,6 +44,13 @@ export class DayView extends ItemView {
 		this.registerEvent(
 			this.app.vault.on('create', (file) => {
 				if (file.path === this.journal.path_of(this.date)) void this.journal.open_day(this.date, this.leaf);
+				else if (this.journal.in_log_folder(file.path)) this.render();
+			}),
+		);
+		// A log file of the day may vanish (sync, worklog script).
+		this.registerEvent(
+			this.app.vault.on('delete', (file) => {
+				if (this.journal.in_log_folder(file.path)) this.render();
 			}),
 		);
 		this.render();
@@ -69,6 +77,18 @@ export class DayView extends ItemView {
 		el.empty();
 		el.addClass('journal-prayer-day');
 		el.createEl('h2', { text: long_date(this.date) });
+		const logs = this.journal.day_logs(this.date);
+		if (logs.length > 0) {
+			render_log_line(
+				el,
+				logs.map((log) => ({ text: log.label, path: log.path })),
+				(path, event) => {
+					// Like a link in a note: in place, with modifier in a new tab or split.
+					const mod = Keymap.isModEvent(event);
+					void this.journal.open_path(path, mod ? this.app.workspace.getLeaf(mod) : this.leaf);
+				},
+			);
+		}
 		el.createDiv({ cls: 'journal-prayer-day-empty', text: t('day.empty') });
 		const bar = el.createDiv({ cls: 'journal-prayer-bar' });
 		const actions = this.journal.bible_section

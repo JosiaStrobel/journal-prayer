@@ -4,6 +4,7 @@ import type { PluginSettings, SectionDef } from '../settings';
 import { ensure_folder } from '../shared/vault';
 import { bible_reading_lines } from './bible_reading';
 import { day_passages, day_reading_notes } from './bible_sources';
+import { day_log_links, type DayLogLink, in_day_log_folder } from './day_logs';
 import { adjacent_dates, journal_date, journal_path } from './journal_path';
 import { short_date } from '../views/date_text';
 import {
@@ -79,6 +80,22 @@ export class Journal {
 	/** Date of a journal note path, or null for other files. */
 	date_of(path: string): string | null {
 		return journal_date(this.settings().journalFolder, path);
+	}
+
+	/** Links to the existing log files of a date (linked day logs), in settings order. */
+	day_logs(date: string): DayLogLink[] {
+		return day_log_links(this.settings().linkedDayLogs, date, (path) => this.app.vault.getFileByPath(path) !== null);
+	}
+
+	/** True if `path` lies in the folder of a linked day log. */
+	in_log_folder(path: string): boolean {
+		return in_day_log_folder(this.settings().linkedDayLogs, path);
+	}
+
+	/** Open a log file (or any file) by path in `leaf`; does nothing if it is gone. */
+	async open_path(path: string, leaf: WorkspaceLeaf): Promise<void> {
+		const file = this.app.vault.getFileByPath(path);
+		if (file) await leaf.openFile(file, { active: true });
 	}
 
 	/** The section for the bible reading, if configured. */

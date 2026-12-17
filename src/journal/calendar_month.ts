@@ -20,7 +20,7 @@ export interface MonthContext {
 	day: number | null;
 	/** Tap on a day that has an entry or is not in the future. */
 	tap(date: string): void;
-	/** Hold or right click on a day with an entry. */
+	/** Hold or right click on a day that has an entry or is not in the future. */
 	hold(date: string, cell: HTMLElement): void;
 }
 
@@ -53,7 +53,7 @@ function render_grid(el: HTMLElement, month: MonthKey, ctx: MonthContext, large:
 		},
 		(at) => {
 			const cell = day_at(grid, at.x, at.y);
-			if (cell?.hasClass('has-entry')) ctx.hold(cell.dataset.date ?? '', cell);
+			if (cell?.hasClass('is-open')) ctx.hold(cell.dataset.date ?? '', cell);
 		},
 	);
 }

@@ -93,9 +93,14 @@ regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
 - Navigation in den Logs (entschieden 2026-12-17, Variante A): Jede Tagesdatei eines eingestellten
   Logs zeigt mittig unter dem Titel „‹ <Datum>“ (vorherige vorhandene Datei desselben Logs, Tage
   ohne Log übersprungen), Tagebuch-Symbol mit ausgeschriebenem Wochentag des Logs (Link zur Tagebuch-Notiz; fehlt
-  sie, blass ohne Link) und „<Datum> ›“. Daten ohne Jahr, feste Plätze (verschieben sich nicht mit
+  sie, blass, öffnet die Tagesansicht; geändert 2026-12-17, vorher ohne Link) und „<Datum> ›“. Daten ohne Jahr, feste Plätze (verschieben sich nicht mit
   der Länge der Daten), am Handy nur die Pfeile. Nur Anzeige, auch in der Reading view; bewusst
   keine Leiste bzw. schwebenden Knöpfe wie im Tagebuch (Logs sind kurz, weniger Aufwand).
+- Logs von Tagen ohne Tagebuch-Notiz (entschieden 2026-12-17, Varianten A und B): Die Tagesansicht
+  zeigt dieselbe Link-Zeile unter dem Datum; im Calendar zeigt Gedrückthalten/Rechtsklick auf einen
+  Tag (bis heute) im Feld unter dem Tag die Log-Links, unter der Karte bzw. allein, wenn es keinen
+  Eintrag gibt. Links öffnen wie Tippen auf den Tag im neuen Tab. Keine eigene Markierung für
+  Log-Tage im Kalender.
 - Grund für die Trennung vom Tagebuch: Ausschnitte des Work logs werden geteilt, automatisch
   erzeugte Einträge würden Übersicht und Kalender füllen, und Git/`~/.claude` sind für das Plugin
   tabu (offline, mobil).

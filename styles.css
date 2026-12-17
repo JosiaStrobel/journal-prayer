@@ -1992,6 +1992,37 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 	padding: var(--size-2-1) 0;
 }
 
+/* Links that run an action (e.g. the day view for a missing journal note) have no href. */
+.journal-prayer-day-logs a.is-action {
+	cursor: var(--cursor-link);
+}
+
+.journal-prayer-day-logs a.is-faint,
+.journal-prayer-day-logs a.is-faint:hover {
+	color: var(--text-faint);
+}
+
+/* Day view: below the date heading. */
+.journal-prayer-day .journal-prayer-day-logs {
+	margin-top: 0;
+	margin-bottom: var(--size-4-2);
+}
+
+/* Field below a calendar day: links below the card, or alone. */
+.journal-prayer-popup .journal-prayer-day-logs {
+	margin: 0;
+	padding: var(--size-2-2) var(--size-4-2) 0;
+}
+
+.journal-prayer-popup.is-logs-only {
+	width: auto;
+	max-width: 100%;
+}
+
+.journal-prayer-popup.is-logs-only .journal-prayer-day-logs {
+	padding: var(--size-2-1) var(--size-4-2);
+}
+
 /* Navigation in a log file: centered, middle link fixed, dates hug it from both sides. */
 .journal-prayer-day-logs.is-log-nav {
 	display: grid;
@@ -2011,8 +2042,7 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 	visibility: hidden;
 }
 
-.journal-prayer-day-logs.is-log-nav > a,
-.journal-prayer-day-logs.is-log-nav > .is-disabled {
+.journal-prayer-day-logs.is-log-nav > a {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3em;
@@ -2026,10 +2056,6 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 .journal-prayer-day-logs.is-log-nav .journal-prayer-nav-icon {
 	display: inline-flex;
 	--icon-size: var(--icon-s);
-}
-
-.journal-prayer-day-logs.is-log-nav > .is-disabled {
-	color: var(--text-faint);
 }
 
 .journal-prayer-day-logs.is-log-nav .journal-prayer-date-name > span {

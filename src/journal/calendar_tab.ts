@@ -1,6 +1,6 @@
 /** Tab "Calendar" of the journal overview: year overview, large month grid and "On this day". */
 
-import { DropdownComponent, Platform, setIcon } from 'obsidian';
+import { DropdownComponent, Keymap, Platform, setIcon } from 'obsidian';
 import { t } from '../i18n';
 import { format_date } from '../shared/dates';
 import type { AnchorPopup } from '../views/anchor_popup';
@@ -20,6 +20,7 @@ import {
 import { type MonthContext, render_large_month, render_small_month } from './calendar_month';
 import type { JournalEntry } from './entry';
 import { type CardContext, open_entry, render_entry_card } from './entry_card';
+import { render_log_line } from './log_line';
 
 /** Calendar settings kept per device. */
 export interface CalendarState {
@@ -273,11 +274,26 @@ export class CalendarTab {
 			sections: this.ctx.sections,
 			day: this.state.mode === 'year' ? this.filter.day : null,
 			tap: (date) => void open_entry(this.ctx, date),
-			hold: (date, cell) => {
-				const entry = this.by_date.get(date);
-				if (entry) this.popup.show(cell, (el) => render_entry_card(el, entry, this.ctx));
-			},
+			hold: (date, cell) => this.show_day(date, cell),
 		};
+	}
+
+	/** Field below a day: card of its entry and links to its day logs; nothing if it has neither. */
+	private show_day(date: string, cell: HTMLElement): void {
+		const entry = this.by_date.get(date);
+		const logs = this.ctx.journal.day_logs(date);
+		if (!entry && logs.length === 0) return;
+		this.popup.show(cell, (el) => {
+			el.toggleClass('is-logs-only', !entry);
+			if (entry) render_entry_card(el, entry, this.ctx);
+			if (logs.length === 0) return;
+			const links = logs.map((log) => ({ text: log.label, path: log.path }));
+			// Like tapping a day: in a new tab (split with modifier).
+			render_log_line(el, links, (path, event) => {
+				this.popup.close();
+				void this.ctx.journal.open_path(path, this.ctx.app.workspace.getLeaf(Keymap.isModEvent(event) ? 'split' : 'tab'));
+			});
+		});
 	}
 
 	/** Large grid of a month, from the year overview. */

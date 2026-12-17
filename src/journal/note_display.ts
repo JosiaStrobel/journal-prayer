@@ -1,12 +1,13 @@
-import { type App, type Component, Keymap, MarkdownView, TFile, Vault, setIcon } from 'obsidian';
+import { type App, type Component, Keymap, MarkdownView, TFile, Vault } from 'obsidian';
 import { t } from '../i18n';
 import { NOTE_STYLES, type NoteStyle, type PluginSettings } from '../settings';
-import { format_date_as, render_short_date, short_date_no_year } from '../views/date_text';
+import { format_date_as, short_date_no_year } from '../views/date_text';
 import { journal_icon } from '../views/icons';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { adjacent_dates, journal_path } from './journal_path';
 import { JOURNAL_VIEW_TYPE } from './journal_view';
+import { fill_log_line, type LineLink, LOGS_CLASS } from './log_line';
 
 /** Class on the container of every markdown view showing a journal note (also for own CSS snippets). */
 const NOTE_CLASS = 'journal-prayer-note';
@@ -16,8 +17,6 @@ const STYLE_CLASS_PREFIX = 'journal-prayer-style-';
 const HIDE_PROPERTIES_CLASS = 'journal-prayer-hide-properties';
 /** Own title element, placed right after Obsidian's inline title. */
 const TITLE_CLASS = 'journal-prayer-title';
-/** Line with links to the linked day logs (or in a log file: to its neighbours and the journal note), after the own title. */
-const LOGS_CLASS = 'journal-prayer-day-logs';
 /** Class that hides Obsidian's inline title while the own title is shown. */
 const INLINE_HIDDEN_CLASS = 'journal-prayer-inline-title-hidden';
 
@@ -106,15 +105,19 @@ export class JournalNoteDisplay {
 			prev
 				? { text: short_date_no_year(prev), path: journal_path(file.log.folder, prev), aria: t('day_logs.prev'), arrow: 'prev' }
 				: { text: '', path: '', placeholder: true },
-			// Middle: weekday of this log with the journal icon; a link only if the journal note exists.
-			{
-				text: '',
-				weekday: file.date,
-				path: journal,
-				icon: journal_icon(),
-				aria: t('day_logs.journal'),
-				disabled: !exists(journal),
-			},
+			// Middle: weekday of this log with the journal icon; without a journal note faint, opens the day view.
+			exists(journal)
+				? { text: '', weekday: file.date, path: journal, icon: journal_icon(), aria: t('day_logs.journal') }
+				: {
+						text: '',
+						weekday: file.date,
+						path: journal,
+						icon: journal_icon(),
+						aria: t('day_logs.journal_empty'),
+						faint: true,
+						action: (event: MouseEvent) =>
+							void this.journal.open_day(file.date, this.app.workspace.getLeaf(Keymap.isModEvent(event))),
+					},
 			next
 				? { text: short_date_no_year(next), path: journal_path(file.log.folder, next), aria: t('day_logs.next'), arrow: 'next' }
 				: { text: '', path: '', placeholder: true },
@@ -134,23 +137,6 @@ export class JournalNoteDisplay {
 			if (leaf.view instanceof MarkdownView) fn(leaf.view);
 		}
 	}
-}
-
-/** One link of the line below the title. */
-interface LineLink {
-	text: string;
-	path: string;
-	aria?: string;
-	/** Arrow before (prev) or after (next) the text; on phones only the arrow is shown (CSS). */
-	arrow?: 'prev' | 'next';
-	/** Date whose full weekday is shown in place of the text, as wide as the widest weekday name. */
-	weekday?: string;
-	/** Icon before the text. */
-	icon?: string;
-	/** Shown faint and not clickable (keeps its place, e.g. a missing journal note). */
-	disabled?: boolean;
-	/** Invisible stand-in that only keeps the place of a missing link. */
-	placeholder?: boolean;
 }
 
 /** Put the class of `style` on `el` and remove the others; `default` has no class. */
@@ -219,40 +205,5 @@ function show_links(
 	if (!line) line = createDiv({ cls: LOGS_CLASS, attr: { 'aria-label': t('day_logs.aria') } });
 	place_after(own_sibling(inline, TITLE_CLASS) ?? inline, line);
 	line.toggleClass('is-log-nav', nav);
-	const key = links
-		.map((link) => [link.placeholder, link.disabled, link.arrow, link.icon, link.weekday, link.text, link.path].join('|'))
-		.join('\n');
-	if (line.dataset.links === key) return;
-	line.dataset.links = key;
-	line.empty();
-	for (const link of links) {
-		if (link.placeholder) {
-			line.createSpan({ cls: 'is-placeholder', text: link.text, attr: { 'aria-hidden': 'true' } });
-			continue;
-		}
-		if (link.disabled) {
-			const span = line.createSpan({ cls: 'is-disabled' });
-			if (link.icon) setIcon(span.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
-			render_text(span, link);
-			continue;
-		}
-		const a = line.createEl('a', { cls: 'internal-link', href: link.path });
-		if (link.icon) setIcon(a.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
-		if (link.arrow === 'prev') a.createSpan({ cls: 'journal-prayer-nav-arrow', text: '‹' });
-		if (link.arrow) a.createSpan({ cls: 'journal-prayer-nav-date', text: link.text });
-		else render_text(a, link);
-		if (link.arrow === 'next') a.createSpan({ cls: 'journal-prayer-nav-arrow', text: '›' });
-		if (link.aria) a.setAttr('aria-label', link.aria);
-		a.addEventListener('click', (event) => {
-			event.preventDefault();
-			open(link.path, event);
-		});
-	}
-}
-
-/** The text of a link, or its full weekday (fixed width, so the neighbours do not move). */
-function render_text(parent: HTMLElement, link: LineLink): void {
-	const span = parent.createSpan();
-	if (link.weekday) render_short_date(span, link.weekday, 'dddd');
-	else span.setText(link.text);
+	fill_log_line(line, links, open);
 }

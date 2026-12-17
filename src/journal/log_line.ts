@@ -1,0 +1,80 @@
+/** Line of links to the linked day logs (journal note, day view, calendar field) and the navigation line of log files. */
+
+import { setIcon } from 'obsidian';
+import { t } from '../i18n';
+import { render_short_date } from '../views/date_text';
+
+/** Class of the line (also for own CSS snippets). */
+export const LOGS_CLASS = 'journal-prayer-day-logs';
+
+/** One link of the line. */
+export interface LineLink {
+	text: string;
+	path: string;
+	aria?: string;
+	/** Arrow before (prev) or after (next) the text; on phones only the arrow is shown (CSS). */
+	arrow?: 'prev' | 'next';
+	/** Date whose full weekday is shown in place of the text, as wide as the widest weekday name. */
+	weekday?: string;
+	/** Icon before the text. */
+	icon?: string;
+	/** Shown faint, e.g. a missing journal note; still a link if it has an `action`. */
+	faint?: boolean;
+	/** Runs on click instead of opening `path` (e.g. the day view for a missing note). */
+	action?: (event: MouseEvent) => void;
+	/** Invisible stand-in that only keeps the place of a missing link. */
+	placeholder?: boolean;
+}
+
+/** Create a line with `links` at the end of `parent`. */
+export function render_log_line(
+	parent: HTMLElement,
+	links: readonly LineLink[],
+	open: (path: string, event: MouseEvent) => void,
+): HTMLElement {
+	const line = parent.createDiv({ cls: LOGS_CLASS, attr: { 'aria-label': t('day_logs.aria') } });
+	fill_log_line(line, links, open);
+	return line;
+}
+
+/** Fill `line` with `links`; redraws only if they changed. */
+export function fill_log_line(
+	line: HTMLElement,
+	links: readonly LineLink[],
+	open: (path: string, event: MouseEvent) => void,
+): void {
+	const key = links
+		.map((link) => [link.placeholder, link.faint, link.action !== undefined, link.arrow, link.icon, link.weekday, link.text, link.path].join('|'))
+		.join('\n');
+	if (line.dataset.links === key) return;
+	line.dataset.links = key;
+	line.empty();
+	for (const link of links) {
+		if (link.placeholder) {
+			line.createSpan({ cls: 'is-placeholder', text: link.text, attr: { 'aria-hidden': 'true' } });
+			continue;
+		}
+		const a = link.action
+			? line.createEl('a', { cls: 'is-action' })
+			: line.createEl('a', { cls: 'internal-link', href: link.path });
+		a.toggleClass('is-faint', link.faint === true);
+		if (link.icon) setIcon(a.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
+		if (link.arrow === 'prev') a.createSpan({ cls: 'journal-prayer-nav-arrow', text: '‹' });
+		if (link.arrow) a.createSpan({ cls: 'journal-prayer-nav-date', text: link.text });
+		else render_text(a, link);
+		if (link.arrow === 'next') a.createSpan({ cls: 'journal-prayer-nav-arrow', text: '›' });
+		if (link.aria) a.setAttr('aria-label', link.aria);
+		a.addEventListener('click', (event) => {
+			event.preventDefault();
+			if (link.action) link.action(event);
+			else open(link.path, event);
+		});
+	}
+}
+
+/** The text of a link, or its full weekday (fixed width, so the neighbours do not move). */
+function render_text(parent: HTMLElement, link: LineLink): void {
+	const span = parent.createSpan();
+	if (link.weekday) render_short_date(span, link.weekday, 'dddd');
+	else span.setText(link.text);
+}
