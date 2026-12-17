@@ -129,6 +129,7 @@ const de: Messages = {
 	'settings.day_logs.folder_placeholder': 'Ordner',
 	'settings.day_logs.new_label': 'Log',
 	'day_logs.aria': 'Logs dieses Tages',
+	'day_logs.calendar': 'Kalender',
 	'day_logs.journal': 'Tagebuch',
 	'day_logs.journal_empty': 'Tagebuch (noch kein Eintrag)',
 	'day_logs.prev': 'Vorheriges Log',

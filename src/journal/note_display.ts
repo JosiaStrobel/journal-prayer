@@ -6,7 +6,7 @@ import { journal_icon } from '../views/icons';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { adjacent_dates, journal_path } from './journal_path';
-import { JOURNAL_VIEW_TYPE } from './journal_view';
+import { JOURNAL_VIEW_TYPE, open_journal_view } from './journal_view';
 import { fill_log_line, type LineLink, LOGS_CLASS } from './log_line';
 
 /** Class on the container of every markdown view showing a journal note (also for own CSS snippets). */
@@ -105,19 +105,24 @@ export class JournalNoteDisplay {
 			prev
 				? { text: short_date_no_year(prev), path: journal_path(file.log.folder, prev), aria: t('day_logs.prev'), arrow: 'prev' }
 				: { text: '', path: '', placeholder: true },
-			// Middle: weekday of this log with the journal icon; without a journal note faint, opens the day view.
-			exists(journal)
-				? { text: '', weekday: file.date, path: journal, icon: journal_icon(), aria: t('day_logs.journal') }
-				: {
-						text: '',
-						weekday: file.date,
-						path: journal,
-						icon: journal_icon(),
-						aria: t('day_logs.journal_empty'),
-						faint: true,
-						action: (event: MouseEvent) =>
-							void this.journal.open_day(file.date, this.app.workspace.getLeaf(Keymap.isModEvent(event))),
-					},
+			// Middle: journal icon (calendar at this month) and full weekday (journal note, or the day
+			// view without one: then faint).
+			{
+				text: '',
+				weekday: file.date,
+				path: journal,
+				icon: journal_icon(),
+				icon_action: () => void open_journal_view(this.app, file.date),
+				icon_aria: t('day_logs.calendar'),
+				...(exists(journal)
+					? { aria: t('day_logs.journal') }
+					: {
+							aria: t('day_logs.journal_empty'),
+							faint: true,
+							action: (event: MouseEvent) =>
+								void this.journal.open_day(file.date, this.app.workspace.getLeaf(Keymap.isModEvent(event))),
+						}),
+			},
 			next
 				? { text: short_date_no_year(next), path: journal_path(file.log.folder, next), aria: t('day_logs.next'), arrow: 'next' }
 				: { text: '', path: '', placeholder: true },

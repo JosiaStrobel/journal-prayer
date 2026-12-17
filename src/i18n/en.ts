@@ -127,6 +127,7 @@ const en = {
 	'settings.day_logs.folder_placeholder': 'Folder',
 	'settings.day_logs.new_label': 'Log',
 	'day_logs.aria': 'Logs of this day',
+	'day_logs.calendar': 'Calendar',
 	'day_logs.journal': 'Journal',
 	'day_logs.journal_empty': 'Journal (no entry yet)',
 	'day_logs.prev': 'Previous log',

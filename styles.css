@@ -2048,6 +2048,22 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 	gap: 0.3em;
 }
 
+.journal-prayer-day-logs.is-log-nav > .journal-prayer-nav-pair {
+	display: inline-flex;
+	align-items: center;
+}
+
+.journal-prayer-day-logs.is-log-nav .journal-prayer-nav-pair > a {
+	display: inline-flex;
+	align-items: center;
+}
+
+/* Icon link (calendar) next to the weekday: larger tap area, padding instead of a gap. */
+.journal-prayer-day-logs .journal-prayer-nav-icon-link {
+	padding-inline: var(--size-4-1) 0.3em;
+	color: var(--text-muted);
+}
+
 .journal-prayer-day-logs.is-log-nav .journal-prayer-nav-arrow {
 	font-size: 1.4em;
 	line-height: 1;

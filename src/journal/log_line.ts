@@ -18,6 +18,10 @@ export interface LineLink {
 	weekday?: string;
 	/** Icon before the text. */
 	icon?: string;
+	/** Makes the icon a link of its own that runs this on click (the text keeps the link's target). */
+	icon_action?: (event: MouseEvent) => void;
+	/** Label of the icon link. */
+	icon_aria?: string;
 	/** Shown faint, e.g. a missing journal note; still a link if it has an `action`. */
 	faint?: boolean;
 	/** Runs on click instead of opening `path` (e.g. the day view for a missing note). */
@@ -44,7 +48,7 @@ export function fill_log_line(
 	open: (path: string, event: MouseEvent) => void,
 ): void {
 	const key = links
-		.map((link) => [link.placeholder, link.faint, link.action !== undefined, link.arrow, link.icon, link.weekday, link.text, link.path].join('|'))
+		.map((link) => [link.placeholder, link.faint, link.action !== undefined, link.icon_action !== undefined, link.arrow, link.icon, link.weekday, link.text, link.path].join('|'))
 		.join('\n');
 	if (line.dataset.links === key) return;
 	line.dataset.links = key;
@@ -54,11 +58,23 @@ export function fill_log_line(
 			line.createSpan({ cls: 'is-placeholder', text: link.text, attr: { 'aria-hidden': 'true' } });
 			continue;
 		}
+		// With its own icon link, icon and text share one slot of the line.
+		const parent = link.icon_action ? line.createSpan({ cls: 'journal-prayer-nav-pair' }) : line;
+		const icon_action = link.icon_action;
+		if (link.icon && icon_action) {
+			const icon = parent.createEl('a', { cls: 'is-action journal-prayer-nav-icon-link' });
+			setIcon(icon.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
+			if (link.icon_aria) icon.setAttr('aria-label', link.icon_aria);
+			icon.addEventListener('click', (event) => {
+				event.preventDefault();
+				icon_action(event);
+			});
+		}
 		const a = link.action
-			? line.createEl('a', { cls: 'is-action' })
-			: line.createEl('a', { cls: 'internal-link', href: link.path });
+			? parent.createEl('a', { cls: 'is-action' })
+			: parent.createEl('a', { cls: 'internal-link', href: link.path });
 		a.toggleClass('is-faint', link.faint === true);
-		if (link.icon) setIcon(a.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
+		if (link.icon && !icon_action) setIcon(a.createSpan({ cls: 'journal-prayer-nav-icon' }), link.icon);
 		if (link.arrow === 'prev') a.createSpan({ cls: 'journal-prayer-nav-arrow', text: '‹' });
 		if (link.arrow) a.createSpan({ cls: 'journal-prayer-nav-date', text: link.text });
 		else render_text(a, link);

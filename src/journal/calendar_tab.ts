@@ -296,6 +296,13 @@ export class CalendarTab {
 		});
 	}
 
+	/** Show the month of `date` at the next draw (month grid or year overview at that month), without filter. */
+	show_date(date: string): void {
+		this.month = month_of(date);
+		this.filter.year = this.filter.month = this.filter.day = null;
+		this.pending = true;
+	}
+
 	/** Large grid of a month, from the year overview. */
 	private open_month(month: MonthKey): void {
 		this.state.mode = 'month';

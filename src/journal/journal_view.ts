@@ -134,6 +134,15 @@ export class JournalView extends ItemView {
 		await super.setState(state, result);
 	}
 
+	/** Switch to the calendar at the month of `date`. */
+	show_calendar(date: string): void {
+		this.tab = 'calendar';
+		this.save_state();
+		this.calendar.show_date(date);
+		this.contentEl.scrollTop = 0;
+		this.render();
+	}
+
 	/** Read entries again (only changed notes) and redraw at the same place. */
 	async refresh(): Promise<void> {
 		await this.reload();
@@ -263,9 +272,10 @@ export class JournalView extends ItemView {
 	}
 }
 
-/** Open the journal overview in a tab, reusing an open one. */
-export async function open_journal_view(app: App): Promise<void> {
+/** Open the journal overview in a tab, reusing an open one; with `calendar_date` at that month of the calendar. */
+export async function open_journal_view(app: App, calendar_date?: string): Promise<void> {
 	const leaf = app.workspace.getLeavesOfType(JOURNAL_VIEW_TYPE)[0] ?? app.workspace.getLeaf('tab');
 	if (!(leaf.view instanceof JournalView)) await leaf.setViewState({ type: JOURNAL_VIEW_TYPE, active: true });
 	await app.workspace.revealLeaf(leaf);
+	if (calendar_date && leaf.view instanceof JournalView) leaf.view.show_calendar(calendar_date);
 }

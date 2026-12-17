@@ -92,8 +92,9 @@ regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
   Gruppe „Linked day logs“ (Liste mit Bezeichnung und Ordner).
 - Navigation in den Logs (entschieden 2026-12-17, Variante A): Jede Tagesdatei eines eingestellten
   Logs zeigt mittig unter dem Titel „‹ <Datum>“ (vorherige vorhandene Datei desselben Logs, Tage
-  ohne Log übersprungen), Tagebuch-Symbol mit ausgeschriebenem Wochentag des Logs (Link zur Tagebuch-Notiz; fehlt
-  sie, blass, öffnet die Tagesansicht; geändert 2026-12-17, vorher ohne Link) und „<Datum> ›“. Daten ohne Jahr, feste Plätze (verschieben sich nicht mit
+  ohne Log übersprungen), Tagebuch-Symbol mit ausgeschriebenem Wochentag des Logs (Symbol öffnet den Kalender der
+  Journal-Übersicht beim Monat des Logs, Wochentag die Tagebuch-Notiz; fehlt sie, blass, öffnet die
+  Tagesansicht; geändert 2026-12-17) und „<Datum> ›“. Daten ohne Jahr, feste Plätze (verschieben sich nicht mit
   der Länge der Daten), am Handy nur die Pfeile. Nur Anzeige, auch in der Reading view; bewusst
   keine Leiste bzw. schwebenden Knöpfe wie im Tagebuch (Logs sind kurz, weniger Aufwand).
 - Logs von Tagen ohne Tagebuch-Notiz (entschieden 2026-12-17, Varianten A und B): Die Tagesansicht
