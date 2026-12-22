@@ -106,6 +106,45 @@ regelt eine Allowlist des Skripts. Das Plugin kennt nur die Ordner.
   erzeugte Einträge würden Übersicht und Kalender füllen, und Git/`~/.claude` sind für das Plugin
   tabu (offline, mobil).
 
+### Events (abgestimmt 2026-12-22)
+
+Ein Event (Urlaub, Freizeit, Konferenz, Geburtstag …) fasst einen oder mehrere Tage zusammen und
+verknüpft automatisch die Tagebuch-Notizen dieser Tage. Abgestimmt 2026-12-22: Zeitraum mit
+optionalem Ende (ein Tag = Sonderfall), nur Tagebuch-Notizen (keine Day logs), Ablage in
+`Journal/events/`, Events dürfen sich überlappen.
+
+- **Event-Notiz:** eine Notiz je Event in `<journalFolder>/events/` (Einstellung `eventFolder`,
+  Standard `Journal/events`). Frontmatter `event-start: JJJJ-MM-TT`, optional `event-end` (fehlt es
+  oder ist es gleich/vor dem Start → eintägig). Name = `title`, sonst Dateiname. Der Text gehört dem
+  Nutzer (Rückblick, Fotos …). Notizen ohne gültiges `event-start` im Ordner werden ignoriert.
+  Der Ordner zählt nicht als Tagebuch (Dateinamen sind keine Daten, `journal_date` liefert `null`).
+- **Nur Anzeige, nichts wird geschrieben:** Links werden zur Laufzeit aus den Daten berechnet, so
+  wie bei den Linked day logs. Verschieben oder Verlängern eines Events passt sich automatisch an;
+  Tagebuch-Notizen bleiben unberührt. Nachteil: keine Backlinks oder Graph-Kanten (bei Bedarf
+  später als eigener Befehl).
+- **In der Tagebuch-Notiz:** Die Link-Zeile unter dem langen Titel zeigt je Event, das den Tag
+  enthält, Symbol und Namen, bei mehrtägigen Events mit „Tag 3/7“ (Link zur Event-Notiz). Mehrere
+  Events nebeneinander, vor den Day logs. Ebenso in der Tagesansicht (Tag ohne Eintrag).
+- **In der Event-Notiz**: unter dem Titel der Zeitraum und die Tagebuch-Einträge der Tage
+  als Karten wie in der Timeline (Vorschau, Tippen öffnet), Tage ohne Eintrag ausgelassen, Zahl der
+  Einträge. Nur Anzeige, auch in der Reading view.
+- **Anlegen**: Befehl `new-event` und Eintrag „New event …“ im „+“ der Journal-Übersicht;
+  Fenster (am Handy oben) mit Name, Von, Bis (optional, Standard leer); ruft man es aus einer
+  Tagebuch-Notiz auf, ist „Von“ deren Datum. Legt `<eventFolder>/<Name>.md` an und öffnet sie.
+  Ändern der Daten danach direkt im Frontmatter (Properties).
+- **Calendar**: Gedrückthalten auf einen Tag zeigt die Events im Feld unter dem Tag, zusammen mit
+  den Day logs. Markierung nach Länge (entschieden 2026-12-22, feste Grenze 31 Tage, keine
+  Einstellung):
+  - **Kurze Events** (≤ 31 Tage): farbiger Strich unter der Zahl an jedem Tag (mehrere Events:
+    mehrere Striche, höchstens 3).
+  - **Lange Events** (> 31 Tage), damit sie nicht wochenlang alles einfärben: nur Start- und Endtag
+    markiert (Variante B, dezenter als kurze Events), dazwischen nichts. Dazu im Monatsraster eine
+    Zeile über dem Raster (Variante C) mit den langen Events, die in dem Monat laufen, z. B.
+    „Semester · Tag 45–75/120“; Tippen öffnet die Event-Notiz. In der Jahresübersicht (kleine
+    Monate) nur die Markierung von Start und Ende.
+  - Kurze Events haben bei den höchstens 3 Strichen Vorrang.
+- **KI:** `format.md` beschreibt Ordner und Felder.
+
 ### Bedienung
 
 Bearbeitet wird die normale Notiz im Obsidian-Editor (entschieden 2026-12-03, statt eigener
@@ -802,6 +841,12 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       Abschnitt, Rückfall, Ausschnitt an der nahen Stelle (`Snippet.part`), verteilte Einträge als
       ähnliche; 23c Sprung: `entry_parts` (Zeilenbereiche), `src/journal/text_hit.ts` (Rohdatei →
       Zeile/Spalte) mit Tests, Öffnen aus Karte und Menü; 23d Test Desktop und Handy.
+24. Events (siehe „Events“, abgestimmt 2026-12-22).
+    - 24a reine Funktionen mit Tests (`src/journal/events.ts`: Frontmatter lesen, Events eines Tages,
+      Tage eines Events, „Tag n/m“), Einstellung `eventFolder`; 24b Event-Index (`metadataCache`,
+      entprellt); 24c Anzeige in Tagebuch-Notiz und Tagesansicht; 24d Einträge in der Event-Notiz;
+      24e Befehl `new-event` und „New event …“; 24f Calendar; 24g `format.md`, i18n; Test Desktop,
+      Tablet, Handy.
 
 ## Offen
 

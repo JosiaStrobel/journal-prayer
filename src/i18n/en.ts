@@ -109,6 +109,8 @@ const en = {
 	'settings.group.journal': 'Journal',
 	'settings.journal_folder.name': 'Journal folder',
 	'settings.journal_folder.desc': 'Notes are stored as <folder>/<year>/<date>.md.',
+	'settings.event_folder.name': 'Event folder',
+	'settings.event_folder.desc': 'Notes with event-start (and optional event-end) that group journal days.',
 	'settings.sections.heading': 'Sections',
 	'settings.sections.desc':
 		'Heading in the note and hint shown under an empty heading. Renaming does not change existing notes.',

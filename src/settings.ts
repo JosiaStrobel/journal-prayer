@@ -21,6 +21,8 @@ export interface PluginSettings {
 	schemaVersion: number;
 	/** Root folder of the journal notes (`<folder>/<year>/<date>.md`). */
 	journalFolder: string;
+	/** Folder of the event notes (`event-start`, optional `event-end`). */
+	eventFolder: string;
 	/** Journal sections in note order. */
 	sections: SectionDef[];
 	/** Folder of the prayer notes. */
@@ -70,6 +72,7 @@ export const DEFAULT_SECTIONS: readonly Readonly<SectionDef>[] = [
 export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	schemaVersion: SETTINGS_SCHEMA_VERSION,
 	journalFolder: 'Journal',
+	eventFolder: 'Journal/events',
 	sections: DEFAULT_SECTIONS.map((s) => ({ ...s })),
 	prayerFolder: 'prayer',
 	prayerLists: ['Familie', 'Freunde', 'Gemeinde', 'Mission'],
@@ -160,6 +163,9 @@ export function parse_settings(raw: unknown): PluginSettings {
 	// v2: `prayerCycle` (default cycle) dropped; notes without `prayer-cycle` take part in rounds.
 	if (typeof raw.journalFolder === 'string' && clean_folder(raw.journalFolder) !== '') {
 		settings.journalFolder = clean_folder(raw.journalFolder);
+	}
+	if (typeof raw.eventFolder === 'string' && clean_folder(raw.eventFolder) !== '') {
+		settings.eventFolder = clean_folder(raw.eventFolder);
 	}
 	if (raw.sections !== undefined) settings.sections = parse_sections(raw.sections);
 	if (typeof raw.prayerFolder === 'string' && clean_folder(raw.prayerFolder) !== '') {

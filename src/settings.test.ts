@@ -12,6 +12,12 @@ describe('parse_settings', () => {
 		expect(parse_settings({ journalFolder: 3 }).journalFolder).toBe('Journal');
 	});
 
+	it('cleans the event folder and rejects empty ones', () => {
+		expect(parse_settings({ eventFolder: ' /Tagebuch/Events/ ' }).eventFolder).toBe('Tagebuch/Events');
+		expect(parse_settings({ eventFolder: '' }).eventFolder).toBe('Journal/events');
+		expect(parse_settings({ eventFolder: null }).eventFolder).toBe('Journal/events');
+	});
+
 	it('validates the AI settings', () => {
 		expect(parse_settings({ aiFolder: ' /ki/ ', aiFormatFile: true })).toMatchObject({ aiFolder: 'ki', aiFormatFile: true });
 		expect(parse_settings({ aiFolder: ' ', aiFormatFile: 'yes' })).toMatchObject({ aiFolder: '.ai-context', aiFormatFile: false });

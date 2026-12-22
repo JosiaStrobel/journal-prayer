@@ -46,6 +46,16 @@ export class SettingsTab extends PluginSettingTab {
 						},
 					},
 					{
+						name: t('settings.event_folder.name'),
+						desc: t('settings.event_folder.desc'),
+						control: {
+							type: 'folder',
+							key: 'eventFolder',
+							defaultValue: DEFAULT_SETTINGS.eventFolder,
+							placeholder: DEFAULT_SETTINGS.eventFolder,
+						},
+					},
+					{
 						name: t('settings.title_format.name'),
 						render: (setting: Setting) => this.render_moment_format(setting, 'titleFormat', t('settings.title_format.desc')),
 					},

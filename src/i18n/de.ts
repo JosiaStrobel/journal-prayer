@@ -111,6 +111,8 @@ const de: Messages = {
 	'settings.group.journal': 'Tagebuch',
 	'settings.journal_folder.name': 'Tagebuch-Ordner',
 	'settings.journal_folder.desc': 'Notizen liegen unter <Ordner>/<Jahr>/<Datum>.md.',
+	'settings.event_folder.name': 'Event-Ordner',
+	'settings.event_folder.desc': 'Notizen mit event-start (und optional event-end), die Tagebuch-Tage zusammenfassen.',
 	'settings.sections.heading': 'Abschnitte',
 	'settings.sections.desc':
 		'Überschrift in der Notiz und Hinweis unter einer leeren Überschrift. Umbenennen ändert vorhandene Notizen nicht.',
