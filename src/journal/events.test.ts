@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affects_event_folder, collect_events, event_day, event_days, event_length, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
+import { affects_event_folder, collect_events, dated_in_event, event_day, event_days, event_length, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
 
 const P = 'Journal/events/Freizeit.md';
 
@@ -164,5 +164,13 @@ describe('affects_event_folder', () => {
 		expect(affects_event_folder('Journal/events', 'Journal/2026/2026-07-14.md')).toBe(false);
 		expect(affects_event_folder('Journal/events', 'Journal/events-old')).toBe(false);
 		expect(affects_event_folder('', 'a.md')).toBe(false);
+	});
+});
+
+describe('dated_in_event', () => {
+	it('keeps items inside the event, oldest first', () => {
+		const items = [{ date: '2027-01-04' }, { date: '2027-01-03' }, { date: '2026-12-27' }, { date: '2026-12-28' }, { date: '2026-12-31' }];
+		expect(dated_in_event(items, WEEK).map((i) => i.date)).toEqual(['2026-12-28', '2026-12-31', '2027-01-03']);
+		expect(dated_in_event([], WEEK)).toEqual([]);
 	});
 });

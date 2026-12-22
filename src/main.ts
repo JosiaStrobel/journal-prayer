@@ -28,7 +28,7 @@ export default class MainPlugin extends Plugin {
 	journal = new Journal(this.app, () => this.settings);
 	readonly journal_index = new JournalIndex(this.app, this.journal);
 	readonly event_index = new EventIndex(this.app, () => this.settings);
-	readonly note_display = new JournalNoteDisplay(this.app, this.journal, this.event_index, () => this.settings);
+	readonly note_display = new JournalNoteDisplay(this.app, this.journal, this.event_index, this.journal_index, () => this.settings);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 	requests = new RequestActions(this.app, this.journal);
 	readonly ai_format = new FormatWriter(this.app, () => this.settings);

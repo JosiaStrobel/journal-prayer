@@ -5,7 +5,10 @@ import { format_date_as, short_date_no_year } from '../views/date_text';
 import { journal_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
+import { EVENT_ENTRIES_CLASS, fill_event_entries } from './event_entries';
 import type { EventIndex } from './event_index';
+import { dated_in_event, type JournalEvent } from './events';
+import type { JournalIndex } from './journal_index';
 import { event_line_links } from './event_line';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { add_journal_link_items } from './journal_link';
@@ -28,14 +31,16 @@ const INLINE_HIDDEN_CLASS = 'journal-prayer-inline-title-hidden';
  * Display of journal notes in markdown views: marks their containers with CSS classes, so
  * styles.css can apply the chosen note style and hide the properties in Live Preview and Reading view (Source mode keeps the YAML),
  * shows a long date title in place of the inline title (file name unchanged) and below it links to
- * the events and linked day logs of that date. Day files of a linked log get a line to the previous and next
- * file of that log and to the journal note of the day.
+ * the events and linked day logs of that date. Day files of a linked log get a line to the previous
+ * and next file of that log and to the journal note of the day. Event notes show the journal
+ * entries of their days below title and properties.
  */
 export class JournalNoteDisplay {
 	constructor(
 		private readonly app: App,
 		private readonly journal: Journal,
 		private readonly events: EventIndex,
+		private readonly index: JournalIndex,
 		private readonly settings: () => PluginSettings,
 	) {}
 
@@ -55,12 +60,14 @@ export class JournalNoteDisplay {
 		});
 		this.app.workspace.onLayoutReady(update);
 		component.register(this.events.on_change(update));
+		component.register(this.index.on_change(update));
 		component.register(() =>
 			this.each_view((view) => {
 				view.containerEl.removeClass(NOTE_CLASS, HIDE_PROPERTIES_CLASS, ...style_classes());
 				for (const inline of inline_titles(view)) {
 					show_title(inline, null, () => undefined);
 					show_links(inline, [], () => undefined);
+					own_sibling(inline, EVENT_ENTRIES_CLASS)?.remove();
 				}
 			}),
 		);
@@ -96,8 +103,35 @@ export class JournalNoteDisplay {
 				show_title(inline, title, (at) => this.title_menu(view, at));
 				show_links(inline, links, open, log !== null && !date);
 			}
+			const event = !date && !log && view.file ? (this.events.all().find((e) => e.path === view.file?.path) ?? null) : null;
+			this.show_event(view, event);
 		});
 		for (const el of this.journal_view_containers()) set_style(el, settings.journalNoteStyle);
+	}
+
+	/** Show the entries of `event` below the title (and properties) of each mode; null removes them. */
+	private show_event(view: MarkdownView, event: JournalEvent | null): void {
+		for (const inline of inline_titles(view)) {
+			let box = own_sibling(inline, EVENT_ENTRIES_CLASS);
+			if (!event) {
+				box?.remove();
+				continue;
+			}
+			if (!box) box = createDiv({ cls: EVENT_ENTRIES_CLASS });
+			place_after(properties_after(inline) ?? inline, box);
+		}
+		if (event) void this.fill_event(view, event);
+	}
+
+	/** Fill the entry boxes of an event note once the journal index is read. */
+	private async fill_event(view: MarkdownView, event: JournalEvent): Promise<void> {
+		const entries = dated_in_event(await this.index.entries(), event);
+		if (view.file?.path !== event.path) return;
+		const ctx = { app: this.app, journal: this.journal, sections: this.settings().sections };
+		for (const inline of inline_titles(view)) {
+			const box = own_sibling(inline, EVENT_ENTRIES_CLASS);
+			if (box) fill_event_entries(box, event, entries, ctx);
+		}
 	}
 
 	/** Menu on the own title (right click, hold): copy a link to the journal note shown in `view`. */
@@ -191,6 +225,14 @@ function own_sibling(inline: HTMLElement, cls: string): HTMLElement | null {
 	);
 	for (const el of extra) el.remove();
 	return first ?? null;
+}
+
+/** Obsidian's properties block next to the inline title, if shown there (internal DOM). */
+function properties_after(inline: HTMLElement): HTMLElement | null {
+	const parent = inline.parentElement;
+	if (!parent) return null;
+	const el = Array.from(parent.children).find((child) => child.hasClass('metadata-container'));
+	return el?.instanceOf(HTMLElement) ? el : null;
 }
 
 /** Make sure `el` comes right after `before`. */

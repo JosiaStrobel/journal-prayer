@@ -2056,6 +2056,31 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 	color: var(--text-muted);
 }
 
+/* Journal entries of an event, in its note below title and properties */
+.journal-prayer-event-entries {
+	margin-bottom: var(--size-4-6);
+	font-size: var(--font-ui-medium);
+}
+
+.journal-prayer-event-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-1) var(--size-4-4);
+	margin-bottom: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.journal-prayer-event-period {
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+}
+
+.journal-prayer-event-empty {
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+}
+
 /* Links that run an action (e.g. the day view for a missing journal note) have no href. */
 .journal-prayer-day-logs a.is-action {
 	cursor: var(--cursor-link);

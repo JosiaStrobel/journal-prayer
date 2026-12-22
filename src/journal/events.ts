@@ -87,6 +87,11 @@ export function events_on<T extends JournalEvent>(events: readonly T[], date: st
 		.sort((a, b) => compare(a.start, b.start) || compare(a.name, b.name) || compare(a.path, b.path));
 }
 
+/** Items (e.g. journal entries) dated inside `event`, ascending by date: the story from its first day. */
+export function dated_in_event<T extends { date: string }>(items: readonly T[], event: Readonly<JournalEvent>): T[] {
+	return items.filter((item) => item.date >= event.start && item.date <= event.end).sort((a, b) => compare(a.date, b.date));
+}
+
 /** Events of the notes in `folder` among `paths`, sorted by start, name and path; others are ignored. */
 export function collect_events(
 	folder: string,
