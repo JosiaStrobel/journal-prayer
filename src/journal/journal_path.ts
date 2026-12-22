@@ -32,3 +32,10 @@ export function adjacent_dates(dates: readonly string[], date: string): { prev: 
 	const next_index = dates[lo] === date ? lo + 1 : lo;
 	return { prev: dates[lo - 1] ?? null, next: dates[next_index] ?? null };
 }
+
+/** Wiki link to `path` without `.md`, shown as `text` (characters that would break the link removed). */
+export function journal_wikilink(path: string, text: string): string {
+	const target = path.replace(/\.md$/i, '');
+	const shown = text.replace(/[[\]|]/g, '').trim();
+	return shown === '' ? `[[${target}]]` : `[[${target}|${shown}]]`;
+}

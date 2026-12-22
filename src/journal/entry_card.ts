@@ -8,6 +8,7 @@ import { item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { type AttachmentKind, attachment_kinds, entry_preview, type JournalEntry, section_ids } from './entry';
 import type { Journal } from './journal';
+import { add_journal_link_items } from './journal_link';
 import { open_entry_hit } from './open_hit';
 import type { Snippet } from './journal_search';
 import { render_short_date } from '../views/date_text';
@@ -110,7 +111,7 @@ export async function open_entry(ctx: CardContext, date: string, split = false, 
 	else await ctx.journal.open_day(date, leaf);
 }
 
-/** Menu of an entry: open, open to the right (not on phones), copy link; opening goes to the hit. */
+/** Menu of an entry: open, open to the right (not on phones), copy links; opening goes to the hit. */
 function show_entry_menu(ctx: CardContext, date: string, at: PressPoint, snippet: Snippet | null): void {
 	const menu = new Menu();
 	menu.addItem((item) => {
@@ -123,16 +124,7 @@ function show_entry_menu(ctx: CardContext, date: string, at: PressPoint, snippet
 			item_color(item, 'purple');
 		});
 	}
-	menu.addItem((item) => {
-		item.setTitle(t('journal.view.copy_link')).setIcon('link').onClick(() => void copy_link(ctx, date));
-		item_color(item, 'orange');
-	});
-	menu.showAtPosition(at);
-}
-
-/** Copy a link to the entry of a date. */
-async function copy_link(ctx: CardContext, date: string): Promise<void> {
 	const file = ctx.app.vault.getFileByPath(ctx.journal.path_of(date));
-	if (!file) return;
-	await navigator.clipboard.writeText(ctx.app.fileManager.generateMarkdownLink(file, ''));
+	if (file) add_journal_link_items(menu, ctx.journal, file, date, true);
+	menu.showAtPosition(at);
 }

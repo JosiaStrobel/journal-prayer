@@ -289,6 +289,8 @@ const de: Messages = {
 	'journal.view.open': 'Notiz öffnen',
 	'journal.view.open_right': 'Rechts daneben öffnen',
 	'journal.view.copy_link': 'Link kopieren',
+	'journal.view.copy_link_long': 'Link mit langem Titel kopieren',
+	'command.copy_journal_link_long': 'Link zum aktuellen Tagebucheintrag mit langem Titel kopieren',
 	'journal.view.attachment_image': 'Bild',
 	'journal.view.attachment_audio': 'Audio',
 	'journal.view.attachment_video': 'Video',
@@ -340,6 +342,12 @@ const de: Messages = {
 	'notice.open_audio_failed': 'Audiodatei konnte nicht geöffnet werden.',
 	'prayer.share.copy_audio_name': 'Audio-Dateinamen kopieren',
 	'notice.name_copied': 'Dateiname kopiert.',
+	'notice.note_name_copied': 'Name kopiert.',
+	'notice.link_copied': 'Link kopiert.',
+	'prayer.view.copy_name': 'Namen kopieren',
+	'prayer.view.copy_link': 'Link kopieren',
+	'command.copy_note_name': 'Namen der aktuellen Notiz kopieren',
+	'command.copy_note_link': 'Link zur aktuellen Notiz kopieren',
 };
 
 export default de;

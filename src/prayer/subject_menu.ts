@@ -1,6 +1,7 @@
 import { type App, Menu, Notice } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
+import { copy_note_link, copy_note_name } from '../shared/clipboard';
 import { ConfirmModal } from '../views/confirm_modal';
 import { first_icon } from '../views/icons';
 import { item_color } from '../views/menu_tooltips';
@@ -72,6 +73,18 @@ export class SubjectMenu {
 				.setTitle(t('prayer.view.open_note'))
 				.setIcon('file-text')
 				.onClick(() => void this.app.workspace.getLeaf('tab').openFile(subject.file)),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.copy_name'))
+				.setIcon('copy')
+				.onClick(() => void copy_note_name(this.app, subject.file)),
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t('prayer.view.copy_link'))
+				.setIcon('link')
+				.onClick(() => void copy_note_link(this.app, subject.file)),
 		);
 		menu.addSeparator();
 		menu.addItem((item) => {

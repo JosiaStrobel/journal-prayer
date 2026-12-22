@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { add_days, adjacent_dates, format_date, is_date, journal_date, journal_path } from './journal_path';
+import { add_days, adjacent_dates, format_date, is_date, journal_date, journal_path, journal_wikilink } from './journal_path';
 
 describe('dates', () => {
 	it('formats the local date', () => {
@@ -48,5 +48,22 @@ describe('adjacent_dates', () => {
 		expect(adjacent_dates(dates, '2026-01-02')).toEqual({ prev: null, next: '2026-01-05' });
 		expect(adjacent_dates(dates, '2026-03-01')).toEqual({ prev: '2026-02-01', next: null });
 		expect(adjacent_dates([], '2026-01-01')).toEqual({ prev: null, next: null });
+	});
+});
+
+describe('journal_wikilink', () => {
+	it('keeps the path and shows the text', () => {
+		expect(journal_wikilink('Journal/2026/2026-12-13.md', '2026-12-13')).toBe('[[Journal/2026/2026-12-13|2026-12-13]]');
+	});
+	it('shows a long title', () => {
+		expect(journal_wikilink('Journal/2026/2026-12-13.md', 'Sonntag, 13. Dezember 2026')).toBe(
+			'[[Journal/2026/2026-12-13|Sonntag, 13. Dezember 2026]]',
+		);
+	});
+	it('removes characters that break the link', () => {
+		expect(journal_wikilink('J/2026-12-13.md', 'a|b [c]')).toBe('[[J/2026-12-13|ab c]]');
+	});
+	it('drops an empty text', () => {
+		expect(journal_wikilink('J/2026-12-13.md', ' | ')).toBe('[[J/2026-12-13]]');
 	});
 });

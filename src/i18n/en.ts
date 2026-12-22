@@ -287,6 +287,8 @@ const en = {
 	'journal.view.open': 'Open note',
 	'journal.view.open_right': 'Open to the right',
 	'journal.view.copy_link': 'Copy link',
+	'journal.view.copy_link_long': 'Copy link with long title',
+	'command.copy_journal_link_long': 'Copy link to current journal entry with long title',
 	'journal.view.attachment_image': 'Image',
 	'journal.view.attachment_audio': 'Audio',
 	'journal.view.attachment_video': 'Video',
@@ -338,6 +340,12 @@ const en = {
 	'notice.open_audio_failed': 'Could not open the audio file.',
 	'prayer.share.copy_audio_name': 'Copy audio file name',
 	'notice.name_copied': 'File name copied.',
+	'notice.note_name_copied': 'Name copied.',
+	'notice.link_copied': 'Link copied.',
+	'prayer.view.copy_name': 'Copy name',
+	'prayer.view.copy_link': 'Copy link',
+	'command.copy_note_name': 'Copy name of current note',
+	'command.copy_note_link': 'Copy link to current note',
 } as const;
 
 export type MessageKey = keyof typeof en;

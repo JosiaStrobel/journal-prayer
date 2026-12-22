@@ -6,7 +6,7 @@ import { bible_reading_lines } from './bible_reading';
 import { day_passages, day_reading_notes } from './bible_sources';
 import { day_log_links, type DayLogLink, in_day_log_folder } from './day_logs';
 import { adjacent_dates, journal_date, journal_path } from './journal_path';
-import { short_date } from '../views/date_text';
+import { format_date_as, short_date } from '../views/date_text';
 import {
 	append_to_section,
 	apply_insert,
@@ -80,6 +80,11 @@ export class Journal {
 	/** Date of a journal note path, or null for other files. */
 	date_of(path: string): string | null {
 		return journal_date(this.settings().journalFolder, path);
+	}
+
+	/** Long title of a date (setting `titleFormat`), as shown above the journal note. */
+	long_title(date: string): string {
+		return format_date_as(date, this.settings().titleFormat);
 	}
 
 	/** Links to the existing log files of a date (linked day logs), in settings order. */

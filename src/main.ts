@@ -5,6 +5,7 @@ import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
+import { copy_journal_link } from './journal/journal_link';
 import { choose_day, open_today } from './journal/new_entry';
 import { JournalNoteDisplay } from './journal/note_display';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
@@ -18,6 +19,7 @@ import { set_prayer_title } from './prayer/note_suggest';
 import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
+import { copy_note_link, copy_note_name } from './shared/clipboard';
 
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
 export default class MainPlugin extends Plugin {
@@ -76,6 +78,26 @@ export default class MainPlugin extends Plugin {
 			},
 		});
 		this.addCommand({
+			id: 'copy-note-name',
+			name: t('command.copy_note_name'),
+			checkCallback: (checking) => this.with_active_note(checking, (file) => void copy_note_name(this.app, file)),
+		});
+		this.addCommand({
+			id: 'copy-note-link',
+			name: t('command.copy_note_link'),
+			checkCallback: (checking) => this.with_active_note(checking, (file) => void this.copy_link(file, false)),
+		});
+		this.addCommand({
+			id: 'copy-journal-link-long',
+			name: t('command.copy_journal_link_long'),
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || !this.journal.is_journal(file.path)) return false;
+				if (!checking) void this.copy_link(file, true);
+				return true;
+			},
+		});
+		this.addCommand({
 			id: 'write-ai-format-file',
 			name: t('command.write_ai_format_file'),
 			callback: () => void this.write_ai_format(),
@@ -100,6 +122,21 @@ export default class MainPlugin extends Plugin {
 
 	onunload(): void {
 		this.journal.schedule_clean_up.cancel();
+	}
+
+	/** Copy a link to a note; journal notes with full path and the date (or `long` title) as text. */
+	private async copy_link(file: TFile, long: boolean): Promise<void> {
+		const date = this.journal.date_of(file.path);
+		if (date) await copy_journal_link(this.journal, file, date, long);
+		else await copy_note_link(this.app, file);
+	}
+
+	/** Command check: run `action` on the active Markdown note; false if there is none. */
+	private with_active_note(checking: boolean, action: (file: TFile) => void): boolean {
+		const file = this.app.workspace.getActiveFile();
+		if (!file || file.extension !== 'md') return false;
+		if (!checking) action(file);
+		return true;
 	}
 
 	/** Command: write the AI format file now and report the path. */

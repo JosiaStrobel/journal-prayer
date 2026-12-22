@@ -133,6 +133,12 @@
 	cursor: default;
 }
 
+/* Holding the title opens its menu: no text selection or callout on touch devices */
+.is-mobile .journal-prayer-title {
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
 /* Section buttons above journal notes and in the day view */
 .journal-prayer-bar {
 	display: flex;

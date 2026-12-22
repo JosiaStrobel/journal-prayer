@@ -143,6 +143,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [ ] 23d Test am Handy: Sprung (Auswahl sichtbar, keine Tastatur), Hinweis antippen, Pfeil unter dem Schalter
 - [x] Doppelte Titel nach häufigem Notizwechsel: eigener Titel wird jetzt unter allen Geschwistern gesucht, Überzählige entfernt, direkt hinter den Inline title gesetzt (`own_sibling`/`place_after` in `note_display.ts`) – Desktop, Tablet und Handy getestet
 - [x] „+“ statt Pfeil, wenn es keinen nächsten Eintrag gibt (`BarNav.create`, `open_today` in `new_entry.ts`, `src/views/choice_modal.ts`) und Nachtregel vor 4:00 (`src/journal/night.ts` mit Tests) – ohne Test in Obsidian committet, Nacht-Dialog ungetestet
+- [x] Verlinken: „Copy name“/„Copy link“ im Kartenmenü, Befehle „Copy name of current note“/„Copy link to current note“ (`src/shared/clipboard.ts`, `copy_text` dorthin verschoben; „Copy link“ der Journal-Karten meldet jetzt „Link copied.“), Menü am langen Titel der Tagebuch-Notiz (`title_menu` in `note_display.ts`); Tagebuch-Links mit Pfad und Datum bzw. langem Titel als Anzeigetext (`journal_wikilink`, `src/journal/journal_link.ts`), Befehl `copy-journal-link-long` – Desktop und Handy getestet
 
 ## Notizen zur Sitzung
 

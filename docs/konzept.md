@@ -333,6 +333,16 @@ rot) mit Rückfrage (Name, Zahl der Anliegen) verschiebt die Notiz per `fileMana
 Papierkorb nach Obsidians Einstellung „Deleted files“. Links (Tagebuch, Protokoll, `children`) bleiben
 unverändert; tote Links aufzuräumen ist nicht Aufgabe des Plugins.
 
+**Verlinken (abgestimmt 2026-12-22):** Kartenmenü „Copy name“ (`title`, z. B. für `@@` in MOC Tree) und
+„Copy link“ (`generateMarkdownLink` ohne Quellnotiz, also nach Obsidians Link-Einstellungen). Befehle
+`copy-note-name` / `copy-note-link` für die aktive Notiz (`title`, sonst Dateiname), vor allem für
+Tagebuch-Einträge: `Journal/` ist in MOC Tree nur angezeigt, `@@` findet sie nicht, daher der Link.
+Rechtsklick bzw. Gedrückthalten auf den langen Titel einer Tagebuch-Notiz öffnet ein Menü mit „Copy link“
+und „Copy link with long title“ (am Handy ohne Textauswahl am Titel), ebenso die Journal-Karten.
+Links zu Tagebuch-Notizen immer mit vollem Pfad (Dateinamen wie `2026-12-13` gibt es auch in `devlog/`,
+`worklog/`) und kurzem Anzeigetext: `[[Journal/2026/2026-12-13|2026-12-13]]`, wahlweise mit langem Titel
+(`titleFormat`): `[[Journal/2026/2026-12-13|Sonntag, 13. Dezember 2026]]`; Befehl `copy-journal-link-long`.
+
 Aus der Gebetsübersicht angelegte Gebets-Notizen („More“, Listen-Menü) werden nicht geöffnet (die Übersicht bleibt); über Befehl und Dateimenü weiterhin schon.
 | Delete list … | nur aus den Einstellungen (auch `pausedLists`); mit Notizen vorher Rückfrage, die Notizen bleiben unverändert (erscheinen als nicht eingestellte Liste alphabetisch dahinter); nur für eingestellte Listen |
 

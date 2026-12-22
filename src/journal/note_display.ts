@@ -1,10 +1,12 @@
-import { type App, type Component, Keymap, MarkdownView, TFile, Vault } from 'obsidian';
+import { type App, type Component, Keymap, MarkdownView, Menu, TFile, Vault } from 'obsidian';
 import { t } from '../i18n';
 import { NOTE_STYLES, type NoteStyle, type PluginSettings } from '../settings';
 import { format_date_as, short_date_no_year } from '../views/date_text';
 import { journal_icon } from '../views/icons';
+import { on_press, type PressPoint } from '../views/press';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
+import { add_journal_link_items } from './journal_link';
 import { adjacent_dates, journal_path } from './journal_path';
 import { JOURNAL_VIEW_TYPE, open_journal_view } from './journal_view';
 import { fill_log_line, type LineLink, LOGS_CLASS } from './log_line';
@@ -53,7 +55,7 @@ export class JournalNoteDisplay {
 			this.each_view((view) => {
 				view.containerEl.removeClass(NOTE_CLASS, HIDE_PROPERTIES_CLASS, ...style_classes());
 				for (const inline of inline_titles(view)) {
-					show_title(inline, null);
+					show_title(inline, null, () => undefined);
 					show_links(inline, [], () => undefined);
 				}
 			}),
@@ -84,11 +86,21 @@ export class JournalNoteDisplay {
 			const open = (path: string, event: MouseEvent): void =>
 				void this.app.workspace.openLinkText(path, source, Keymap.isModEvent(event));
 			for (const inline of inline_titles(view)) {
-				show_title(inline, title);
+				show_title(inline, title, (at) => this.title_menu(view, at));
 				show_links(inline, links, open, log !== null && !date);
 			}
 		});
 		for (const el of this.journal_view_containers()) set_style(el, settings.journalNoteStyle);
+	}
+
+	/** Menu on the own title (right click, hold): copy a link to the journal note shown in `view`. */
+	private title_menu(view: MarkdownView, at: PressPoint): void {
+		const file = view.file;
+		const date = file ? this.journal.date_of(file.path) : null;
+		if (!file || !date) return;
+		const menu = new Menu();
+		add_journal_link_items(menu, this.journal, file, date);
+		menu.showAtPosition(at);
 	}
 
 	/** Links of a log's day file: previous file of the log, journal note of the day, next file. */
@@ -182,15 +194,19 @@ function place_after(before: HTMLElement, el: HTMLElement): void {
 /**
  * Show `title` instead of an inline title, or restore the inline title for null. The own element
  * also carries `inline-title`, so it looks the same and hides with Obsidian's "Show inline title".
+ * Right click or hold on it runs `menu` (bound once, when the element is created for its view).
  */
-function show_title(inline: HTMLElement, title: string | null): void {
+function show_title(inline: HTMLElement, title: string | null, menu: (at: PressPoint) => void): void {
 	let own = own_sibling(inline, TITLE_CLASS);
 	inline.toggleClass(INLINE_HIDDEN_CLASS, title !== null);
 	if (title === null) {
 		own?.remove();
 		return;
 	}
-	if (!own) own = createDiv({ cls: ['inline-title', TITLE_CLASS] });
+	if (!own) {
+		own = createDiv({ cls: ['inline-title', TITLE_CLASS] });
+		on_press(own, () => undefined, menu);
+	}
 	place_after(inline, own);
 	if (own.getText() !== title) own.setText(title);
 }

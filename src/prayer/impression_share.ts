@@ -1,7 +1,8 @@
 /** Menu items to send an impression to someone (system share, WhatsApp, clipboard) and its audio. */
 
 import { type App, type Menu, Notice, Platform, type TFile } from 'obsidian';
-import { type MessageKey, t } from '../i18n';
+import { t } from '../i18n';
+import { copy_text } from '../shared/clipboard';
 import { add_menu_item } from '../views/menu_tooltips';
 import type { Impression } from './impressions';
 import { audio_mime, audio_targets, share_text } from './impression_text';
@@ -124,16 +125,5 @@ async function share_audio(app: App, audio: TFile, mime: string): Promise<void> 
 		if (error instanceof DOMException && error.name === 'AbortError') return;
 		console.error('journal-prayer: sharing audio failed', error);
 		new Notice(t('notice.share_failed'));
-	}
-}
-
-/** Copy a text to the clipboard and confirm with the notice `done`. */
-async function copy_text(text: string, done: MessageKey = 'notice.text_copied'): Promise<void> {
-	try {
-		await navigator.clipboard.writeText(text);
-		new Notice(t(done));
-	} catch (error) {
-		console.error('journal-prayer: copying failed', error);
-		new Notice(t('notice.copy_failed'));
 	}
 }
