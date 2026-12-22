@@ -7,6 +7,7 @@ import { on_press } from '../views/press';
 import { type MonthKey, month_weeks } from './calendar';
 import { type JournalEntry, section_ids } from './entry';
 import { section_icon } from '../views/icons';
+import type { DayMarks, EventColor } from './events';
 
 /** Section whose days get a dot. */
 const DOT_SECTION = 'dream';
@@ -20,8 +21,12 @@ export interface MonthContext {
 	day: number | null;
 	/** Tap on a day that has an entry or is not in the future. */
 	tap(date: string): void;
-	/** Hold or right click on a day that has an entry or is not in the future. */
+	/** Hold or right click on any day (also future ones, e.g. to plan an event). */
 	hold(date: string, cell: HTMLElement): void;
+	/** Event marks of a day. */
+	marks(date: string): DayMarks;
+	/** Color of an event's bar, by its path. */
+	color(path: string): EventColor;
 }
 
 /** Small month with its name (tap = large month grid) and marked days. */
@@ -53,7 +58,7 @@ function render_grid(el: HTMLElement, month: MonthKey, ctx: MonthContext, large:
 		},
 		(at) => {
 			const cell = day_at(grid, at.x, at.y);
-			if (cell?.hasClass('is-open')) ctx.hold(cell.dataset.date ?? '', cell);
+			if (cell) ctx.hold(cell.dataset.date ?? '', cell);
 		},
 	);
 }
@@ -69,11 +74,28 @@ function render_day(grid: HTMLElement, date: string, ctx: MonthContext, large: b
 	cell.toggleClass('is-open', entry !== undefined || date <= ctx.today);
 	cell.toggleClass('is-dimmed', ctx.day !== null && Number(date.slice(8)) !== ctx.day);
 	cell.createSpan({ cls: 'journal-prayer-cal-number', text: String(Number(date.slice(8))) });
+	render_marks(cell, ctx.marks(date), ctx);
 	if (!large || !entry) return;
 	const icons = cell.createDiv({ cls: 'journal-prayer-cal-icons' });
 	for (const def of ctx.sections.filter((d) => present.includes(d.id))) {
 		setIcon(icons.createSpan({ cls: `journal-prayer-entry-icon is-${def.id}` }), section_icon(def.id));
 	}
+}
+
+/**
+ * Event marks of a day: colored bars of short events (at the edges of small cells), a faint edge on the first (left) and last
+ * (right) day of long events; the event names extend the cell's label.
+ */
+function render_marks(cell: HTMLElement, marks: DayMarks, ctx: MonthContext): void {
+	cell.toggleClass('has-event', marks.all.length > 0);
+	cell.toggleClass('is-event-start', marks.starts);
+	cell.toggleClass('is-event-end', marks.ends);
+	if (marks.all.length > 0) cell.setAttr('aria-label', `${cell.getAttr('aria-label') ?? ''} · ${marks.all.map((e) => e.name).join(', ')}`);
+	if (marks.bars.length === 0) return;
+	const bars = cell.createDiv({ cls: 'journal-prayer-cal-bars' });
+	// Small months: first bar at the bottom, then left and right, so the number stays free.
+	marks.bars.forEach((event, i) => bars.createDiv({ cls: `journal-prayer-cal-bar is-${ctx.color(event.path)} is-pos-${i}` }));
+	cell.addClass('has-bars');
 }
 
 /** Day cell of the grid at a screen position. */

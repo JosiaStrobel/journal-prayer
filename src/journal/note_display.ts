@@ -2,7 +2,8 @@ import { type App, type Component, Keymap, MarkdownView, Menu, TFile, Vault } fr
 import { t } from '../i18n';
 import { NOTE_STYLES, type NoteStyle, type PluginSettings } from '../settings';
 import { format_date_as, short_date_no_year } from '../views/date_text';
-import { journal_icon } from '../views/icons';
+import { event_icon, journal_icon } from '../views/icons';
+import { add_menu_item } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
 import { EVENT_ENTRIES_CLASS, fill_event_entries } from './event_entries';
@@ -12,6 +13,7 @@ import type { JournalIndex } from './journal_index';
 import { event_line_links } from './event_line';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { add_journal_link_items } from './journal_link';
+import { ask_new_event } from './new_event';
 import { adjacent_dates, journal_path } from './journal_path';
 import { JOURNAL_VIEW_TYPE, open_journal_view } from './journal_view';
 import { fill_log_line, type LineLink, LOGS_CLASS } from './log_line';
@@ -134,13 +136,17 @@ export class JournalNoteDisplay {
 		}
 	}
 
-	/** Menu on the own title (right click, hold): copy a link to the journal note shown in `view`. */
+	/** Menu on the own title (right click, hold): copy a link to the journal note shown in `view`, new event from its date. */
 	private title_menu(view: MarkdownView, at: PressPoint): void {
 		const file = view.file;
 		const date = file ? this.journal.date_of(file.path) : null;
 		if (!file || !date) return;
 		const menu = new Menu();
 		add_journal_link_items(menu, this.journal, file, date);
+		menu.addSeparator();
+		add_menu_item(menu, t('new_entry.new_event'), event_icon(), 'purple', () =>
+			ask_new_event(this.app, this.journal, () => this.app.workspace.getLeaf(false), date),
+		);
 		menu.showAtPosition(at);
 	}
 

@@ -134,6 +134,54 @@ export function event_note_text(name: string, file_name: string, start: string, 
 	return lines.join('\n');
 }
 
+/** Colors of event bars, as Obsidian's `--color-<name>` variables; no blue or purple (too close to the accent of days with an entry). */
+export const EVENT_COLORS = ['orange', 'green', 'cyan', 'pink', 'yellow'] as const;
+export type EventColor = (typeof EVENT_COLORS)[number];
+
+/**
+ * Color of each event by path, in turn by start (then name and path), so events next to each other in
+ * time get different colors; an earlier new event shifts the colors of the later ones.
+ */
+export function event_colors(events: readonly JournalEvent[]): Map<string, EventColor> {
+	const sorted = [...events].sort((a, b) => compare(a.start, b.start) || compare(a.name, b.name) || compare(a.path, b.path));
+	return new Map(sorted.map((event, i) => [event.path, EVENT_COLORS[i % EVENT_COLORS.length]!]));
+}
+
+/** Calendar marks of a day: bars of short events, edges of long events starting or ending there. */
+export interface DayMarks<T extends JournalEvent = JournalEvent> {
+	/** Short events containing the day (at most `max_bars`). */
+	bars: T[];
+	/** Long event starting on the day (left edge of the cell). */
+	starts: boolean;
+	/** Long event ending on the day (right edge of the cell). */
+	ends: boolean;
+	/** All events of the day, short ones first: for labels and the field below the day. */
+	all: T[];
+}
+
+/**
+ * Marks of `date`: short events as bars (at most `max_bars`, in `events_on` order), long events only
+ * on their first and last day, so they do not color weeks of days.
+ */
+export function day_marks<T extends JournalEvent>(events: readonly T[], date: string, max_bars = 3): DayMarks<T> {
+	const on = events_on(events, date);
+	const short = on.filter((event) => !is_long_event(event));
+	const long = on.filter((event) => is_long_event(event));
+	return {
+		bars: short.slice(0, max_bars),
+		starts: long.some((event) => event.start === date),
+		ends: long.some((event) => event.end === date),
+		all: [...short, ...long],
+	};
+}
+
+/** Long events overlapping `from`…`to` (e.g. a month), sorted by start, name and path. */
+export function long_events_in<T extends JournalEvent>(events: readonly T[], from: string, to: string): T[] {
+	return events
+		.filter((event) => is_long_event(event) && event.start <= to && event.end >= from)
+		.sort((a, b) => compare(a.start, b.start) || compare(a.name, b.name) || compare(a.path, b.path));
+}
+
 /** Plain string order (stable across locales, like the dates). */
 function compare(a: string, b: string): number {
 	return a < b ? -1 : a > b ? 1 : 0;

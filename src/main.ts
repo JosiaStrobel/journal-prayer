@@ -40,7 +40,7 @@ export default class MainPlugin extends Plugin {
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal, this.event_index));
 		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, () => this.save_settings(), this.prayer_log, this.requests));
-		this.registerView(JOURNAL_VIEW_TYPE, (leaf) => new JournalView(leaf, this.journal, this.journal_index, () => this.settings));
+		this.registerView(JOURNAL_VIEW_TYPE, (leaf) => new JournalView(leaf, this.journal, this.journal_index, this.event_index, () => this.settings));
 		this.addRibbonIcon(journal_icon(), t('command.open_journal_overview'), () => void open_journal_view(this.app));
 		this.addRibbonIcon(prayer_icon(), t('command.open_prayer_overview'), () => void open_prayer_view(this.app));
 		this.registerEditorExtension(journal_editor_extensions(this.journal));

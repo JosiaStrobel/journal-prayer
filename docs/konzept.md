@@ -128,17 +128,24 @@ optionalem Ende (ein Tag = Sonderfall), nur Tagebuch-Notizen (keine Day logs), A
 - **In der Event-Notiz**: unter dem Titel der Zeitraum und die Tagebuch-Einträge der Tage
   als Karten wie in der Timeline (Vorschau, Tippen öffnet), Tage ohne Eintrag ausgelassen, Zahl der
   Einträge. Nur Anzeige, auch in der Reading view.
-- **Anlegen**: Befehl `new-event` und Eintrag „New event …“ im „+“ der Journal-Übersicht;
+- **Anlegen**: Befehl `new-event` und Eintrag „New event …“ im „+“ der Journal-Übersicht, im Feld
+  unter einem Calendar-Tag (Gedrückthalten/Rechtsklick an jedem Tag, auch künftigen; Start = dieser
+  Tag) und im Menü am langen Titel der Tagebuch-Notiz;
   Fenster (am Handy oben) mit Name, Von, Bis (optional, Standard leer); ruft man es aus einer
   Tagebuch-Notiz auf, ist „Von“ deren Datum. Legt `<eventFolder>/<Name>.md` an und öffnet sie
   (Zeichen, die in Dateinamen oder Links stören, werden entfernt; `title` nur, wenn der Name dadurch
   abweicht; vergebener Name → `_2`, `_3` …).
-  Ändern der Daten danach direkt im Frontmatter (Properties).
-- **Calendar**: Gedrückthalten auf einen Tag zeigt die Events im Feld unter dem Tag, zusammen mit
-  den Day logs. Markierung nach Länge (entschieden 2026-12-22, feste Grenze 31 Tage, keine
+  Neben „Bis“ setzen −/+ das Ende einen Tag früher bzw. später (ausgehend vom Start; zurück am
+  Start = eintägig), die Beschreibung zeigt die Zahl der Tage. Ändern der Daten danach direkt im
+  Frontmatter (Properties).
+- **Calendar**: Gedrückthalten auf einen Tag zeigt die Events im Feld unter dem Tag, vor den Day
+  logs; an jedem Tag, auch künftigen (Tippen auf künftige Tage öffnet weiterhin nichts). Farben reihum nach
+  Start (aufeinanderfolgende und überlappende Events unterscheiden sich; ein früheres neues Event
+  verschiebt die Farben der späteren, entschieden 2026-12-22). Markierung nach Länge (entschieden 2026-12-22, feste Grenze 31 Tage, keine
   Einstellung):
-  - **Kurze Events** (≤ 31 Tage): farbiger Strich unter der Zahl an jedem Tag (mehrere Events:
-    mehrere Striche, höchstens 3).
+  - **Kurze Events** (≤ 31 Tage): farbiger Strich an jedem Tag, in den kleinen Monaten am Rand der
+    Zelle (1. unten, 2. links, 3. rechts; über der Zahl verdecken sie sie), im Monatsraster
+    gestapelt unten; höchstens 3. Farben ohne Blau/Lila (zu nah an der Akzentfarbe der Einträge).
   - **Lange Events** (> 31 Tage), damit sie nicht wochenlang alles einfärben: nur Start- und Endtag
     markiert (Variante B, dezenter als kurze Events), dazwischen nichts. Dazu im Monatsraster eine
     Zeile über dem Raster (Variante C) mit den langen Events, die in dem Monat laufen, z. B.

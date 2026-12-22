@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affects_event_folder, collect_events, dated_in_event, event_day, event_days, event_file_name, event_length, event_note_text, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
+import { affects_event_folder, collect_events, dated_in_event, day_marks, EVENT_COLORS, event_colors, long_events_in, event_day, event_days, event_file_name, event_length, event_note_text, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
 
 const P = 'Journal/events/Freizeit.md';
 
@@ -201,5 +201,61 @@ describe('event_note_text', () => {
 	it('drops an end that is not after the start', () => {
 		expect(event_note_text('A', 'A', '2026-07-14', '2026-07-14')).toBe('---\nevent-start: 2026-07-14\n---\n');
 		expect(event_note_text('A', 'A', '2026-07-14', '2026-07-01')).toBe('---\nevent-start: 2026-07-14\n---\n');
+	});
+});
+
+describe('event_colors', () => {
+	const ev = (name: string, start: string, end = start) => ({ path: `${name}.md`, name, start, end });
+
+	it('gives colors in turn by start', () => {
+		const list = [ev('C', '2026-03-01'), ev('A', '2026-01-01'), ev('B', '2026-02-01', '2026-03-05')];
+		const colors = event_colors(list);
+		expect([colors.get('A.md'), colors.get('B.md'), colors.get('C.md')]).toEqual(EVENT_COLORS.slice(0, 3));
+	});
+
+	it('starts again after the last color', () => {
+		const list = Array.from({ length: EVENT_COLORS.length + 1 }, (_, i) => ev(`E${i}`, `2026-01-${String(i + 1).padStart(2, '0')}`));
+		const colors = event_colors(list);
+		expect(colors.get(`E${EVENT_COLORS.length}.md`)).toBe(EVENT_COLORS[0]);
+		expect(colors.get('E1.md')).not.toBe(colors.get('E0.md'));
+	});
+});
+
+describe('day_marks', () => {
+	const TERM = { path: 't.md', name: 'Semester', start: '2026-10-01', end: '2027-01-28' };
+	const ev = (name: string, start: string, end = start) => ({ path: `${name}.md`, name, start, end });
+
+	it('gives bars for short events and edges for long ones', () => {
+		const short = ev('Kurz', '2026-10-01', '2026-10-03');
+		expect(day_marks([TERM, short], '2026-10-01')).toEqual({ bars: [short], starts: true, ends: false, all: [short, TERM] });
+		expect(day_marks([TERM, short], '2026-10-02')).toEqual({ bars: [short], starts: false, ends: false, all: [short, TERM] });
+		expect(day_marks([TERM], '2027-01-28')).toEqual({ bars: [], starts: false, ends: true, all: [TERM] });
+		expect(day_marks([TERM], '2027-01-29')).toEqual({ bars: [], starts: false, ends: false, all: [] });
+	});
+
+	it('limits the bars, short events keep priority over long ones', () => {
+		const list = [TERM, ev('A', '2026-11-05'), ev('B', '2026-11-05'), ev('C', '2026-11-05'), ev('D', '2026-11-05')];
+		const marks = day_marks(list, '2026-11-05');
+		expect(marks.bars.map((e) => e.name)).toEqual(['A', 'B', 'C']);
+		expect(marks.all.map((e) => e.name)).toEqual(['A', 'B', 'C', 'D', 'Semester']);
+		expect(day_marks(list, '2026-11-05', 1).bars.map((e) => e.name)).toEqual(['A']);
+	});
+
+	it('treats a 31-day event as short', () => {
+		const month = ev('Monat', '2026-01-01', '2026-01-31');
+		expect(day_marks([month], '2026-01-15').bars).toEqual([month]);
+	});
+});
+
+describe('long_events_in', () => {
+	const TERM = { path: 't.md', name: 'Semester', start: '2026-10-01', end: '2027-01-28' };
+	const YEAR = { path: 'y.md', name: 'Jahr', start: '2026-01-01', end: '2026-12-31' };
+	const SHORT = { path: 's.md', name: 'Kurz', start: '2026-11-01', end: '2026-11-03' };
+
+	it('returns long events overlapping the range', () => {
+		expect(long_events_in([TERM, SHORT, YEAR], '2026-11-01', '2026-11-30')).toEqual([YEAR, TERM]);
+		expect(long_events_in([TERM, YEAR], '2027-01-01', '2027-01-31')).toEqual([TERM]);
+		expect(long_events_in([TERM, YEAR], '2027-02-01', '2027-02-28')).toEqual([]);
+		expect(long_events_in([TERM], '2026-09-01', '2026-10-01')).toEqual([TERM]);
 	});
 });

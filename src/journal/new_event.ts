@@ -1,8 +1,8 @@
 /** Create an event note: dialog with name and period, file in the event folder. */
 
-import { type App, Modal, Notice, Setting, type WorkspaceLeaf } from 'obsidian';
+import { type App, Modal, Notice, Setting, type TextComponent, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
-import { format_date, is_date } from '../shared/dates';
+import { add_days, days_between, format_date, is_date } from '../shared/dates';
 import { ensure_folder } from '../shared/vault';
 import { unique_name } from '../prayer/note_name';
 import { event_file_name, event_note_text } from './events';
@@ -37,19 +37,52 @@ class EventModal extends Modal {
 			text.onChange((value) => (this.name = value));
 			window.setTimeout(() => text.inputEl.focus(), 0);
 		});
+		let end_text: TextComponent | null = null;
+		const to = new Setting(this.contentEl).setName(t('events.to'));
+		const show_length = (): void => {
+			const days = is_date(this.start) && is_date(this.end) && this.end > this.start ? days_between(this.start, this.end) + 1 : 0;
+			to.setDesc(days > 0 ? t('events.days', { n: days }) : t('events.to_desc'));
+		};
+		// −/+ move the end by one day, starting from the start; back at the start it is a one-day event again.
+		const shift_end = (days: number): void => {
+			if (!is_date(this.start)) return;
+			const base = is_date(this.end) && this.end > this.start ? this.end : this.start;
+			const end = add_days(base, days);
+			this.end = end > this.start ? end : '';
+			end_text?.setValue(this.end);
+			show_length();
+		};
 		new Setting(this.contentEl).setName(t('events.from')).addText((text) => {
 			text.inputEl.type = 'date';
 			text.inputEl.addClass('journal-prayer-modal-input');
-			text.setValue(this.start).onChange((value) => (this.start = value));
+			text.setValue(this.start).onChange((value) => {
+				this.start = value;
+				show_length();
+			});
 		});
-		new Setting(this.contentEl)
-			.setName(t('events.to'))
-			.setDesc(t('events.to_desc'))
+		this.contentEl.appendChild(to.settingEl);
+		to.addButton((button) =>
+			button
+				.setIcon('minus')
+				.setTooltip(t('events.end_earlier'))
+				.onClick(() => shift_end(-1)),
+		)
 			.addText((text) => {
+				end_text = text;
 				text.inputEl.type = 'date';
 				text.inputEl.addClass('journal-prayer-modal-input');
-				text.onChange((value) => (this.end = value));
-			});
+				text.onChange((value) => {
+					this.end = value;
+					show_length();
+				});
+			})
+			.addButton((button) =>
+				button
+					.setIcon('plus')
+					.setTooltip(t('events.end_later'))
+					.onClick(() => shift_end(1)),
+			);
+		show_length();
 		new Setting(this.contentEl).addButton((button) =>
 			button
 				.setButtonText(t('events.create'))

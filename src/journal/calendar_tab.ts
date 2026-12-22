@@ -2,7 +2,7 @@
 
 import { DropdownComponent, Keymap, Platform, setIcon } from 'obsidian';
 import { t } from '../i18n';
-import { format_date } from '../shared/dates';
+import { add_days, add_months, format_date } from '../shared/dates';
 import type { AnchorPopup } from '../views/anchor_popup';
 import { month_name } from '../views/date_text';
 import { LongPressLabels } from '../views/long_press_labels';
@@ -20,7 +20,11 @@ import {
 import { type MonthContext, render_large_month, render_small_month } from './calendar_month';
 import type { JournalEntry } from './entry';
 import { type CardContext, open_entry, render_entry_card } from './entry_card';
-import { render_log_line } from './log_line';
+import { event_line_links } from './event_line';
+import { day_marks, EVENT_COLORS, event_colors, event_span, type JournalEvent, long_events_in } from './events';
+import { type LineLink, render_log_line } from './log_line';
+import { event_icon, first_icon } from '../views/icons';
+import { ask_new_event } from './new_event';
 
 /** Calendar settings kept per device. */
 export interface CalendarState {
@@ -39,6 +43,8 @@ export interface CalendarHost {
 	add_tab_button(bar: HTMLElement, tab: 'timeline' | 'search', labels: LongPressLabels | null): void;
 	/** Button "+" for a new entry, for the month bar. */
 	add_new_button(bar: HTMLElement, labels: LongPressLabels | null): void;
+	/** All events, sorted by start. */
+	events(): readonly JournalEvent[];
 }
 
 /** Years drawn at once in the year overview. */
@@ -258,9 +264,39 @@ export class CalendarTab {
 		);
 		this.host.add_tab_button(nav, 'search', labels);
 		this.host.add_new_button(nav, labels);
+		this.render_long_events(el);
 		render_large_month(el, this.month, this.month_context());
 		const count = [...this.by_date.keys()].filter((date) => month_of(date) === this.month).length;
 		el.createDiv({ cls: 'journal-prayer-cal-month-count', text: this.count_text(count) });
+	}
+
+	/** Line above the month grid with the long events running in the month, e.g. "Semester · Day 32–61/120". */
+	private render_long_events(el: HTMLElement): void {
+		const from = `${this.month}-01`;
+		const to = add_days(add_months(from, 1), -1);
+		const icon = event_icon();
+		const links: LineLink[] = [];
+		for (const event of long_events_in(this.host.events(), from, to)) {
+			const span = event_span(event, from, to);
+			if (!span) continue;
+			const days = span.first === span.last ? String(span.first) : `${span.first}–${span.last}`;
+			links.push({
+				text: event.name,
+				path: event.path,
+				icon,
+				cls: 'is-event',
+				note: t('events.day_range', { days, total: span.total }),
+				aria: t('events.open'),
+			});
+		}
+		if (links.length === 0) return;
+		render_log_line(el, links, (path, event) => this.open_link(path, event)).addClass('journal-prayer-cal-events');
+	}
+
+	/** Open a link of the calendar like tapping a day: in a new tab (split with modifier). */
+	private open_link(path: string, event: MouseEvent): void {
+		this.popup.close();
+		void this.ctx.journal.open_path(path, this.ctx.app.workspace.getLeaf(Keymap.isModEvent(event) ? 'split' : 'tab'));
 	}
 
 	private count_text(count: number): string {
@@ -268,6 +304,7 @@ export class CalendarTab {
 	}
 
 	private month_context(): MonthContext {
+		const colors = event_colors(this.host.events());
 		return {
 			entries: this.by_date,
 			today: this.today,
@@ -275,24 +312,32 @@ export class CalendarTab {
 			day: this.state.mode === 'year' ? this.filter.day : null,
 			tap: (date) => void open_entry(this.ctx, date),
 			hold: (date, cell) => this.show_day(date, cell),
+			marks: (date) => day_marks(this.host.events(), date),
+			color: (path) => colors.get(path) ?? EVENT_COLORS[0],
 		};
 	}
 
-	/** Field below a day: card of its entry and links to its day logs; nothing if it has neither. */
+	/** Field below a day: card of its entry, links to its events and day logs, and "New event …" from that day. */
 	private show_day(date: string, cell: HTMLElement): void {
 		const entry = this.by_date.get(date);
-		const logs = this.ctx.journal.day_logs(date);
-		if (!entry && logs.length === 0) return;
+		const links: LineLink[] = [
+			...event_line_links(day_marks(this.host.events(), date).all, date),
+			...this.ctx.journal.day_logs(date).map((log) => ({ text: log.label, path: log.path })),
+			{
+				text: t('new_entry.new_event'),
+				path: '',
+				icon: first_icon('calendar-plus', 'plus'),
+				cls: 'is-new-event',
+				action: () => {
+					this.popup.close();
+					ask_new_event(this.ctx.app, this.ctx.journal, () => this.ctx.app.workspace.getLeaf('tab'), date);
+				},
+			},
+		];
 		this.popup.show(cell, (el) => {
 			el.toggleClass('is-logs-only', !entry);
 			if (entry) render_entry_card(el, entry, this.ctx);
-			if (logs.length === 0) return;
-			const links = logs.map((log) => ({ text: log.label, path: log.path }));
-			// Like tapping a day: in a new tab (split with modifier).
-			render_log_line(el, links, (path, event) => {
-				this.popup.close();
-				void this.ctx.journal.open_path(path, this.ctx.app.workspace.getLeaf(Keymap.isModEvent(event) ? 'split' : 'tab'));
-			});
+			if (links.length > 0) render_log_line(el, links, (path, event) => this.open_link(path, event));
 		});
 	}
 

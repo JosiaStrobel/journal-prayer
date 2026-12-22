@@ -11,6 +11,7 @@ import { CalendarTab, type CalendarState } from './calendar_tab';
 import type { JournalEntry } from './entry';
 import { type CardContext, render_entry_card } from './entry_card';
 import type { Journal } from './journal';
+import type { EventIndex } from './event_index';
 import type { JournalIndex } from './journal_index';
 import { is_period } from './journal_search';
 import { show_new_entry_menu } from './new_entry';
@@ -58,6 +59,7 @@ export class JournalView extends ItemView {
 		leaf: WorkspaceLeaf,
 		private readonly journal: Journal,
 		private readonly index: JournalIndex,
+		private readonly events: EventIndex,
 		private readonly settings: () => PluginSettings,
 	) {
 		super(leaf);
@@ -83,6 +85,7 @@ export class JournalView extends ItemView {
 			head: () => this.head,
 			add_tab_button: (bar, tab, labels) => this.tab_button(bar, tab, labels, true),
 			add_new_button: (bar, labels) => this.new_button(bar, labels),
+			events: () => this.events.all(),
 		});
 		this.load_state();
 	}
@@ -100,7 +103,12 @@ export class JournalView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.stop_listening = this.index.on_change(() => void this.reload());
+		const stop_entries = this.index.on_change(() => void this.reload());
+		const stop_events = this.events.on_change(() => void this.reload());
+		this.stop_listening = () => {
+			stop_entries();
+			stop_events();
+		};
 		this.head_observer = new ResizeObserver(() => {
 			this.contentEl.style.setProperty('--journal-prayer-head-height', `${this.head?.offsetHeight ?? 0}px`);
 		});

@@ -1644,6 +1644,87 @@ body:not(.is-mobile) .journal-prayer-entry-preview.is-snippet {
 	background-color: currentColor;
 }
 
+/* Events in the calendar: bars of short events at the edges of the cell (bottom, left, right), the number stays free */
+.journal-prayer-cal-bars {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.journal-prayer-cal-bar {
+	position: absolute;
+	border-radius: 1px;
+}
+
+.journal-prayer-cal-bar.is-pos-0 {
+	bottom: 1px;
+	left: 25%;
+	right: 25%;
+	height: 2px;
+}
+
+.journal-prayer-cal-bar.is-pos-1,
+.journal-prayer-cal-bar.is-pos-2 {
+	top: 25%;
+	bottom: 25%;
+	width: 2px;
+}
+
+.journal-prayer-cal-bar.is-pos-1 {
+	left: 2px;
+}
+
+.journal-prayer-cal-bar.is-pos-2 {
+	right: 2px;
+}
+
+/* The dream dot moves up above the bottom bar. */
+.journal-prayer-cal-day.has-bars.has-dot::after {
+	bottom: 4px;
+}
+
+.journal-prayer-cal-bar.is-orange { background-color: var(--color-orange); }
+.journal-prayer-cal-bar.is-green { background-color: var(--color-green); }
+.journal-prayer-cal-bar.is-cyan { background-color: var(--color-cyan); }
+.journal-prayer-cal-bar.is-pink { background-color: var(--color-pink); }
+.journal-prayer-cal-bar.is-yellow { background-color: var(--color-yellow); }
+
+/* Long events: only a faint edge on their first (left) and last (right) day. */
+.journal-prayer-cal-day.is-event-start {
+	box-shadow: inset 2px 0 0 var(--text-faint);
+}
+
+.journal-prayer-cal-day.is-event-end {
+	box-shadow: inset -2px 0 0 var(--text-faint);
+}
+
+.journal-prayer-cal-day.is-event-start.is-event-end {
+	box-shadow: inset 2px 0 0 var(--text-faint), inset -2px 0 0 var(--text-faint);
+}
+
+/* Large grid: wider bars at the bottom of the cell, below the section icons. */
+.journal-prayer-cal-large .journal-prayer-cal-bars {
+	position: static;
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	margin-top: auto;
+	padding-top: var(--size-2-2);
+	gap: 2px;
+}
+
+.journal-prayer-cal-large .journal-prayer-cal-bar {
+	position: static;
+	width: auto;
+	height: 4px;
+	border-radius: 2px;
+}
+
+/* Line above the month grid with the long events of the month. */
+.journal-prayer-day-logs.journal-prayer-cal-events {
+	margin: 0 0 var(--size-4-2);
+}
+
 /* Large month grid: navigation bar like the tab bar, month name at most a quarter of the width */
 .journal-prayer-cal-nav {
 	display: flex;
@@ -2041,13 +2122,15 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 }
 
 /* Event links: icon, name and the muted day count ("Day 3/5"). */
-.journal-prayer-day-logs a.is-event {
+.journal-prayer-day-logs a.is-event,
+.journal-prayer-day-logs a.is-new-event {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3em;
 }
 
-.journal-prayer-day-logs a.is-event .journal-prayer-nav-icon {
+.journal-prayer-day-logs a.is-event .journal-prayer-nav-icon,
+.journal-prayer-day-logs a.is-new-event .journal-prayer-nav-icon {
 	display: inline-flex;
 	--icon-size: var(--icon-s);
 }
@@ -2079,6 +2162,11 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 .journal-prayer-event-empty {
 	color: var(--text-faint);
 	font-size: var(--font-ui-small);
+}
+
+/* "New event …" in the field below a calendar day: quieter than the links. */
+.journal-prayer-day-logs a.is-new-event {
+	color: var(--text-muted);
 }
 
 /* Links that run an action (e.g. the day view for a missing journal note) have no href. */
