@@ -130,7 +130,9 @@ optionalem Ende (ein Tag = Sonderfall), nur Tagebuch-Notizen (keine Day logs), A
   Einträge. Nur Anzeige, auch in der Reading view.
 - **Anlegen**: Befehl `new-event` und Eintrag „New event …“ im „+“ der Journal-Übersicht;
   Fenster (am Handy oben) mit Name, Von, Bis (optional, Standard leer); ruft man es aus einer
-  Tagebuch-Notiz auf, ist „Von“ deren Datum. Legt `<eventFolder>/<Name>.md` an und öffnet sie.
+  Tagebuch-Notiz auf, ist „Von“ deren Datum. Legt `<eventFolder>/<Name>.md` an und öffnet sie
+  (Zeichen, die in Dateinamen oder Links stören, werden entfernt; `title` nur, wenn der Name dadurch
+  abweicht; vergebener Name → `_2`, `_3` …).
   Ändern der Daten danach direkt im Frontmatter (Properties).
 - **Calendar**: Gedrückthalten auf einen Tag zeigt die Events im Feld unter dem Tag, zusammen mit
   den Day logs. Markierung nach Länge (entschieden 2026-12-22, feste Grenze 31 Tage, keine

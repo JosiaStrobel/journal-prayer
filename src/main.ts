@@ -8,6 +8,7 @@ import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
 import { copy_journal_link } from './journal/journal_link';
 import { choose_day, open_today } from './journal/new_entry';
+import { ask_new_event } from './journal/new_event';
 import { JournalNoteDisplay } from './journal/note_display';
 import { JOURNAL_VIEW_TYPE, JournalView, open_journal_view } from './journal/journal_view';
 import { set_date_format } from './views/date_text';
@@ -54,6 +55,15 @@ export default class MainPlugin extends Plugin {
 			id: 'open-day',
 			name: t('command.open_day'),
 			callback: () => choose_day(this.app, this.journal, () => this.app.workspace.getLeaf(false)),
+		});
+		this.addCommand({
+			id: 'new-event',
+			name: t('command.new_event'),
+			callback: () => {
+				const file = this.app.workspace.getActiveFile();
+				const date = file ? this.journal.date_of(file.path) : null;
+				ask_new_event(this.app, this.journal, () => this.app.workspace.getLeaf(false), date);
+			},
 		});
 		this.addCommand({
 			id: 'open-journal-overview',

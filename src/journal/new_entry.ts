@@ -6,10 +6,11 @@ import { add_days, format_date } from '../shared/dates';
 import { ChoiceModal } from '../views/choice_modal';
 import { DateModal } from '../views/date_modal';
 import { short_date } from '../views/date_text';
-import { first_icon } from '../views/icons';
+import { event_icon, first_icon } from '../views/icons';
 import { add_menu_item } from '../views/menu_tooltips';
 import type { Journal } from './journal';
 import { night_yesterday } from './night';
+import { ask_new_event } from './new_event';
 
 /**
  * Open today's entry. At night (before 4:00) and while today has no note, first ask whether the
@@ -48,7 +49,7 @@ export function choose_day(app: App, journal: Journal, leaf: () => WorkspaceLeaf
 	}).open();
 }
 
-/** Menu of the "+" button: today, yesterday, choose date; each opens in a new tab. */
+/** Menu of the "+" button: today, yesterday, choose date, new event; each opens in a new tab. */
 export function show_new_entry_menu(app: App, journal: Journal, at: { x: number; y: number }): void {
 	const leaf = (): WorkspaceLeaf => app.workspace.getLeaf('tab');
 	const today = format_date(new Date());
@@ -58,5 +59,7 @@ export function show_new_entry_menu(app: App, journal: Journal, at: { x: number;
 		void journal.open_day(add_days(today, -1), leaf());
 	});
 	add_menu_item(menu, t('new_entry.choose'), first_icon('calendar-search', 'calendar-days'), null, () => choose_day(app, journal, leaf));
+	menu.addSeparator();
+	add_menu_item(menu, t('new_entry.new_event'), event_icon(), 'purple', () => ask_new_event(app, journal, leaf));
 	menu.showAtPosition(at);
 }

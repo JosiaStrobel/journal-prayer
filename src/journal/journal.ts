@@ -62,6 +62,11 @@ export class Journal {
 		return adjacent_dates(this.entries.dates, date);
 	}
 
+	/** Folder of the event notes. */
+	get event_folder(): string {
+		return normalizePath(this.settings().eventFolder);
+	}
+
 	/** Configured sections. */
 	get sections(): readonly SectionDef[] {
 		return this.settings().sections;

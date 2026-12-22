@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affects_event_folder, collect_events, dated_in_event, event_day, event_days, event_length, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
+import { affects_event_folder, collect_events, dated_in_event, event_day, event_days, event_file_name, event_length, event_note_text, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
 
 const P = 'Journal/events/Freizeit.md';
 
@@ -172,5 +172,34 @@ describe('dated_in_event', () => {
 		const items = [{ date: '2027-01-04' }, { date: '2027-01-03' }, { date: '2026-12-27' }, { date: '2026-12-28' }, { date: '2026-12-31' }];
 		expect(dated_in_event(items, WEEK).map((i) => i.date)).toEqual(['2026-12-28', '2026-12-31', '2027-01-03']);
 		expect(dated_in_event([], WEEK)).toEqual([]);
+	});
+});
+
+describe('event_file_name', () => {
+	it('keeps readable names', () => {
+		expect(event_file_name('Freizeit Schweden 2026')).toBe('Freizeit Schweden 2026');
+		expect(event_file_name('Ökumene-Tage (Köln)')).toBe('Ökumene-Tage (Köln)');
+	});
+
+	it('removes forbidden characters and leading dots', () => {
+		expect(event_file_name('Urlaub: Juli/August #1 [Teil] "A|B"?')).toBe('Urlaub Juli August 1 Teil A B');
+		expect(event_file_name('  ..hidden  ')).toBe('hidden');
+		expect(event_file_name(' / ')).toBe('Event');
+	});
+});
+
+describe('event_note_text', () => {
+	it('writes start and end, title only when needed', () => {
+		expect(event_note_text('Freizeit', 'Freizeit', '2026-07-14', '2026-07-20')).toBe(
+			'---\nevent-start: 2026-07-14\nevent-end: 2026-07-20\n---\n',
+		);
+		expect(event_note_text('Urlaub: Juli', 'Urlaub Juli', '2026-07-14', null)).toBe(
+			'---\ntitle: "Urlaub: Juli"\nevent-start: 2026-07-14\n---\n',
+		);
+	});
+
+	it('drops an end that is not after the start', () => {
+		expect(event_note_text('A', 'A', '2026-07-14', '2026-07-14')).toBe('---\nevent-start: 2026-07-14\n---\n');
+		expect(event_note_text('A', 'A', '2026-07-14', '2026-07-01')).toBe('---\nevent-start: 2026-07-14\n---\n');
 	});
 });

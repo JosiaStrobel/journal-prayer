@@ -1,6 +1,7 @@
 /** Events: notes with `event-start` (and optional `event-end`) that group one or more journal days. */
 
 import { add_days, days_between, is_date } from '../shared/dates';
+import { format_scalar } from '../shared/yaml_scalar';
 
 /** One event; `end` equals `start` for a one-day event. */
 export interface JournalEvent {
@@ -110,6 +111,27 @@ export function collect_events(
 /** True if a change at `path` (note, or a renamed or deleted folder) can affect the events in `folder`. */
 export function affects_event_folder(folder: string, path: string): boolean {
 	return folder !== '' && (path === folder || path.startsWith(`${folder}/`) || folder.startsWith(`${path}/`));
+}
+
+/** File name (without `.md`) for an event called `name`: characters not allowed in links or on any platform removed. */
+export function event_file_name(name: string): string {
+	const base = name
+		.replace(/[\\/:*?"<>|#^[\]]/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.replace(/^\.+/, '')
+		.trim();
+	return base === '' ? 'Event' : base;
+}
+
+/** Text of a new event note; `title` only if the name differs from the file name. */
+export function event_note_text(name: string, file_name: string, start: string, end: string | null): string {
+	const lines = ['---'];
+	if (name.trim() !== file_name) lines.push(`title: ${format_scalar(name.trim(), '')}`);
+	lines.push(`event-start: ${start}`);
+	if (end !== null && end > start) lines.push(`event-end: ${end}`);
+	lines.push('---', '');
+	return lines.join('\n');
 }
 
 /** Plain string order (stable across locales, like the dates). */
