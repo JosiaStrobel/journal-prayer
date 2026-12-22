@@ -1369,6 +1369,11 @@ body {
 	color: var(--text-normal);
 }
 
+/* Snippet text selectable with the mouse (dragging does not open the note); not on mobile, where holding opens the menu */
+body:not(.is-mobile) .journal-prayer-entry-preview.is-snippet {
+	user-select: text;
+}
+
 .journal-prayer-entry-foot {
 	display: flex;
 	align-items: center;
@@ -1466,6 +1471,43 @@ body {
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 	margin-bottom: var(--size-4-2);
+}
+
+/* "N similar hidden" below the filters, arrow pointing up to the "Similar" chip (positions set by the search tab) */
+.journal-prayer-similar-hint {
+	position: relative;
+	height: calc(var(--icon-s) + var(--font-ui-smaller) * 1.6);
+	margin-bottom: var(--size-4-1);
+	color: var(--color-purple);
+	font-size: var(--font-ui-smaller);
+}
+
+.journal-prayer-similar-hint-arrow {
+	position: absolute;
+	top: 0;
+	left: var(--journal-prayer-hint-arrow, 0);
+	display: flex;
+	transform: translateX(-50%);
+	animation: journal-prayer-hint-bounce 0.6s ease-in-out 2;
+	--icon-size: var(--icon-s);
+}
+
+.journal-prayer-similar-hint-text {
+	position: absolute;
+	top: var(--icon-s);
+	left: var(--journal-prayer-hint-text, 0);
+	white-space: nowrap;
+	text-decoration: underline dotted;
+	cursor: var(--cursor-link);
+}
+
+@keyframes journal-prayer-hint-bounce {
+	0%, 100% { transform: translateX(-50%) translateY(0); }
+	50% { transform: translateX(-50%) translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.journal-prayer-similar-hint-arrow { animation: none; }
 }
 
 

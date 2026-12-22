@@ -8,6 +8,7 @@ import { item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { type AttachmentKind, attachment_kinds, entry_preview, type JournalEntry, section_ids } from './entry';
 import type { Journal } from './journal';
+import { open_entry_hit } from './open_hit';
 import type { Snippet } from './journal_search';
 import { render_short_date } from '../views/date_text';
 
@@ -67,7 +68,20 @@ export function render_entry_card(
 		const preview = entry_preview(entry);
 		if (preview !== '') card.createDiv({ cls: 'journal-prayer-entry-preview', text: preview });
 	}
-	on_press(card, () => void open_entry(ctx, entry.date), (at) => show_entry_menu(ctx, entry.date, at));
+	on_press(
+		card,
+		() => {
+			// Selecting text in the snippet (double click) does not open the note.
+			if (!has_selection(card)) void open_entry(ctx, entry.date, false, snippet);
+		},
+		(at) => show_entry_menu(ctx, entry.date, at, snippet),
+	);
+}
+
+/** True if text inside the element is selected. */
+function has_selection(el: HTMLElement): boolean {
+	const selection = el.win.getSelection();
+	return selection !== null && !selection.isCollapsed && el.contains(selection.anchorNode);
 }
 
 /** Snippet with its section name and highlighted words. */
@@ -86,21 +100,26 @@ function render_snippet(card: HTMLElement, snippet: Snippet, sections: readonly 
 	if (snippet.cut_end) el.appendText('…');
 }
 
-/** Open the entry of a date in a new tab (without a note: the day view). */
-export async function open_entry(ctx: CardContext, date: string, split = false): Promise<void> {
-	await ctx.journal.open_day(date, ctx.app.workspace.getLeaf(split ? 'split' : 'tab'));
+/**
+ * Open the entry of a date in a new tab (without a note: the day view); with a snippet at its
+ * search hit.
+ */
+export async function open_entry(ctx: CardContext, date: string, split = false, snippet: Snippet | null = null): Promise<void> {
+	const leaf = ctx.app.workspace.getLeaf(split ? 'split' : 'tab');
+	if (snippet) await open_entry_hit(ctx.journal, ctx.sections, date, snippet, leaf);
+	else await ctx.journal.open_day(date, leaf);
 }
 
-/** Menu of an entry: open, open to the right (not on phones), copy link. */
-function show_entry_menu(ctx: CardContext, date: string, at: PressPoint): void {
+/** Menu of an entry: open, open to the right (not on phones), copy link; opening goes to the hit. */
+function show_entry_menu(ctx: CardContext, date: string, at: PressPoint, snippet: Snippet | null): void {
 	const menu = new Menu();
 	menu.addItem((item) => {
-		item.setTitle(t('journal.view.open')).setIcon('file-text').onClick(() => void open_entry(ctx, date));
+		item.setTitle(t('journal.view.open')).setIcon('file-text').onClick(() => void open_entry(ctx, date, false, snippet));
 		item_color(item, 'blue');
 	});
 	if (!Platform.isPhone) {
 		menu.addItem((item) => {
-			item.setTitle(t('journal.view.open_right')).setIcon('separator-vertical').onClick(() => void open_entry(ctx, date, true));
+			item.setTitle(t('journal.view.open_right')).setIcon('separator-vertical').onClick(() => void open_entry(ctx, date, true, snippet));
 			item_color(item, 'purple');
 		});
 	}

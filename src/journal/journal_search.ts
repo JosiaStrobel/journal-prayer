@@ -1,7 +1,8 @@
 /** Full-text search in journal entries with filters and snippets. */
 
 import { add_days, add_months, is_date } from '../shared/dates';
-import { fold, fold_indexed } from '../shared/fold';
+import { fold } from '../shared/fold';
+import { near_window, term_positions, text_hits, word_folded, word_terms } from '../shared/text_search';
 import type { EntrySection, JournalEntry } from './entry';
 
 /** Search settings; empty `sections` = all, `from`/`to` inclusive dates or null. */
@@ -16,6 +17,8 @@ export interface SearchFilter {
 export interface Snippet {
 	/** Section the snippet comes from (`''` = outside the known sections). */
 	section: string;
+	/** Index of that part in `JournalEntry.sections` (several parts can have the id `''`). */
+	part: number;
 	/** Text on one line. */
 	text: string;
 	/** Ranges `[start, end)` in `text` to highlight, ascending, not overlapping. */
@@ -23,6 +26,8 @@ export interface Snippet {
 	/** True if text was cut before / after the snippet (show "…"). */
 	cut_start: boolean;
 	cut_end: boolean;
+	/** Word terms that find the hit in the part's lines: the query terms, or the first marked word. */
+	terms: string[];
 }
 
 /** A matching entry; `snippet` is null for a search without words. */
@@ -31,21 +36,25 @@ export interface SearchHit {
 	snippet: Snippet | null;
 }
 
+/**
+ * Result of a search: `hits` are the entries with the terms close together in one section, or,
+ * if there are none, those with the terms anywhere. `spread` holds the latter in the first case
+ * (shown as similar entries), else it is empty.
+ */
+export interface SearchResult {
+	hits: SearchHit[];
+	spread: SearchHit[];
+}
+
+/** A part of an entry with its index in `JournalEntry.sections`. */
+export interface EntryPart {
+	section: EntrySection;
+	part: number;
+}
+
 /** Characters of context before the first match and in total. */
 const BEFORE_CHARS = 40;
 const SNIPPET_CHARS = 160;
-
-/** All ranges of the words in `text`, case- and accent-insensitive, merged where they overlap. */
-export function find_marks(text: string, words: readonly string[]): [number, number][] {
-	const { folded, start, end } = fold_indexed(text);
-	const ranges: [number, number][] = [];
-	for (const word of words) {
-		for (let k = folded.indexOf(word); k >= 0; k = folded.indexOf(word, k + 1)) {
-			ranges.push([start[k]!, end[k + word.length - 1]!]);
-		}
-	}
-	return merge_ranges(ranges);
-}
 
 /** Sort ranges and join overlapping ones, for highlighting. */
 export function merge_ranges(ranges: readonly [number, number][]): [number, number][] {
@@ -72,10 +81,17 @@ export function query_terms(query: string): string[] {
 	return terms;
 }
 
-/** Snippet of a section around its first mark. */
-export function make_snippet(section: EntrySection, marks: readonly [number, number][]): Snippet {
-	const text = section.text.replace(/\n/g, ' ');
-	const first = marks[0]![0];
+/**
+ * Snippet of a part around `first` (default: its first mark); `marks` are ranges in the part's
+ * text, those inside the snippet are kept and merged. `terms` find the hit for jumping there.
+ */
+export function make_snippet(
+	{ section, part }: EntryPart,
+	marks: readonly [number, number][],
+	terms: readonly string[],
+	first = marks[0]?.[0] ?? 0,
+): Snippet {
+	const text = one_line(section.text);
 	let from = Math.max(0, first - BEFORE_CHARS);
 	if (from > 0) {
 		const space = text.indexOf(' ', from);
@@ -89,7 +105,15 @@ export function make_snippet(section: EntrySection, marks: readonly [number, num
 	const inside = marks
 		.filter(([s, e]) => s >= from && e <= to)
 		.map(([s, e]): [number, number] => [s - from, e - from]);
-	return { section: section.id, text: text.slice(from, to), marks: inside, cut_start: from > 0, cut_end: to < text.length };
+	return {
+		section: section.id,
+		part,
+		text: text.slice(from, to),
+		marks: merge_ranges(inside),
+		cut_start: from > 0,
+		cut_end: to < text.length,
+		terms: [...terms],
+	};
 }
 
 /** True if the entry's date lies in the filter's range. */
@@ -97,44 +121,75 @@ export function in_range(entry: JournalEntry, filter: SearchFilter): boolean {
 	return (filter.from === null || entry.date >= filter.from) && (filter.to === null || entry.date <= filter.to);
 }
 
-/** Sections of an entry the filter searches in. */
-export function filtered_sections(entry: JournalEntry, filter: SearchFilter): EntrySection[] {
-	return entry.sections.filter((s) => filter.sections.length === 0 || filter.sections.includes(s.id));
+/** Parts of an entry the filter searches in. */
+export function filtered_parts(entry: JournalEntry, filter: SearchFilter): EntryPart[] {
+	return entry.sections
+		.map((section, part) => ({ section, part }))
+		.filter(({ section }) => filter.sections.length === 0 || filter.sections.includes(section.id));
+}
+
+/** How the terms occur in an entry: close together in one part, spread, or not all of them. */
+interface EntryFit {
+	near: boolean;
+	/** Part for the snippet: the first with the terms close, else the first with the most terms. */
+	best: EntryPart;
+}
+
+/** Fit of an entry for the (word) terms, or null if a term is missing in all parts. */
+function entry_fit(parts: readonly EntryPart[], terms: readonly string[]): EntryFit | null {
+	const found = new Set<string>();
+	let best: { p: EntryPart; count: number } | null = null;
+	for (const p of parts) {
+		const folded = word_folded(one_line(p.section.text));
+		const positions = terms.map((term) => term_positions(folded, term));
+		const present = terms.filter((_, k) => positions[k]!.length > 0);
+		if (present.length === 0) continue;
+		present.forEach((term) => found.add(term));
+		if (present.length === terms.length && near_window(folded, positions) !== null) return { near: true, best: p };
+		if (best === null || present.length > best.count) best = { p, count: present.length };
+	}
+	return best !== null && found.size === terms.length ? { near: false, best: best.p } : null;
+}
+
+/** Hit with a snippet where the terms stand close in the part (else at the earliest term). */
+function term_hit(entry: JournalEntry, best: EntryPart, terms: readonly string[]): SearchHit {
+	const hits = text_hits(one_line(best.section.text), terms);
+	return { entry, snippet: make_snippet(best, hits?.ranges ?? [], terms, hits?.span[0]) };
 }
 
 /**
- * Entries matching the filter, newest first. With terms (words or phrases), every term must occur
- * in the selected sections (in any of them); the snippet comes from the first section with the most terms.
- * Without words, every entry with one of the selected sections matches.
+ * Entries matching the filter, newest first. With terms (words or phrases; punctuation counts as a
+ * word gap, short words only whole), every term must occur in the selected sections; entries with
+ * all terms close together in one section come first (see `SearchResult`). Without words, every
+ * entry with one of the selected sections matches.
  */
-export function search_entries(entries: readonly JournalEntry[], filter: SearchFilter): SearchHit[] {
-	const words = query_terms(filter.query);
-	const hits: SearchHit[] = [];
+export function search_entries(entries: readonly JournalEntry[], filter: SearchFilter): SearchResult {
+	const terms = word_terms(query_terms(filter.query));
+	const near: SearchHit[] = [];
+	const spread: SearchHit[] = [];
 	for (const entry of entries) {
 		if (!in_range(entry, filter)) continue;
-		const sections = filtered_sections(entry, filter);
-		if (sections.length === 0) continue;
-		if (words.length === 0) {
-			hits.push({ entry, snippet: null });
+		const parts = filtered_parts(entry, filter);
+		if (parts.length === 0) continue;
+		if (terms.length === 0) {
+			near.push({ entry, snippet: null });
 			continue;
 		}
-		const found = sections.map((s) => ({ s, words: words_in(s.text, words) }));
-		if (new Set(found.flatMap((f) => f.words)).size < words.length) continue;
-		const best = found.reduce((a, b) => (b.words.length > a.words.length ? b : a));
-		hits.push({ entry, snippet: make_snippet(best.s, find_marks(one_line(best.s.text), words)) });
+		const fit = entry_fit(parts, terms);
+		if (fit) (fit.near ? near : spread).push(term_hit(entry, fit.best, terms));
 	}
+	const hits = near.length > 0 ? near : spread;
+	return { hits: sort_newest(hits), spread: near.length > 0 ? sort_newest(spread) : [] };
+}
+
+/** Hits sorted newest first. */
+export function sort_newest<T extends SearchHit>(hits: T[]): T[] {
 	return hits.sort((a, b) => (a.entry.date < b.entry.date ? 1 : a.entry.date > b.entry.date ? -1 : 0));
 }
 
 /** Section text on one line (same length), so phrases match across line breaks. */
 function one_line(text: string): string {
 	return text.replace(/\n/g, ' ');
-}
-
-/** The terms that occur in `text`. */
-function words_in(text: string, words: readonly string[]): string[] {
-	const folded = fold(one_line(text));
-	return words.filter((w) => folded.includes(w));
 }
 
 

@@ -86,30 +86,74 @@ export function plain_line(line: string): string {
 	return s.replace(/\s+/g, ' ').trim();
 }
 
+/** Spaces as long as the match, so offsets stay the same. */
+function blank(match: string): string {
+	return ' '.repeat(match.length);
+}
+
+/**
+ * A source line with what `plain_line` drops blanked out (same length): comments, embeds and
+ * link targets, so a search in the raw line finds the words the index saw.
+ */
+export function mask_line(line: string): string {
+	return line
+		.replace(/%%.*?%%/g, blank)
+		.replace(/<!--.*?-->/g, blank)
+		.replace(WIKI_EMBED, blank)
+		.replace(MD_EMBED, blank)
+		.replace(/\[\[[^\]|]*\|/g, blank)
+		.replace(/\]\([^)]*\)/g, blank);
+}
+
 /** Plain text of source lines, without empty lines. */
 function plain_text(lines: readonly string[]): string {
 	return lines.map(plain_line).filter((l) => l !== '').join('\n');
 }
 
-/** Parse a journal note into plain text per section and its attachments. */
-export function parse_entry(date: string, text: string, defs: readonly SectionDef[]): JournalEntry {
-	const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
+/** Lines of one part of a note: `[from, to)`, without its heading; `heading` is its line or null. */
+export interface PartLines {
+	id: string;
+	heading: number | null;
+	from: number;
+	to: number;
+}
+
+/** Note text as lines without `\r`. */
+export function note_lines(text: string): string[] {
+	return text.split('\n').map((l) => l.replace(/\r$/, ''));
+}
+
+/**
+ * Parts of a note with content (text or attachments), in document order: text outside the known
+ * sections (id `''`) and the sections. Their index is the index in `JournalEntry.sections`.
+ */
+export function entry_parts(lines: readonly string[], defs: readonly SectionDef[]): PartLines[] {
 	const found = find_sections(lines, defs).sort((a, b) => a.line - b.line);
-	const parts: { id: string; lines: string[] }[] = [];
+	const parts: PartLines[] = [];
 	let pos = body_start(lines);
 	for (const s of found) {
-		parts.push({ id: '', lines: lines.slice(pos, s.line) });
-		parts.push({ id: s.id, lines: lines.slice(s.line + 1, s.end) });
+		parts.push({ id: '', heading: null, from: pos, to: s.line });
+		parts.push({ id: s.id, heading: s.line, from: s.line + 1, to: s.end });
 		pos = s.end;
 	}
-	parts.push({ id: '', lines: lines.slice(pos) });
+	parts.push({ id: '', heading: null, from: pos, to: lines.length });
+	return parts.filter((p) => has_content(lines.slice(p.from, p.to)));
+}
+
+/** True if lines have plain text or attachments. */
+function has_content(lines: readonly string[]): boolean {
+	return lines.some((line) => plain_line(line) !== '' || line_attachments(line).length > 0);
+}
+
+/** Parse a journal note into plain text per section and its attachments. */
+export function parse_entry(date: string, text: string, defs: readonly SectionDef[]): JournalEntry {
+	const lines = note_lines(text);
 	const sections: EntrySection[] = [];
 	const attachments: string[] = [];
-	for (const part of parts) {
-		const files = part.lines.flatMap(line_attachments);
-		const plain = plain_text(part.lines);
-		attachments.push(...files);
-		if (plain !== '' || files.length > 0) sections.push({ id: part.id, text: plain });
+	for (const part of entry_parts(lines, defs)) {
+		const part_lines = lines.slice(part.from, part.to);
+		attachments.push(...part_lines.flatMap(line_attachments));
+		sections.push({ id: part.id, text: plain_text(part_lines) });
 	}
 	return { date, sections, attachments };
 }

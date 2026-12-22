@@ -53,4 +53,17 @@ describe('similar_entries', () => {
 		expect(similar_entries(entries, filter({ query: 'gott' }), new Set(), 1).map((h) => h.entry.date)).toEqual(['2026-02-01']);
 		expect(similar_entries(entries, filter({ query: 'und der' }), new Set())).toEqual([]);
 	});
+
+	it('puts spread entries first with score 1, without doubles, within the limit', () => {
+		const spread = [{ entry: entries[2]!, snippet: null }];
+		const hits = similar_entries(entries, filter({ query: 'glauben gott sorgen' }), new Set(['2026-02-01']), 50, spread);
+		expect(hits.map((h) => [h.entry.date, h.score])).toEqual([['2026-03-01', 1], ['2026-01-01', 1]]);
+		expect(similar_entries(entries, filter({ query: 'gott' }), new Set(), 1, spread).map((h) => h.entry.date)).toEqual(['2026-03-01']);
+		expect(similar_entries(entries, filter({ query: 'gott' }), new Set(['2026-03-01']), 50, spread).map((h) => h.entry.date)).toEqual(['2026-02-01', '2026-01-01']);
+	});
+
+	it('keeps the part index of the snippet', () => {
+		const two: JournalEntry = { date: '2026-05-01', sections: [{ id: 'dream', text: 'Meer' }, { id: '', text: 'Gott sorgt' }], attachments: [] };
+		expect(similar_entries([two], filter({ query: 'gott' }), new Set())[0]!.snippet!.part).toBe(1);
+	});
 });

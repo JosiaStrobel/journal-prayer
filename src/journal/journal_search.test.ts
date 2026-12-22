@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEntry } from './entry';
-import { custom_bounds, custom_period, entry_years, find_marks, query_terms, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
+import { custom_bounds, custom_period, entry_years, merge_ranges, query_terms, is_period, period_range, search_entries, type SearchFilter } from './journal_search';
 
 const ENTRIES: JournalEntry[] = [
 	{ date: '2026-01-05', sections: [{ id: 'thoughts', text: 'Spaziergang am Fluss' }], attachments: [] },
@@ -16,17 +16,11 @@ const ENTRIES: JournalEntry[] = [
 ];
 
 const filter = (f: Partial<SearchFilter>): SearchFilter => ({ query: '', sections: [], from: null, to: null, ...f });
-const dates = (f: Partial<SearchFilter>): string[] => search_entries(ENTRIES, filter(f)).map((h) => h.entry.date);
+const dates = (f: Partial<SearchFilter>): string[] => search_entries(ENTRIES, filter(f)).hits.map((h) => h.entry.date);
 
-describe('find_marks', () => {
-	it('finds words case- and accent-insensitively and merges overlaps', () => {
-		expect(find_marks('Müller und MULLER', ['muller'])).toEqual([[0, 6], [11, 17]]);
-		expect(find_marks('abcdef', ['abc', 'cde'])).toEqual([[0, 5]]);
-	});
-
-	it('maps ranges back to decomposed text', () => {
-		const text = 'Cafe\u0301 au lait';
-		expect(find_marks(text, ['cafe'])).toEqual([[0, 5]]);
+describe('merge_ranges', () => {
+	it('sorts ranges and joins overlapping ones', () => {
+		expect(merge_ranges([[11, 17], [0, 6], [3, 8]])).toEqual([[0, 8], [11, 17]]);
 	});
 });
 
@@ -49,26 +43,76 @@ describe('search_entries', () => {
 	});
 
 	it('takes the snippet from the section with the most words', () => {
-		const [hit] = search_entries(ENTRIES, filter({ query: 'haus danke' }));
+		const [hit] = search_entries(ENTRIES, filter({ query: 'haus danke' })).hits;
 		expect(hit!.snippet).toEqual({
 			section: 'prayer',
+			part: 1,
 			text: '✅ Erhört: Anna – Neue Arbeit Danke für das Haus',
 			marks: [[29, 34], [43, 47]],
 			cut_start: false,
 			cut_end: false,
+			terms: ['haus', 'danke'],
 		});
 	});
 
 	it('cuts long text around the first match at word boundaries', () => {
 		const long = `${'wort '.repeat(30)}Treffer ${'ende '.repeat(40)}`.trim();
 		const entry: JournalEntry = { date: '2026-03-01', sections: [{ id: '', text: long }], attachments: [] };
-		const snippet = search_entries([entry], filter({ query: 'treffer' }))[0]!.snippet!;
+		const snippet = search_entries([entry], filter({ query: 'treffer' })).hits[0]!.snippet!;
 		expect(snippet.cut_start).toBe(true);
 		expect(snippet.cut_end).toBe(true);
 		expect(snippet.text.startsWith('wort')).toBe(true);
 		expect(snippet.text.endsWith('ende')).toBe(true);
 		const [s, e] = snippet.marks[0]!;
 		expect(snippet.text.slice(s, e)).toBe('Treffer');
+	});
+
+	it('treats punctuation as a word gap', () => {
+		const entry: JournalEntry = { date: '2026-03-01', sections: [{ id: 'thoughts', text: 'Und ich rief: „Herr, mein Gott!“' }], attachments: [] };
+		const [hit] = search_entries([entry], filter({ query: '"herr mein gott"' })).hits;
+		const [s, e] = hit!.snippet!.marks[0]!;
+		expect(hit!.snippet!.text.slice(s, e)).toBe('Herr, mein Gott');
+		expect(search_entries([entry], filter({ query: 'gott!' })).hits).toHaveLength(1);
+		expect(search_entries([entry], filter({ query: '"…"' })).hits).toHaveLength(1);
+	});
+
+	it('matches short words only whole', () => {
+		const entries: JournalEntry[] = [
+			{ date: '2026-03-01', sections: [{ id: 'thoughts', text: 'Gott wirkt durch seine Gnade.' }], attachments: [] },
+			{ date: '2026-03-02', sections: [{ id: 'thoughts', text: 'Gott, sei du mein Schutz.' }], attachments: [] },
+		];
+		const found = (query: string) => search_entries(entries, filter({ query })).hits.map((h) => h.entry.date);
+		expect(found('gott sei du')).toEqual(['2026-03-02']);
+		expect(found('gott sein')).toEqual(['2026-03-01']);
+	});
+
+	it('prefers terms close together in one section, spread entries go to spread', () => {
+		const filler = 'und so weiter '.repeat(10);
+		const entries: JournalEntry[] = [
+			{ date: '2026-03-01', sections: [{ id: 'thoughts', text: `Gott ist gut. ${filler} Mein Herz singt.` }], attachments: [] },
+			{ date: '2026-03-02', sections: [{ id: 'thoughts', text: `Ein Psalm. ${filler} Gott, sei du mein Gott.` }], attachments: [] },
+			{ date: '2026-03-03', sections: [{ id: 'dream', text: 'Ein Traum von Gott' }, { id: 'thoughts', text: 'Mein Tag' }], attachments: [] },
+		];
+		const result = (query: string) => {
+			const { hits, spread } = search_entries(entries, filter({ query }));
+			return { hits: hits.map((h) => h.entry.date), spread: spread.map((h) => h.entry.date) };
+		};
+		expect(result('gott mein')).toEqual({ hits: ['2026-03-02'], spread: ['2026-03-03', '2026-03-01'] });
+		expect(result('gott herz')).toEqual({ hits: ['2026-03-01'], spread: [] });
+		expect(result('traum tag')).toEqual({ hits: ['2026-03-03'], spread: [] });
+	});
+
+	it('puts the snippet where the terms stand close and keeps the part index', () => {
+		const text = `Gott ${'wort '.repeat(40)}Gott, sei du mein Gott.`;
+		const entry: JournalEntry = {
+			date: '2026-03-01',
+			sections: [{ id: '', text: 'Vorwort' }, { id: 'dream', text: 'Gott' }, { id: '', text }],
+			attachments: [],
+		};
+		const snippet = search_entries([entry], filter({ query: 'gott sei' })).hits[0]!.snippet!;
+		expect(snippet.part).toBe(2);
+		expect(snippet.cut_start).toBe(true);
+		expect(snippet.marks.map(([s, e]) => snippet.text.slice(s, e))).toEqual(['Gott', 'sei', 'Gott']);
 	});
 });
 
@@ -119,8 +163,9 @@ describe('query_terms and phrases', () => {
 		expect(query_terms('Haus  "Neue   Arbeit" „offen')).toEqual(['haus', 'neue arbeit', 'offen']);
 	});
 
-	it('matches a phrase across line breaks, not split words', () => {
-		expect(dates({ query: '"anna neue"' })).toEqual([]);
+	it('matches a phrase across line breaks and punctuation, not across sections', () => {
+		expect(dates({ query: '"anna neue"' })).toEqual(['2026-02-10']);
+		expect(dates({ query: '"haus anna"' })).toEqual([]);
 		expect(dates({ query: '"arbeit danke"' })).toEqual(['2026-02-10']);
 		expect(dates({ query: '"am meer"' })).toEqual(['2026-02-10']);
 	});

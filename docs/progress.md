@@ -135,6 +135,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 22c Navigation in Log-Dateien: Zeile „‹ vorheriges Log · Tagebuch · nächstes Log ›“ unter dem Titel (`day_log_of`/`log_dates` in `day_logs.ts` mit Tests, `log_nav`/`show_links` in `note_display.ts`) – Desktop getestet; mittig mit drei festen Plätzen (Raster `1fr auto 1fr`, fehlende Links als unsichtbare Platzhalter, Klasse `is-log-nav`), Daten ohne Jahr (`without_year` in `src/shared/date_format.ts` mit Tests), am Handy nur Pfeile; Mitte: Tagebuch-Symbol mit ausgeschriebenem Wochentag des Logs (Platz des längsten Namens, `render_short_date` mit Format), ohne Tagebuch-Notiz blass, kein Link – noch nicht getestet
   - [x] 22d Logs ohne Tagebuch-Notiz: Link-Zeile in der Tagesansicht (`day_view.ts`), Tagebuch-Symbol der Log-Navigation ohne Notiz blass als Link zur Tagesansicht, Calendar: Gedrückthalten zeigt Log-Links unter der Karte bzw. allein (`show_day` in `calendar_tab.ts`); Link-Zeile ausgelagert nach `src/journal/log_line.ts`, `day_logs`/`in_log_folder`/`open_path` in `journal.ts` – getestet
   - [x] 22e Log-Navigation: Tagebuch-Symbol öffnet den Kalender beim Monat des Logs (`open_journal_view(app, date)`, `show_calendar`, `show_date`; eigener Symbol-Link per `icon_action` in `log_line.ts`), Wochentag die Tagebuch-Notiz bzw. Tagesansicht – Desktop getestet
+- Teilschritt 23 (Suche verbessert wie moc-tree, abgestimmt 2026-12-22, siehe Konzept „Search“):
+  - [x] 23a `src/shared/text_search.ts` (`word_fold`, `term_positions`, `near_window`, `text_hits` …) aus moc-tree, Tests
+  - [x] 23b `search_entries`: Satzzeichen als Wortgrenze, kurze Wörter ganz, Nähe je Abschnitt mit Rückfall, Ausschnitt an der nahen Stelle (`Snippet.part`/`terms`), verteilte Einträge als ähnliche (`similar_entries(…, spread)`) – Desktop getestet
+  - [x] 23c Sprung zur Fundstelle: `entry_parts`/`mask_line` in `entry.ts`, `src/journal/text_hit.ts` (Tests), `open_hit.ts`; Karte und Menü öffnen an der Stelle; Ausschnitt am Desktop per Ziehen markierbar – Desktop getestet
+  - [x] Schalter „Similar“ entscheidet allein (ohne Treffer trotzdem ähnliche); bei < 10 Treffern Hinweis „N similar hidden“ unter den Filtern mit Pfeil auf den Schalter (`render_similar_hint`/`place_hint` in `search_tab.ts`) – Desktop getestet
+  - [ ] 23d Test am Handy: Sprung (Auswahl sichtbar, keine Tastatur), Hinweis antippen, Pfeil unter dem Schalter
 - [x] Doppelte Titel nach häufigem Notizwechsel: eigener Titel wird jetzt unter allen Geschwistern gesucht, Überzählige entfernt, direkt hinter den Inline title gesetzt (`own_sibling`/`place_after` in `note_display.ts`) – Desktop, Tablet und Handy getestet
 - [x] „+“ statt Pfeil, wenn es keinen nächsten Eintrag gibt (`BarNav.create`, `open_today` in `new_entry.ts`, `src/views/choice_modal.ts`) und Nachtregel vor 4:00 (`src/journal/night.ts` mit Tests) – ohne Test in Obsidian committet, Nacht-Dialog ungetestet
 
@@ -145,6 +151,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - 2026-12-10: Gebetskacheln heben sich stärker ab (Rand, Schatten, auf Listen-Hintergrund `--background-primary`), Abstand 6 px. Detailansicht: gleiches Gelb wie die Kachel nach dem Beten (gemeinsame Variablen `--journal-prayer-prayed-fill`/`-border`), Karte und Anliegen mit Rand und Schatten wie die Kacheln. Desktop getestet.
 
 - 2026-12-16: Wunsch, Schlaf-/Routinezeiten (Aufwachen, Aufstehen … Schlafengehen) und Sport zu tracken, bewusst nicht in journal-prayer: eigenes Plugin `day-rhythm` angelegt (Konzept dort, GitHub `JosiaStrobel/day-rhythm`). Das Worklog-Skript erfasst es schon über den Glob für `PluginDev/.obsidian/plugins/*`.
+
+- 2026-12-22: Testdaten der Suche in `Journal/2020/` (2020-03-01 bis -07, je „Test N (…)“: Satzzeichen, kurze Wörter, nah/weit/verschiedene Abschnitte, Ausschnitt an der nahen Stelle); `Journal/2023–2026` sind echte Daten aus dem privaten Vault (vom Nutzer kopiert).
 
 ## Bekannte Probleme
 
@@ -192,4 +200,4 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
+Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

@@ -6,9 +6,10 @@
  */
 
 import { fold } from '../shared/fold';
+import { word_terms } from '../shared/text_search';
 import type { JournalEntry } from './entry';
 import {
-	filtered_sections,
+	filtered_parts,
 	in_range,
 	make_snippet,
 	merge_ranges,
@@ -93,29 +94,38 @@ export function fuzzy_match(text: string, words: readonly FuzzyWord[]): { found:
 	return { found, ranges: merge_ranges(ranges) };
 }
 
+/** The first marked word of a text as a word term (jump target of a similar hit). */
+function first_word(text: string, ranges: readonly [number, number][]): string[] {
+	const first = ranges[0];
+	return first ? word_terms([fold(text.slice(first[0], first[1]))]) : [];
+}
+
 /**
  * Entries in the filter that contain at least MIN_SCORE of the counted search words (in any of
- * the selected sections), except the dates in `skip` (the exact hits). Highest share first,
- * then newest; at most `limit`. The snippet comes from the section with the most words.
+ * the selected sections), except the dates in `skip` (the exact hits). `spread` (entries with all
+ * terms, but not close together) come first with score 1, then the others by highest share, then
+ * newest; at most `limit` in all. The snippet comes from the section with the most words.
  */
 export function similar_entries(
 	entries: readonly JournalEntry[],
 	filter: SearchFilter,
 	skip: ReadonlySet<string>,
 	limit = SIMILAR_LIMIT,
+	spread: readonly SearchHit[] = [],
 ): SimilarHit[] {
+	const first: SimilarHit[] = spread.filter((h) => !skip.has(h.entry.date)).map((h) => ({ ...h, score: 1 }));
+	const taken = new Set([...skip, ...first.map((h) => h.entry.date)]);
 	const words = fuzzy_words(filter.query);
-	if (words.length === 0) return [];
 	const hits: SimilarHit[] = [];
-	for (const entry of entries) {
-		if (skip.has(entry.date) || !in_range(entry, filter)) continue;
-		const found = filtered_sections(entry, filter).map((s) => ({ s, ...fuzzy_match(s.text.replace(/\n/g, ' '), words) }));
+	for (const entry of words.length > 0 ? entries : []) {
+		if (taken.has(entry.date) || !in_range(entry, filter)) continue;
+		const found = filtered_parts(entry, filter).map((p) => ({ p, ...fuzzy_match(p.section.text.replace(/\n/g, ' '), words) }));
 		const all = new Set(found.flatMap((f) => [...f.found]));
 		const score = all.size / words.length;
 		if (score < MIN_SCORE) continue;
 		const best = found.reduce((a, b) => (b.found.size > a.found.size ? b : a));
-		hits.push({ entry, snippet: make_snippet(best.s, best.ranges), score });
+		hits.push({ entry, snippet: make_snippet(best.p, best.ranges, first_word(best.p.section.text, best.ranges)), score });
 	}
 	hits.sort((a, b) => b.score - a.score || (a.entry.date < b.entry.date ? 1 : a.entry.date > b.entry.date ? -1 : 0));
-	return hits.slice(0, limit);
+	return [...first, ...hits].slice(0, limit);
 }

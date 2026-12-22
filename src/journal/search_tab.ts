@@ -45,6 +45,11 @@ export class SearchTab {
 	private results: HTMLElement | null = null;
 	private input: HTMLInputElement | null = null;
 	private filters: HTMLElement | null = null;
+	/** The "Similar" chip, and the hint below it while few hits hide similar entries. */
+	private similar_chip: HTMLButtonElement | null = null;
+	private similar_hint: HTMLElement | null = null;
+	/** Keeps the hint's arrow below the chip when the filter row changes. */
+	private readonly hint_observer = new ResizeObserver(() => this.place_hint());
 	/** Labels of the chips only while the filter row fits in one line, like the journal bar. */
 	private readonly fit = new BarFit();
 
@@ -97,6 +102,7 @@ export class SearchTab {
 	cancel(): void {
 		this.schedule_search.cancel();
 		this.fit.disconnect();
+		this.hint_observer.disconnect();
 	}
 
 	private readonly schedule_search = debounce(() => this.search(), SEARCH_DELAY_MS, true);
@@ -127,14 +133,13 @@ export class SearchTab {
 			chip.setAttr('aria-label', def.heading);
 			chip.toggleClass('is-active', this.state.sections.includes(def.id));
 		}
-		const similar = add_chip('is-similar', 'sparkles', t('journal.view.similar_chip'), () => {
-			this.state.similar_always = !this.state.similar_always;
-			similar.toggleClass('is-active', this.state.similar_always);
-			this.save();
-			this.search();
-		});
+		const similar = add_chip('is-similar', 'sparkles', t('journal.view.similar_chip'), () => this.toggle_similar());
 		setTooltip(similar, t('journal.view.similar_chip_tooltip'));
 		similar.toggleClass('is-active', this.state.similar_always);
+		this.similar_chip = similar;
+		this.hint_observer.disconnect();
+		this.hint_observer.observe(el);
+		this.hint_observer.observe(similar);
 		this.render_period(el);
 	}
 
@@ -197,11 +202,45 @@ export class SearchTab {
 		this.render_filters(filters);
 	}
 
+	/** Switch similar entries on or off and search again. */
+	private toggle_similar(): void {
+		this.state.similar_always = !this.state.similar_always;
+		this.similar_chip?.toggleClass('is-active', this.state.similar_always);
+		this.save();
+		this.search();
+	}
+
+	/** Hint "N similar hidden" with an arrow pointing up to the "Similar" chip; tap shows them. */
+	private render_similar_hint(el: HTMLElement, count: number): void {
+		const hint = el.createDiv({ cls: 'journal-prayer-similar-hint' });
+		setIcon(hint.createSpan({ cls: 'journal-prayer-similar-hint-arrow' }), 'arrow-up');
+		const text = hint.createSpan({ cls: 'journal-prayer-similar-hint-text', text: t('journal.view.similar_hidden', { count }) });
+		setTooltip(text, t('journal.view.similar_hidden_tooltip'));
+		text.addEventListener('click', () => this.toggle_similar());
+		this.similar_hint = hint;
+		this.place_hint();
+	}
+
+	/** Arrow below the middle of the chip, text centered on it but inside the row. */
+	private place_hint(): void {
+		const hint = this.similar_hint;
+		const chip = this.similar_chip;
+		const text = hint?.querySelector<HTMLElement>('.journal-prayer-similar-hint-text');
+		if (!hint?.isConnected || !chip || !text) return;
+		const row = hint.getBoundingClientRect();
+		const box = chip.getBoundingClientRect();
+		const x = box.left + box.width / 2 - row.left;
+		const width = text.offsetWidth;
+		const left = Math.max(0, Math.min(x - width / 2, row.width - width));
+		hint.setCssProps({ '--journal-prayer-hint-arrow': `${x}px`, '--journal-prayer-hint-text': `${left}px` });
+	}
+
 	/** Run the search and draw the hits; without any filter only a hint. */
 	private search(keep = 0): void {
 		const el = this.results;
 		if (!el) return;
 		el.empty();
+		this.similar_hint = null;
 		const { query, period } = this.state;
 		// Sections removed in the settings no longer filter.
 		const sections = this.state.sections.filter((id) => this.ctx.sections.some((d) => d.id === id));
@@ -218,12 +257,19 @@ export class SearchTab {
 			return;
 		}
 		const filter = { query, sections, ...period_range(period, today) };
-		const hits = search_entries(this.entries, filter);
-		const similar = this.state.similar_always || hits.length < SIMILAR_BELOW ? similar_entries(this.entries, filter, new Set(hits.map((h) => h.entry.date))) : [];
+		const { hits, spread } = search_entries(this.entries, filter);
+		// The chip decides (without any hit they are shown anyway); with few hits the similar
+		// entries are counted to point to the chip.
+		const shown = this.state.similar_always || hits.length === 0;
+		const similar = shown || hits.length < SIMILAR_BELOW
+			? similar_entries(this.entries, filter, new Set(hits.map((h) => h.entry.date)), undefined, spread)
+			: [];
 		const count = hits.length === 1 ? t('journal.view.result_count_one') : t('journal.view.result_count', { count: hits.length });
-		const text = similar.length > 0 ? `${count} · ${t('journal.view.similar_count', { count: similar.length })}` : count;
-		el.createDiv({ cls: 'journal-prayer-result-count', text });
-		const items = [...hits.map((hit) => ({ hit, similar: false })), ...similar.map((hit) => ({ hit, similar: true }))].sort(
+		if (similar.length > 0 && !shown) this.render_similar_hint(el, similar.length);
+		const line = el.createDiv({ cls: 'journal-prayer-result-count', text: count });
+		if (similar.length > 0 && shown) line.appendText(` · ${t('journal.view.similar_count', { count: similar.length })}`);
+		const visible = shown ? similar : [];
+		const items = [...hits.map((hit) => ({ hit, similar: false })), ...visible.map((hit) => ({ hit, similar: true }))].sort(
 			(a, b) => (a.hit.entry.date < b.hit.entry.date ? 1 : a.hit.entry.date > b.hit.entry.date ? -1 : 0),
 		);
 		this.list.render(el.createDiv(), items, keep);

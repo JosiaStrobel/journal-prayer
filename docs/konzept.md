@@ -186,9 +186,31 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
   4 Buchstaben); Füllwörter zählen nicht. Sortiert nach Übereinstimmung, dann neueste zuerst. Kein
   Synonym-Wörterbuch.
   Schalter „Ähnliche“ bei den Filtern (pro Gerät) zeigt ähnliche Einträge auch bei vielen Treffern.
+  Geändert 2026-12-22: Der Schalter entscheidet allein (Standard aus), ohne Treffer erscheinen
+  ähnliche Einträge trotzdem. Bei weniger als 10 Treffern und ausgeschaltetem Schalter werden sie
+  gezählt: Direkt unter den Filtern steht „N ähnliche ausgeblendet“ (lila, Tippen schaltet ein),
+  ein Pfeil darüber zeigt auf den Schalter und hüpft beim Erscheinen zweimal (eigene Zeile statt
+  Rahmen am Schalter, der sonst wie „aktiv“ aussähe).
   Ähnliche Einträge stehen zeitlich zwischen den Treffern (keine eigene Überschrift), markiert mit
   gestricheltem lila Rahmen, Funkel-Symbol und lila Hervorhebung (exakte Treffer gelb). Treffer-Karten:
   erst der Ausschnitt, darunter rechts Datum und Symbole in gleicher Schriftgröße.
+  Suche verbessert (abgestimmt 2026-12-22, wie moc-tree, CLAUDE.md „Erprobte Muster → Textsuche“):
+  Satzzeichen zählen als Wortgrenze (`"herr mein gott"` findet „Herr, mein Gott“, auch über
+  Zeilenumbrüche); Suchwörter bis 3 Buchstaben nur als ganzes Wort. Nähe-Regel: Anfänge der
+  Suchwörter höchstens 12 Wörter auseinander, **innerhalb eines Abschnitts** (aneinandergehängte
+  Abschnitte wären keine echte Nähe; Wortgruppen wie bisher je Abschnitt). Gibt es im Filter keinen
+  solchen Eintrag, gelten Einträge mit allen Wörtern irgendwo in den gewählten Abschnitten
+  (Rückfall); gibt es nahe, erscheinen die verteilten als ähnliche Einträge (Übereinstimmung 1, vor
+  den unscharfen). Ausschnitt aus dem Abschnitt mit der nahen Stelle, alle Vorkommen markiert.
+  Sprung: Tippen auf die Trefferkarte und „Open“/„Open to the right“ im Menü öffnen die Tagesnotiz an
+  der Fundstelle (Editor: markiert, kein `focus()` am Handy; Lesemodus: nur zur Zeile scrollen). Die
+  Stelle wird beim Öffnen aus der Rohdatei berechnet (Abschnitt wie beim Index suchen, darin mit
+  `word_fold`), der Index bleibt unverändert. Ähnliche Treffer springen zum ersten markierten Wort;
+  Rückfall: Überschrift des Abschnitts, sonst Notizanfang. Kein Sprung, wenn im Ausschnitt Text
+  markiert ist. Timeline-Karten öffnen wie bisher oben. „Ähnliche Einträge“ erfüllen Satzzeichen-
+  und Kurzwort-Regel schon (Wortmuster, Wortinneres erst ab 4 Buchstaben). Das Suchfeld der
+  Gebetsübersicht (`matches_query`) bleibt unverändert: Filter beim Tippen über kurze Texte, die
+  Ganzwort-Regel würde Wortanfänge („Mü“) nicht mehr finden.
 - **Eintrag anlegen (abgestimmt 2026-12-07, Variante A):** Knopf „+“ rechts in der Tab-Leiste und
   in der Monatsleiste des Calendar. Tippen öffnet ein Menü: „Today“, „Yesterday“, „Choose date …“
   (Fenster mit Datumsfeld, am Handy oben, höchstens bis heute). Öffnet den Tag in neuem Tab (Notiz
@@ -764,6 +786,12 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
     `VoiceNotesApi` in `src/shared/voice_notes.ts` ergänzen.
 22. Verknüpfte Tages-Logs (siehe dort), nachdem das Worklog-Skript Dateien schreibt.
     - 22a reine Funktion mit Tests (Pfad je Log und Tag); 22b Einstellung, Anzeige, i18n.
+23. Suche verbessert (siehe „Journal-Übersicht → Search“, 2026-12-22).
+    - 23a `src/shared/text_search.ts` aus moc-tree (`word_fold`, `word_term`, `term_positions`,
+      `near_window`, `text_hits`) mit Tests; 23b `search_entries` mit Kurzwort- und Nähe-Regel je
+      Abschnitt, Rückfall, Ausschnitt an der nahen Stelle (`Snippet.part`), verteilte Einträge als
+      ähnliche; 23c Sprung: `entry_parts` (Zeilenbereiche), `src/journal/text_hit.ts` (Rohdatei →
+      Zeile/Spalte) mit Tests, Öffnen aus Karte und Menü; 23d Test Desktop und Handy.
 
 ## Offen
 
