@@ -5,6 +5,8 @@ import { format_date_as, short_date_no_year } from '../views/date_text';
 import { journal_icon } from '../views/icons';
 import { on_press, type PressPoint } from '../views/press';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
+import type { EventIndex } from './event_index';
+import { event_line_links } from './event_line';
 import { DAY_VIEW_TYPE, type Journal } from './journal';
 import { add_journal_link_items } from './journal_link';
 import { adjacent_dates, journal_path } from './journal_path';
@@ -26,13 +28,14 @@ const INLINE_HIDDEN_CLASS = 'journal-prayer-inline-title-hidden';
  * Display of journal notes in markdown views: marks their containers with CSS classes, so
  * styles.css can apply the chosen note style and hide the properties in Live Preview and Reading view (Source mode keeps the YAML),
  * shows a long date title in place of the inline title (file name unchanged) and below it links to
- * the linked day logs of that date. Day files of a linked log get a line to the previous and next
+ * the events and linked day logs of that date. Day files of a linked log get a line to the previous and next
  * file of that log and to the journal note of the day.
  */
 export class JournalNoteDisplay {
 	constructor(
 		private readonly app: App,
 		private readonly journal: Journal,
+		private readonly events: EventIndex,
 		private readonly settings: () => PluginSettings,
 	) {}
 
@@ -51,6 +54,7 @@ export class JournalNoteDisplay {
 			component.registerEvent(this.app.vault.on('delete', on_log_change));
 		});
 		this.app.workspace.onLayoutReady(update);
+		component.register(this.events.on_change(update));
 		component.register(() =>
 			this.each_view((view) => {
 				view.containerEl.removeClass(NOTE_CLASS, HIDE_PROPERTIES_CLASS, ...style_classes());
@@ -78,7 +82,10 @@ export class JournalNoteDisplay {
 			const exists = (path: string): boolean => this.app.vault.getFileByPath(path) !== null;
 			const log = date || !view.file ? null : day_log_of(settings.linkedDayLogs, view.file.path);
 			const links: LineLink[] = date
-				? day_log_links(settings.linkedDayLogs, date, exists).map((link) => ({ text: link.label, path: link.path }))
+				? [
+						...event_line_links(this.events.on(date), date),
+						...day_log_links(settings.linkedDayLogs, date, exists).map((link) => ({ text: link.label, path: link.path })),
+					]
 				: log
 					? this.log_nav(log, settings.journalFolder, exists)
 					: [];

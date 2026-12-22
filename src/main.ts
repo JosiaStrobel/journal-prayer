@@ -3,6 +3,7 @@ import { FormatWriter } from './ai/format_writer';
 import { set_language, t } from './i18n';
 import { DayView } from './journal/day_view';
 import { journal_editor_extensions } from './journal/editor_extensions';
+import { EventIndex } from './journal/event_index';
 import { DAY_VIEW_TYPE, Journal } from './journal/journal';
 import { JournalIndex } from './journal/journal_index';
 import { copy_journal_link } from './journal/journal_link';
@@ -26,7 +27,8 @@ export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	journal = new Journal(this.app, () => this.settings);
 	readonly journal_index = new JournalIndex(this.app, this.journal);
-	readonly note_display = new JournalNoteDisplay(this.app, this.journal, () => this.settings);
+	readonly event_index = new EventIndex(this.app, () => this.settings);
+	readonly note_display = new JournalNoteDisplay(this.app, this.journal, this.event_index, () => this.settings);
 	prayer_log = new PrayerLogStore(this.app, () => this.settings);
 	requests = new RequestActions(this.app, this.journal);
 	readonly ai_format = new FormatWriter(this.app, () => this.settings);
@@ -35,7 +37,7 @@ export default class MainPlugin extends Plugin {
 		set_language(getLanguage());
 		await this.load_settings();
 		this.addSettingTab(new SettingsTab(this.app, this));
-		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal));
+		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal, this.event_index));
 		this.registerView(PRAYER_VIEW_TYPE, (leaf) => new PrayerView(leaf, () => this.settings, () => this.save_settings(), this.prayer_log, this.requests));
 		this.registerView(JOURNAL_VIEW_TYPE, (leaf) => new JournalView(leaf, this.journal, this.journal_index, () => this.settings));
 		this.addRibbonIcon(journal_icon(), t('command.open_journal_overview'), () => void open_journal_view(this.app));
@@ -105,6 +107,7 @@ export default class MainPlugin extends Plugin {
 		this.ai_format.attach(this);
 		this.journal.attach(this);
 		this.journal_index.attach(this);
+		this.event_index.attach(this);
 		this.note_display.attach(this);
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {

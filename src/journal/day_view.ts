@@ -8,6 +8,8 @@ import { BAR_LABEL_SELECTOR, BarFit, render_section_buttons } from './section_bu
 import { bible_reading_icon } from '../views/icons';
 import { open_today } from './new_entry';
 import { render_log_line } from './log_line';
+import type { EventIndex } from './event_index';
+import { event_line_links } from './event_line';
 
 /** Date `YYYY-MM-DD` as long local text in Obsidian's language, e.g. "Donnerstag, 3. Dezember 2026". */
 function long_date(date: string): string {
@@ -23,6 +25,7 @@ export class DayView extends ItemView {
 	constructor(
 		leaf: WorkspaceLeaf,
 		private readonly journal: Journal,
+		private readonly events: EventIndex,
 	) {
 		super(leaf);
 	}
@@ -53,6 +56,7 @@ export class DayView extends ItemView {
 				if (this.journal.in_log_folder(file.path)) this.render();
 			}),
 		);
+		this.register(this.events.on_change(() => this.render()));
 		this.render();
 	}
 
@@ -77,11 +81,14 @@ export class DayView extends ItemView {
 		el.empty();
 		el.addClass('journal-prayer-day');
 		el.createEl('h2', { text: long_date(this.date) });
-		const logs = this.journal.day_logs(this.date);
-		if (logs.length > 0) {
+		const links = [
+			...event_line_links(this.events.on(this.date), this.date),
+			...this.journal.day_logs(this.date).map((log) => ({ text: log.label, path: log.path })),
+		];
+		if (links.length > 0) {
 			render_log_line(
 				el,
-				logs.map((log) => ({ text: log.label, path: log.path })),
+				links,
 				(path, event) => {
 					// Like a link in a note: in place, with modifier in a new tab or split.
 					const mod = Keymap.isModEvent(event);

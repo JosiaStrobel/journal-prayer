@@ -2040,6 +2040,22 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 	padding: var(--size-2-1) 0;
 }
 
+/* Event links: icon, name and the muted day count ("Day 3/5"). */
+.journal-prayer-day-logs a.is-event {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+}
+
+.journal-prayer-day-logs a.is-event .journal-prayer-nav-icon {
+	display: inline-flex;
+	--icon-size: var(--icon-s);
+}
+
+.journal-prayer-day-logs .journal-prayer-line-note {
+	color: var(--text-muted);
+}
+
 /* Links that run an action (e.g. the day view for a missing journal note) have no href. */
 .journal-prayer-day-logs a.is-action {
 	cursor: var(--cursor-link);

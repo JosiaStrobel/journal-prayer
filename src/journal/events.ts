@@ -87,6 +87,26 @@ export function events_on<T extends JournalEvent>(events: readonly T[], date: st
 		.sort((a, b) => compare(a.start, b.start) || compare(a.name, b.name) || compare(a.path, b.path));
 }
 
+/** Events of the notes in `folder` among `paths`, sorted by start, name and path; others are ignored. */
+export function collect_events(
+	folder: string,
+	paths: Iterable<string>,
+	frontmatter: (path: string) => Readonly<Record<string, unknown>> | undefined,
+): JournalEvent[] {
+	const events: JournalEvent[] = [];
+	for (const path of paths) {
+		if (!in_event_folder(folder, path)) continue;
+		const event = parse_event(path, frontmatter(path));
+		if (event) events.push(event);
+	}
+	return events.sort((a, b) => compare(a.start, b.start) || compare(a.name, b.name) || compare(a.path, b.path));
+}
+
+/** True if a change at `path` (note, or a renamed or deleted folder) can affect the events in `folder`. */
+export function affects_event_folder(folder: string, path: string): boolean {
+	return folder !== '' && (path === folder || path.startsWith(`${folder}/`) || folder.startsWith(`${path}/`));
+}
+
 /** Plain string order (stable across locales, like the dates). */
 function compare(a: string, b: string): number {
 	return a < b ? -1 : a > b ? 1 : 0;

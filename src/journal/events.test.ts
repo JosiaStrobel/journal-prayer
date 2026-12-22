@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { event_day, event_days, event_length, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
+import { affects_event_folder, collect_events, event_day, event_days, event_length, event_span, events_on, in_event_folder, is_long_event, parse_event } from './events';
 
 const P = 'Journal/events/Freizeit.md';
 
@@ -136,5 +136,33 @@ describe('event_span', () => {
 	it('returns null outside', () => {
 		expect(event_span(TERM, '2026-09-01', '2026-09-30')).toBeNull();
 		expect(event_span(TERM, '2027-02-01', '2027-02-28')).toBeNull();
+	});
+});
+
+describe('collect_events', () => {
+	it('parses notes in the folder only and sorts them', () => {
+		const front: Record<string, Record<string, unknown>> = {
+			'E/b.md': { 'event-start': '2026-07-01' },
+			'E/a.md': { 'event-start': '2026-07-01' },
+			'E/sub/c.md': { 'event-start': '2026-06-01', 'event-end': '2026-06-03' },
+			'E/none.md': { title: 'No event' },
+			'Other/d.md': { 'event-start': '2026-01-01' },
+		};
+		expect(collect_events('E', [...Object.keys(front), 'E/missing.md'], (p) => front[p]).map((e) => e.path)).toEqual([
+			'E/sub/c.md',
+			'E/a.md',
+			'E/b.md',
+		]);
+	});
+});
+
+describe('affects_event_folder', () => {
+	it('matches notes inside, the folder itself and its parents', () => {
+		expect(affects_event_folder('Journal/events', 'Journal/events/a.md')).toBe(true);
+		expect(affects_event_folder('Journal/events', 'Journal/events')).toBe(true);
+		expect(affects_event_folder('Journal/events', 'Journal')).toBe(true);
+		expect(affects_event_folder('Journal/events', 'Journal/2026/2026-07-14.md')).toBe(false);
+		expect(affects_event_folder('Journal/events', 'Journal/events-old')).toBe(false);
+		expect(affects_event_folder('', 'a.md')).toBe(false);
 	});
 });

@@ -11,6 +11,11 @@ export function journal_icon(): string {
 	return first_icon('notebook-pen', 'book-open-text', 'book');
 }
 
+/** Icon of events (event notes, event links under the journal title). */
+export function event_icon(): string {
+	return first_icon('calendar-range', 'calendar-days', 'calendar');
+}
+
 /** Icon for "ask about it later". */
 export function ask_icon(): string {
 	return first_icon('message-circle-question-mark', 'message-circle-question', 'help-circle');
