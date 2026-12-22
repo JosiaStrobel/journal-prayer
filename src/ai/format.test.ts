@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parse_event } from '../journal/events';
 import { find_sections } from '../journal/sections';
 import { parse_cycle } from '../prayer/cycle';
 import { parse_impressions } from '../prayer/impressions';
@@ -48,6 +49,17 @@ describe('render_format', () => {
 			['2026-12-06', 'open'],
 		]);
 		expect(parse_cycle(note.find((l) => l.startsWith('prayer-cycle:'))!.slice(13))).not.toBeNull();
+		const front = Object.fromEntries(
+			example(text, 'event-start')
+				.filter((l) => /^[a-z-]+: /.test(l))
+				.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 2).replace(/^"(.*)"$/, '$1')]),
+		);
+		expect(parse_event('Journal/events/Freizeit Schweden.md', front)).toEqual({
+			path: 'Journal/events/Freizeit Schweden.md',
+			name: 'Freizeit: Schweden',
+			start: '2026-07-14',
+			end: '2026-07-20',
+		});
 		const log = parse_log(example(text, 'prayer-log-schema').join('\n'));
 		expect(log.map((e) => e.link)).toEqual(['prayer_anna', 'prayer_gemeinde']);
 	});
@@ -55,6 +67,7 @@ describe('render_format', () => {
 	it('follows folders, sections and lists from the settings', () => {
 		const settings = parse_settings({
 			journalFolder: 'Tagebuch',
+			eventFolder: 'Tagebuch/Ereignisse',
 			prayerFolder: 'Gebet',
 			prayerLogFolder: 'Gebet-Log',
 			prayerLists: ['A|B'],
@@ -63,6 +76,7 @@ describe('render_format', () => {
 		});
 		const custom = render_format(settings);
 		expect(custom).toContain('`Tagebuch/YYYY/YYYY-MM-DD.md`');
+		expect(custom).toContain('`Tagebuch/Ereignisse/<name>.md`');
 		expect(custom).toContain('`Gebet/prayer_<name>.md`');
 		expect(custom).toContain('`Gebet-Log/<device>.md`');
 		expect(custom).toContain('`A\\|B`');

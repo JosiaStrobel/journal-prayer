@@ -14,7 +14,7 @@ export const FORMAT_FILE_NAME = 'journal-prayer/format.md';
 /** Settings the description depends on. */
 export type FormatSettings = Pick<
 	PluginSettings,
-	'journalFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists' | 'prayerTitle'
+	'journalFolder' | 'eventFolder' | 'sections' | 'prayerFolder' | 'prayerLogFolder' | 'prayerLists' | 'prayerTitle'
 >;
 
 /** Text safe for one table cell. */
@@ -50,6 +50,7 @@ function render_overview(settings: FormatSettings): string[] {
 			['File', 'Content'],
 			[
 				[`\`${settings.journalFolder}/YYYY/YYYY-MM-DD.md\``, 'one journal note per day'],
+				[`\`${settings.eventFolder}/<name>.md\``, 'one note per event (one or more days)'],
 				[`\`${settings.prayerFolder}/prayer_<name>.md\``, 'one prayer note per person or topic'],
 				[`\`${settings.prayerLogFolder}/<device>.md\``, 'prayer log, one file per device'],
 			],
@@ -120,6 +121,29 @@ function render_journal(settings: FormatSettings): string[] {
 		);
 	}
 	return lines;
+}
+
+/** Section about event notes. */
+function render_events(settings: FormatSettings): string[] {
+	return [
+		'## Events',
+		'',
+		'```markdown',
+		'---',
+		'title: "Freizeit: Schweden"',
+		'event-start: 2026-07-14',
+		'event-end: 2026-07-20',
+		'---',
+		'Free text of the user (review, photos …).',
+		'```',
+		'',
+		`- Path \`${settings.eventFolder}/<name>.md\` (subfolders allowed). A note is an event only with a`,
+		'  valid `event-start: YYYY-MM-DD`; other notes in the folder are ignored.',
+		'- `event-end` is optional and inclusive; missing, invalid or not after the start = one-day event.',
+		'- Name: `title`, else the file name. Events may overlap.',
+		'- The journal notes of the event days are linked only in the display (computed from the dates);',
+		'  nothing is written into journal notes. To move or extend an event, change only its dates.',
+	];
 }
 
 /** Section about prayer notes. */
@@ -227,6 +251,8 @@ export function render_format(settings: FormatSettings): string {
 		...render_overview(settings),
 		'',
 		...render_journal(settings),
+		'',
+		...render_events(settings),
 		'',
 		...render_prayer_notes(settings),
 		'',
