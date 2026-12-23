@@ -1,6 +1,6 @@
 {
 	"name": "journal-prayer",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Daily journal with sections, calendar and search, plus prayer lists with rounds and answered prayers.",
 	"main": "main.js",
 	"type": "module",
