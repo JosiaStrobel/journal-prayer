@@ -725,8 +725,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
   (`prayerLists` in den Einstellungen von Hand auf die Reihenfolge aus Prayer Mate setzen),
   `prayer-source: prayer-mate` (bereits importierte Notizen erkennen, fremde nie überschreiben).
   `prayer-cycle` entfällt (Standard-Zyklus), außer `priorityLevel` ≥ 10000 („immer dran“) → `1d`.
-- **Gleiche Namen** (mehrere „Lydia“): Dateiname mit Suffix (`prayer_lydia_2`), Titel mit Liste
-  („Gebet: Lydia (SOBS Leute)“). Vom Nutzer angelegte Dateien gleichen Namens bekommen ebenfalls
+- **Gleiche Namen** (mehrere „Marta“): Dateiname mit Suffix (`prayer_marta_2`), Titel mit Liste
+  („Gebet: Marta (Hauskreis)“). Vom Nutzer angelegte Dateien gleichen Namens bekommen ebenfalls
   ein Suffix statt überschrieben zu werden. Reihenfolge fest (Kategorie, dann Subject nach
   `ordering`), damit ein zweiter Lauf dieselben Dateien trifft.
 - **Card → Anliegen:** erste Zeile `- [ ] Text [created:: <Datum>]`, weitere Zeilen eingerückt

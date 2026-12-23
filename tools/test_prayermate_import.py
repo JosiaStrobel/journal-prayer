@@ -18,8 +18,8 @@ def vault(tmp_path: Path) -> Path:
 
 
 SUBJECTS = [
-    Subject("Lydia", "Familie", [Card("Arbeit", date(2026, 7, 20))], last_prayed=date(2026, 9, 13)),
-    Subject("Lydia", "SOBS Leute"),
+    Subject("Marta", "Familie", [Card("Arbeit", date(2026, 7, 20))], last_prayed=date(2026, 9, 13)),
+    Subject("Marta", "Hauskreis"),
     Subject("Anna", "Familie"),
 ]
 
@@ -36,13 +36,13 @@ def test_load_settings(vault: Path) -> None:
 def test_plan_names_titles_and_log(vault: Path) -> None:
     plan = plan_import(SUBJECTS, vault, PrayerSettings())
     assert list(plan.files) == [
-        "prayer/prayer_lydia.md", "prayer/prayer_lydia_2.md", "prayer/prayer_anna.md",
+        "prayer/prayer_marta.md", "prayer/prayer_marta_2.md", "prayer/prayer_anna.md",
         "prayer-log/prayer-mate.md",
     ]
     assert plan.count("new") == 4
-    assert plan.renamed_titles == ["Gebet: Lydia (SOBS Leute)"]
-    assert plan.lists == ["Familie", "SOBS Leute"]
-    assert plan.files["prayer-log/prayer-mate.md"][1].endswith("2026-09-13 [[prayer_lydia]]\n")
+    assert plan.renamed_titles == ["Gebet: Marta (Hauskreis)"]
+    assert plan.lists == ["Familie", "Hauskreis"]
+    assert plan.files["prayer-log/prayer-mate.md"][1].endswith("2026-09-13 [[prayer_marta]]\n")
 
 
 def test_user_files_are_kept_and_rerun_is_stable(vault: Path) -> None:
@@ -62,9 +62,9 @@ def test_user_files_are_kept_and_rerun_is_stable(vault: Path) -> None:
 def test_changed_import_is_update_and_foreign_log_is_skipped(vault: Path) -> None:
     apply_plan(plan_import(SUBJECTS, vault, PrayerSettings()), vault)
     (vault / "prayer-log" / "prayer-mate.md").write_text("---\nprayer-log-schema: 1\n---\n")
-    changed = [Subject("Lydia", "Familie", [Card("Neu", date(2026, 8, 1))])] + SUBJECTS[1:]
+    changed = [Subject("Marta", "Familie", [Card("Neu", date(2026, 8, 1))])] + SUBJECTS[1:]
     plan = plan_import(changed, vault, PrayerSettings("prayer", "prayer-log", "Gebet.md"))
-    assert plan.files["prayer/prayer_lydia.md"][0] == "update"
+    assert plan.files["prayer/prayer_marta.md"][0] == "update"
     assert plan.files["prayer-log/prayer-mate.md"][0] == "skip"
     text = report(plan, PrayerSettings("prayer", "prayer-log", "Gebet.md"), write=False)
     assert "skip     prayer-log/prayer-mate.md" in text

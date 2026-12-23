@@ -157,7 +157,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Notizen zur Sitzung
 
-- 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; „SOBS Leute“ pausiert. „Prayer: Cornelius & Elena“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
+- 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; eine Liste pausiert. Eine Gebets-Notiz „Prayer: …“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
 
 - 2026-12-10: Gebetskacheln heben sich stärker ab (Rand, Schatten, auf Listen-Hintergrund `--background-primary`), Abstand 6 px. Detailansicht: gleiches Gelb wie die Kachel nach dem Beten (gemeinsame Variablen `--journal-prayer-prayed-fill`/`-border`), Karte und Anliegen mit Rand und Schatten wie die Kacheln. Desktop getestet.
 
@@ -203,6 +203,23 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Gebets-Detail: „Back“ kehrt an die vorherige Scrollposition von „Pray“ bzw. „All“ zurück statt an den Seitenanfang (`remember_back` in `prayer_view.ts`) – Desktop getestet
 - [x] „Pray“ nach Listen: Listen-Kästen mit Rahmen, im Dark Mode heller (11 % Textfarbe), Listennamen gelb (Light Mode 70 % Gelb mit Textfarbe, Dark Mode 65 % Gelb mit Schwarz; nicht eingestellte Listen grau) – Desktop getestet
 
+## Veröffentlichen
+
+Abgestimmt 2026-12-23 (Ablauf und Lehren aus marked-transcript). ID `journal-prayer` und Name im
+Katalog frei. Repo auf public gestellt 2026-12-23 (History bleibt, echte Namen nur in den Dateien
+ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` bleibt im Repo.
+
+- [x] `LICENSE` (0-BSD, eigener Name), `version-bump.mjs` (Zeilenumbruch am Ende), `release.yml`
+  (`checkout@v7`, `setup-node@v7`) aus dem Preset
+- [x] Echte Namen in Dateien durch Platzhalter ersetzt (`progress.md`, `konzept.md`, `tools/test_prayermate_import.py`)
+- [ ] `:has(` in `styles.css` (7×) durch Klassen ersetzen (Katalog-Warnung)
+- [ ] README auf Englisch mit Screenshots (`docs/images/`), „Network use and privacy“ (WhatsApp-Link,
+  Zwischenablage, optionale Kopplung an marked-transcript), Import-Werkzeuge in `tools/`
+- [ ] Tag `0.1.0` von Hand (Repo schon public; bei Fehlschlag neuer Tag statt Rerun), Draft prüfen,
+  Release-Notizen, „Publish release“
+- [ ] BRAT-Test im Vault `BratTest`
+- [ ] Einreichen auf community.obsidian.md, Listing (Categories, Short/Long description, Screenshots)
+
 ## Offen
 
 - `src/journal/calendar_tab.ts` hat ~360 Zeilen: bei Gelegenheit aufteilen (z. B. Monatsansicht mit Leiste und Event-Zeile in ein eigenes Modul).
@@ -220,4 +237,5 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
+Veröffentlichen (siehe oben): als Nächstes `:has(` ersetzen, dann README.
+Danach Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
