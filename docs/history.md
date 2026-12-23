@@ -21,3 +21,7 @@ _Archiv: abgeschlossene Schritte und ältere Notizen, wörtlich aus `progress.md
 - 2026-12-07: Fehler im Diarium-Import (nicht fette Vorlagen) behoben, „Abend“ → „Tagesrückblick“. Tablet: erst Plugin aktualisieren, dann synchronisieren.
 
 - 2026-12-04: Gedanken mit Uhrzeit verworfen bzw. zurückgestellt; Bibellese nur als `b:`-Link plus Link zur Lese-Notiz des Plans (Konzept). Build, Lint, 40 Tests ohne Meldungen; Bibellese am Desktop getestet. Gebet: Ordner `prayer/`, Dateien `prayer_<name>.md`, Wochentage `mon, thu` (Konzept). Protokoll in `prayer-log/<Gerät>.md`, Übersicht als Tab. 104 Tests.
+
+- 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; eine Liste pausiert. Eine Gebets-Notiz „Prayer: …“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
+
+- 2026-12-10: Gebetskacheln heben sich stärker ab (Rand, Schatten, auf Listen-Hintergrund `--background-primary`), Abstand 6 px. Detailansicht: gleiches Gelb wie die Kachel nach dem Beten (gemeinsame Variablen `--journal-prayer-prayed-fill`/`-border`), Karte und Anliegen mit Rand und Schatten wie die Kacheln. Desktop getestet.

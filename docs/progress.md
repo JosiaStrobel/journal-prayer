@@ -157,13 +157,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Notizen zur Sitzung
 
-- 2026-12-10: Echter Vault geprüft: nur „Meine Anliegen“ hat einen eigenen Zyklus (`1d`), alles andere Runden; eine Liste pausiert. Eine Gebets-Notiz „Prayer: …“ (auf Englisch angelegt) → „Gebet: …“, Anlass für die Titel-Einstellung.
-
-- 2026-12-10: Gebetskacheln heben sich stärker ab (Rand, Schatten, auf Listen-Hintergrund `--background-primary`), Abstand 6 px. Detailansicht: gleiches Gelb wie die Kachel nach dem Beten (gemeinsame Variablen `--journal-prayer-prayed-fill`/`-border`), Karte und Anliegen mit Rand und Schatten wie die Kacheln. Desktop getestet.
-
 - 2026-12-16: Wunsch, Schlaf-/Routinezeiten (Aufwachen, Aufstehen … Schlafengehen) und Sport zu tracken, bewusst nicht in journal-prayer: eigenes Plugin `day-rhythm` angelegt (Konzept dort, GitHub `JosiaStrobel/day-rhythm`). Das Worklog-Skript erfasst es schon über den Glob für `PluginDev/.obsidian/plugins/*`.
 
 - 2026-12-22: Testdaten der Suche in `Journal/2020/` (2020-03-01 bis -07, je „Test N (…)“: Satzzeichen, kurze Wörter, nah/weit/verschiedene Abschnitte, Ausschnitt an der nahen Stelle); `Journal/2023–2026` sind echte Daten aus dem privaten Vault (vom Nutzer kopiert).
+
+- 2026-12-23: Demo-Vault für Screenshots per Skript (außerhalb von PluginDev, Ordner mit
+  `.demo-vault`-Marker, Skript schreibt nur dort). Dabei „Current round since 3 days“ (Germanismus)
+  → „Round started 3 days ago“ in `en.ts` – im Demo-Vault getestet.
 
 ## Bekannte Probleme
 
@@ -214,10 +214,11 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] Echte Namen in Dateien durch Platzhalter ersetzt (`progress.md`, `konzept.md`, `tools/test_prayermate_import.py`)
 - [x] `:has(` in `styles.css` (7×) durch Klassen ersetzt (Katalog-Warnung) – Desktop getestet 2026-12-23;
   Handy offen: schwebende Knöpfe ohne Streifen unten, ohne nächsten Eintrag, „Due“-Leiste beim Tippen
-- [ ] README auf Englisch mit Screenshots (`docs/images/`), „Network use and privacy“ (WhatsApp-Link,
-  Zwischenablage, optionale Kopplung an marked-transcript), Import-Werkzeuge in `tools/` – Text
-  geschrieben 2026-12-23 (noch nicht committet); offen: Screenshots `journal-note.png`,
-  `prayer-phone.jpg` (erfundene Inhalte), Durchsicht durch den Nutzer
+- [x] README auf Englisch mit Screenshots `docs/images/journal-note.png` (Desktop, dunkel) und
+  `prayer-phone.png` (Desktop mit `app.emulateMobile(true)`, Fenster ~400 px breit, vorher schmal
+  ziehen, sonst Tablet-Oberfläche), „Network use and privacy“, Import-Werkzeuge in `tools/`.
+  Screenshots aus dem Demo-Vault (`tools/make_demo_vault.py <vault> [--today] [--write]`,
+  erfundene englische Inhalte, relativ zu heute; auch für die Katalog-Screenshots)
 - [x] Teilschritt 25 (Standardwerte nach Sprache, siehe Konzept „Einstellungen“): 25a
   `default_settings(lang)`, `parse_settings(raw, defaults)` mit Tests; 25b `plugin.defaults`,
   Speichern beim ersten Start, Einstellungsseite, README, `format.md` – PluginDev geprüft
@@ -245,5 +246,5 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 
 ## Nächster Schritt
 
-Veröffentlichen (siehe oben): als Nächstes README (Englisch, Screenshots).
+Veröffentlichen (siehe oben): README-Durchsicht durch den Nutzer, dann Tag `0.1.0`, BRAT-Test im leeren Vault `BratTest` mit Obsidian auf Englisch (zugleich Test 25b).
 Danach Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

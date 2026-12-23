@@ -448,7 +448,7 @@ alle drankommen. Ersetzt den Standard-Zyklus.
   ohne abgeschlossene Runde 4 Wochen. Notizen mit eigenem Zyklus verblassen ebenso. Gelb kräftiger
   als im Detail, Rand nur wenig stärker als die Füllung, im Dark Mode etwa ein Drittel kräftiger
   (abgestimmt 2026-12-09).
-- **Dauer der Runde:** dezent unter der Listen-Überschrift („Current round since 3 weeks“ /
+- **Dauer der Runde:** dezent unter der Listen-Überschrift („Round started 3 weeks ago“ /
   „Aktuelle Runde seit 3 Wochen“, geändert 2026-12-10; Tage unter 2 Wochen, Wochen unter 2 Monaten,
   sonst Monate); ist die Runde fertig „New round starts tomorrow“ / „Neue Runde startet morgen“.
   Abschaltbar (Einstellung `showRoundAge`, Standard an).
