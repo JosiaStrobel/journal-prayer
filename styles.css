@@ -1497,7 +1497,9 @@ body:not(.is-mobile) .journal-prayer-entry-preview.is-snippet {
 	top: var(--icon-s);
 	left: var(--journal-prayer-hint-text, 0);
 	white-space: nowrap;
-	text-decoration: underline dotted;
+	/* Dotted underline as a pattern: one 1px dot every 3px (border dots sit too close). */
+	padding-bottom: 1px;
+	background: linear-gradient(to right, currentColor 1px, transparent 1px) 0 100% / 3px 1px repeat-x;
 	cursor: var(--cursor-link);
 }
 
@@ -2261,7 +2263,7 @@ body:not(.is-phone) .journal-prayer-cal-filter-end {
 }
 
 .is-phone .journal-prayer-day-logs.is-log-nav {
-	column-gap: var(--size-4-6);
+	gap: var(--size-4-1) var(--size-4-6);
 }
 
 .is-phone .journal-prayer-day-logs.is-log-nav .journal-prayer-nav-arrow {

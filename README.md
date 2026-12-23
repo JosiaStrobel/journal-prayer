@@ -42,8 +42,8 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 The plugin works offline. It reads and writes only notes in your vault: journal notes, event notes, prayer notes and the prayer logs.
 
 - **No network access** and no telemetry. The only exception is the menu item "WhatsApp" when sharing an impression: it opens a `https://wa.me/?text=…` link with the text of the impression, and only when you choose it.
-- **Clipboard:** only written when you choose "Copy text", "Copy name", "Copy link" or a similar menu item or command.
-- **Vault access:** to build the journal overview, the plugin reads the journal folder. For the bible reading button it looks for reading logs and reading plans by their frontmatter (`reading-log-schema`, `reading-plan-schema`). For linking a person it lists notes as suggestions.
+- **Clipboard:** only written when you choose "Copy text", "Copy name", "Copy link" or a similar menu item or command; never read.
+- **Vault access:** the plugin lists the Markdown files of the vault (paths only) to find its own notes; it reads only the ones it needs. To build the journal overview, the plugin reads the journal folder. For the bible reading button it looks for reading logs and reading plans by their frontmatter (`reading-log-schema`, `reading-plan-schema`). For linking a person it lists notes as suggestions.
 - **Device name:** stored only on the device (not in `data.json`) and used as the file name of that device's prayer log.
 - **Optional:** with the setting "Format description for AI" the plugin writes a description of its note formats to `.ai-context/journal-prayer/format.md` (no personal content).
 
