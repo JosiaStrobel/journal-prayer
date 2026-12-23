@@ -229,7 +229,12 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] BRAT-Test im Vault `BratTest` – funktioniert (2026-12-23)
 - [x] Einreichen abgelehnt: „&“ im Namen nicht erlaubt (nur Bindestrich, Plus, Klammern). 0.1.1: Name
   „Journal and Prayer“, neue Short description (Abschnitte, Calendar, Search, Runden)
-- [ ] Einreichen auf community.obsidian.md, Listing (Categories: Calendar, Dates, Search; Long description, Screenshots)
+- [x] Eingereicht auf community.obsidian.md (2026-12-23, Version 0.1.1), Listing: Categories Calendar,
+  Dates, Search; Long description; Screenshots aus `docs/images/`; Symbol `book-heart`
+- [x] Obsidian Check 0.1.1 (2026-12-23): bestanden; Hinweise Vault Enumeration und Clipboard gewollt
+  (README ergänzt), zwei CSS-Lint-Warnungen (`text-decoration`, `column-gap`) in `74fc25a` behoben,
+  wirksam ab dem nächsten Release
+- [ ] Ergebnis der Prüfung abwarten, Rückmeldungen per neuem Release beheben
 
 ## Offen
 
@@ -248,5 +253,5 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 
 ## Nächster Schritt
 
-Veröffentlichen (siehe oben): Einreichen auf community.obsidian.md mit Listing.
+Veröffentlichen (siehe oben): Ergebnis der Katalog-Prüfung abwarten.
 Danach Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.
