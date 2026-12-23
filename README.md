@@ -6,7 +6,8 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 
 ![Journal note with the section bar, linked events and a bible reading](docs/images/journal-note.png)
 
-<img src="docs/images/prayer-phone.png" width="280" alt="Prayer overview on a phone: name tiles grouped by list, prayed ones glowing yellow">
+<img src="docs/images/prayer-phone.png" height="400" alt="Prayer overview on a phone: name tiles grouped by list, prayed ones glowing yellow">
+<img src="docs/images/prayer-detail.png" height="400" alt="Details of a prayer note on a phone: requests with prayer fire, Prayed button, encouragements and impressions">
 
 ## Features
 
@@ -20,7 +21,7 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 - **Linked day logs:** logs written by other tools (for example a work log in `<folder>/<year>/<date>.md`) are linked under the title of the journal note of the same day, with navigation between them.
 - **Display:** long title with weekday instead of the file name, hidden properties, optional parchment style.
 
-![Year overview of the journal calendar: days with entries highlighted, events underlined with a tooltip, one box per year](docs/images/journal-calendar.png)
+![Journal calendar on a phone: days with entries highlighted, events underlined](docs/images/journal-calendar.png)
 
 ### Prayer
 
