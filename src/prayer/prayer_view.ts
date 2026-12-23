@@ -2,7 +2,7 @@ import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent,
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { days_between, format_date } from '../shared/dates';
-import { audio_link, type VoiceNotesApi, voice_notes_api } from '../shared/voice_notes';
+import { audio_link, type MarkedTranscriptApi, marked_transcript_api } from '../shared/marked_transcript';
 import { ask_icon, first_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
 import { type IconColor, item_color } from '../views/menu_tooltips';
@@ -81,8 +81,8 @@ export class PrayerView extends ItemView {
 	private readonly drafts = new Map<string, string>();
 	/** Plays voice notes linked in impressions. */
 	private readonly player = new AudioPlayer();
-	/** Subscription to start/end of recordings of voice-notes (renewed if voice-notes was reloaded). */
-	private recording_watch: { api: VoiceNotesApi; off: () => void } | null = null;
+	/** Subscription to start/end of recordings of marked-transcript (renewed if marked-transcript was reloaded). */
+	private recording_watch: { api: MarkedTranscriptApi; off: () => void } | null = null;
 	/** Notes whose switch "To pass on" is on; kept while the view is open. */
 	private readonly share_drafts = new Set<string>();
 	private impression_input: HTMLTextAreaElement | null = null;
@@ -225,11 +225,11 @@ export class PrayerView extends ItemView {
 	}
 
 	/**
-	 * The API of voice-notes, subscribed to start/end of recordings to update the record buttons;
+	 * The API of marked-transcript, subscribed to start/end of recordings to update the record buttons;
 	 * null if not available.
 	 */
-	private watch_recording(): VoiceNotesApi | null {
-		const api = voice_notes_api(this.app);
+	private watch_recording(): MarkedTranscriptApi | null {
+		const api = marked_transcript_api(this.app);
 		if (this.recording_watch?.api === api) return api;
 		this.stop_watching_recording();
 		if (api?.on_recording_change) {
@@ -241,15 +241,15 @@ export class PrayerView extends ItemView {
 		return api;
 	}
 
-	/** End the subscription to voice-notes. */
+	/** End the subscription to marked-transcript. */
 	private stop_watching_recording(): void {
 		this.recording_watch?.off();
 		this.recording_watch = null;
 	}
 
-	/** Record a voice note (voice-notes API); its text and audio link go into the impression field. */
+	/** Record a voice note (marked-transcript API); its text and audio link go into the impression field. */
 	private async record_impression(subject: Subject): Promise<void> {
-		const api = voice_notes_api(this.app);
+		const api = marked_transcript_api(this.app);
 		if (!api) return;
 		const path = subject.file.path;
 		try {
@@ -315,7 +315,7 @@ export class PrayerView extends ItemView {
 				else this.share_drafts.delete(subject.file.path);
 			},
 			record: this.watch_recording() ? (subject) => void this.record_impression(subject) : null,
-			recording: () => voice_notes_api(this.app)?.is_recording() ?? false,
+			recording: () => marked_transcript_api(this.app)?.is_recording() ?? false,
 			save_impression: (subject, text, share) => this.actions.add_impression(subject.file, text, share),
 			fire_burst: (subject) => {
 				const burst = this.fire_burst;

@@ -22,7 +22,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
 | Plugin | Kopplung |
 |---|---|
 | MOC Tree | `Journal/` als angezeigter Ordner (`shownFolders`), `prayer/` als verwalteter Ordner (`watchedFolders`); Gebets-Notizen mit `title`/`aliases`; Eintrag in `children` einer Personen-Ordnernotiz (zeilenweise) |
-| voice-notes | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn voice-notes aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `voice-notes:toggle-recording` aus; voice-notes fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von voice-notes (siehe „Eindruck als Sprachnotiz“). Ablageort der Aufnahmen über die Ordnerregeln von voice-notes (2026-12-14), z. B. `Journal` → `media/audios/journal`: Tagebuch braucht keine Änderung hier |
+| marked-transcript (vormals voice-notes) | Sprachnachricht am Abend: Knopf „Record“ (Mikrofon) in der Hinweiszeile des leeren Abschnitts „Tagesrückblick“ (`evening`), nur wenn marked-transcript aktiv ist. Setzt den Cursor dorthin (ohne Tastatur) und führt `marked-transcript:toggle-recording` aus; marked-transcript fügt nach dem Fenster dort ein; während einer Aufnahme rot „Stop“ wie bei den Eindrücken (2026-12-09, `on_recording_change` der API) (abgestimmt 2026-12-07, Variante A, über das interne `app.commands` mit Rückfall: kein Knopf). Eindrücke im Gebets-Detail nutzen die API von marked-transcript (siehe „Eindruck als Sprachnotiz“). Ablageort der Aufnahmen über die Ordnerregeln von marked-transcript (2026-12-14), z. B. `Journal` → `media/audios/journal`: Tagebuch braucht keine Änderung hier |
 | bible-annotating | `b:`-Verweise funktionieren ohne Kopplung. Heutige Bibellese aus den Leseprotokollen (`Bibelstudium/Gelesen`, `reading-log-schema: 1`, Zeilen `2026-11-18 Joh 3`), über das Dateiformat statt einer API |
 | Tages-Logs (Work log, Dev log) | Nur lesend, siehe „Verknüpfte Tages-Logs“ |
 
@@ -54,7 +54,7 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
   die Überschrift aus der Einstellung. Unbekannte Überschriften und freier Text bleiben unberührt.
 - **Gedanken:** normaler Abschnitt mit freiem Text. Einträge mit Uhrzeit (Callout `> [!tip] 14:32`,
   Befehl `add-thought`) zurückgestellt (2026-12-04): vorerst nicht gebraucht, schnelle Notizen mit
-  Zeitstempel kann die Gedankenablage von voice-notes; später nachrüstbar ohne Formatänderung.
+  Zeitstempel kann die Gedankenablage von marked-transcript; später nachrüstbar ohne Formatänderung.
 - **Gebet im Tagebuch:** Beim Abhaken eines erhörten Anliegens hängt das Plugin eine Zeile an den
   Abschnitt „Gebet“ des Tages an, z. B. `- ✅ Erhört: [[prayer_anna]] – Neue Arbeitsstelle`.
 - **Bibel (abgestimmt 2026-12-04):** Knopf „Bibellese“ in der Leiste jeder Tagebuch-Notiz (auch
@@ -157,7 +157,7 @@ optionalem Ende (ein Tag = Sonderfall), nur Tagebuch-Notizen (keine Day logs), A
 ### Bedienung
 
 Bearbeitet wird die normale Notiz im Obsidian-Editor (entschieden 2026-12-03, statt eigener
-Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise und voice-notes
+Ansicht mit Textfeldern wie in Diarium; so funktionieren Links, `b:`-Verweise und marked-transcript
 **Einfügen** am Cursor):
 
 - Fehlende Abschnitte erscheinen als Knöpfe in einer Leiste über der Notiz; Tippen fügt die
@@ -543,16 +543,16 @@ Tab im Hauptbereich (entschieden 2026-12-04), Befehl `open-prayer-overview` und 
   bzw. Gedrückthalten = Menü „Passed on“ (setzt `shared`), „Don't pass on“ (entfernt `share`),
   „Open note“. Felder werden in der Anzeige (Detail, `format.md`-Beispiele) nicht als Text gezeigt.
 - **Eindruck als Sprachnotiz (abgestimmt 2026-12-09):** Knopf „Record“ (Mikrofon) links neben
-  „Save“, nur wenn voice-notes aktiv ist und seine API (Version 1) anbietet. Über die kleine API
-  `app.plugins.getPlugin('voice-notes').api.record({ on_text })` (internes `app.plugins` mit
-  Rückfall: kein Knopf); erneutes Tippen beendet die Aufnahme. Während einer Aufnahme (auch von woanders gestartet) zeigt der Knopf rot „Stop“ mit pulsierendem Symbol (`on_recording_change`). Im Fenster von voice-notes nur
+  „Save“, nur wenn marked-transcript aktiv ist und seine API (Version 1) anbietet. Über die kleine API
+  `app.plugins.getPlugin('marked-transcript').api.record({ on_text })` (internes `app.plugins` mit
+  Rückfall: kein Knopf); erneutes Tippen beendet die Aufnahme. Während einer Aufnahme (auch von woanders gestartet) zeigt der Knopf rot „Stop“ mit pulsierendem Symbol (`on_recording_change`). Im Fenster von marked-transcript nur
   „Insert“ (kein Cursor, keine neue Notiz, keine Gedankenablage). Der Text kommt ins Eindrucksfeld
   (unter schon getippten Text), die Audiodatei bei „Save“ und „Link“ als Link (kein Embed) in
   derselben Zeile, z. B. `- 2026-12-09 Text [[Voice 2026-12-09.webm]]`, damit der Eintrag einzeilig
   bleibt. Gespeichert wird erst mit „Save“ (Text vorher prüfbar).
   Beim Aufruf gibt journal-prayer `note_path` mit, den Pfad der Notiz des Anliegens (abgestimmt
-  2026-12-14); voice-notes legt die Audiodatei dann nach seinen Ordnerregeln ab, z. B. `prayer` →
-  `media/audios/prayer`. Ältere voice-notes ignorieren das Feld (Standardordner).
+  2026-12-14); marked-transcript legt die Audiodatei dann nach seinen Ordnerregeln ab, z. B. `prayer` →
+  `media/audios/prayer`. Ältere marked-transcript ignorieren das Feld (Standardordner).
 - **Menü und Links der Eindrücke (abgestimmt 2026-12-09):** Tippen, Gedrückthalten oder Rechtsklick
   auf einen Eindruck im Detail öffnet ein Menü: „To pass on“ (nicht markiert) bzw. „Passed on“ und
   „Don't pass on“ (markiert), „Edit …“ (Text im Dialog; Aufzählungszeichen, Datum, Audio-Links und
@@ -809,7 +809,7 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
    damit die Datei nicht je Gerätesprache wechselt.
    - 8a reine Funktion `render_format` (`src/ai/format.ts`) mit Tests, Beispiele gegen die Parser
      geprüft; 8b Schreiber, Einstellungen, Befehl, i18n.
-9. Später: Kalender/Übersicht, API in voice-notes für die Abend-Sprachnachricht.
+9. Später: Kalender/Übersicht, API in marked-transcript für die Abend-Sprachnachricht.
 10. Prayer-Mate-Import (Python, `tools/`, siehe „Prayer-Mate-Import“).
     - 10a Backup lesen und Notiz-/Protokolltext bauen (reine Funktionen, pytest mit erfundenen
       Beispielen); 10b Schreiben in den Vault (Trockenlauf, Bericht, Suffixe); 10c Probelauf im
@@ -840,8 +840,8 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 20. Gebetsfeuer (siehe „Gebetsfeuer“).
     - 20a reine Funktionen mit Tests (`src/prayer/prayer_fire.ts`: Tage je Anliegen, Stufe);
       20b Anzeige in Detail und „Answered“, Animation nach „Prayed“, i18n.
-21. Audio der Eindrücke nach Ordnerregeln: `note_path` an `record` übergeben (nach voice-notes 8b),
-    `VoiceNotesApi` in `src/shared/voice_notes.ts` ergänzen.
+21. Audio der Eindrücke nach Ordnerregeln: `note_path` an `record` übergeben (nach marked-transcript 8b),
+    `MarkedTranscriptApi` in `src/shared/marked_transcript.ts` ergänzen.
 22. Verknüpfte Tages-Logs (siehe dort), nachdem das Worklog-Skript Dateien schreibt.
     - 22a reine Funktion mit Tests (Pfad je Log und Tag); 22b Einstellung, Anzeige, i18n.
 23. Suche verbessert (siehe „Journal-Übersicht → Search“, 2026-12-22).

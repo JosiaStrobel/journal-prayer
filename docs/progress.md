@@ -208,6 +208,14 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - `src/journal/calendar_tab.ts` hat ~360 Zeilen: bei Gelegenheit aufteilen (z. B. Monatsansicht mit Leiste und Event-Zeile in ein eigenes Modul).
 - `src/prayer/prayer_view.ts` hat ~490 Zeilen (Richtwert 200–300): bei Gelegenheit aufteilen (z. B. Tab-Leiste und „Open“/„Prayed“ in eigene Module).
 
+- voice-notes wird zum Veröffentlichen zu `marked-transcript` umbenannt (geplant, Ablauf in
+  `voice-notes/docs/progress.md`, „Veröffentlichen“). Hier umgestellt 2026-12-23 (gebaut, Lint und
+  Tests ok, mit dem umbenannten Plugin am Desktop getestet): `src/shared/voice_notes.ts` →
+  `src/shared/marked_transcript.ts` (`marked_transcript_api`, `MarkedTranscriptApi`,
+  `getPlugin('marked-transcript')`), `RECORD_COMMAND` → `marked-transcript:toggle-recording`,
+  Tooltips „(Marked Transcript)“, Konzept und Kommentare. Nur gemeinsam mit dem umbenannten Plugin
+  übertragen; mit dem alten fehlen die Aufnahme-Knöpfe still (Rückfall). Offen: echter Vault und Tablet.
+
 - Diarium-Export liegt in `export_diarium/` (git-ignoriert, persönliche Daten, nicht in Tests übernehmen): 101 JSON, 5 JPG, 4 M4A.
 
 ## Nächster Schritt

@@ -192,7 +192,7 @@ const hint_unwatch = new WeakMap<HTMLElement, () => void>();
 
 /**
  * Grey hint text in the first line below an empty section heading; with `record` also a button that
- * starts a voice note of voice-notes at this place and shows while a recording runs.
+ * starts a voice note of marked-transcript at this place and shows while a recording runs.
  */
 class HintWidget extends WidgetType {
 	constructor(

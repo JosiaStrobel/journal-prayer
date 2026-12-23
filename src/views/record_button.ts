@@ -1,4 +1,4 @@
-/** Record button of voice-notes (day review, impressions) that shows whether a recording runs. */
+/** Record button of marked-transcript (day review, impressions) that shows whether a recording runs. */
 
 import { setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';

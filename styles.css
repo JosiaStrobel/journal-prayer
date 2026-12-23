@@ -1850,7 +1850,7 @@ body:not(.is-mobile) .journal-prayer-entry-preview.is-snippet {
 	margin-top: var(--size-4-2);
 }
 
-/* Impression field in the due detail: button to record a voice note (voice-notes) */
+/* Impression field in the due detail: button to record a voice note (Marked Transcript) */
 .journal-prayer-impression-record {
 	display: inline-flex;
 	align-items: center;
@@ -1874,7 +1874,7 @@ body:not(.is-mobile) .journal-prayer-entry-preview.is-snippet {
 	}
 }
 
-/* Hint line of the day review: button to record a voice note (voice-notes) */
+/* Hint line of the day review: button to record a voice note (Marked Transcript) */
 .journal-prayer-hint-record {
 	pointer-events: auto;
 	display: inline-flex;

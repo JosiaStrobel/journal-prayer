@@ -35,9 +35,9 @@ export interface DueContext {
 	/** Unsaved state of the switch "To pass on", kept across redraws. */
 	share_draft(subject: Subject): boolean;
 	set_share_draft(subject: Subject, on: boolean): void;
-	/** Record a voice note (voice-notes) whose text goes into the impression field; null if not available. */
+	/** Record a voice note (Marked Transcript) whose text goes into the impression field; null if not available. */
 	record: ((subject: Subject) => void) | null;
-	/** True while voice-notes records. */
+	/** True while marked-transcript records. */
 	recording(): boolean;
 	/** Save an impression (prayer note and journal), marked to pass on if `share`; true if written. */
 	save_impression(subject: Subject, text: string, share: boolean): Promise<boolean>;
