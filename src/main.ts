@@ -19,13 +19,15 @@ import { RequestActions } from './prayer/request_actions';
 import { ask_new_prayer_note, in_prayer_folder, is_prayer_note } from './prayer/prayer_notes';
 import { set_prayer_title } from './prayer/note_suggest';
 import { open_prayer_view, PRAYER_VIEW_TYPE, prayer_icon, PrayerView } from './prayer/prayer_view';
-import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
+import { default_settings, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
 import { copy_note_link, copy_note_name } from './shared/clipboard';
 
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
 export default class MainPlugin extends Plugin {
-	settings: PluginSettings = { ...DEFAULT_SETTINGS };
+	/** Defaults for the Obsidian language; set in `onload`. */
+	defaults: PluginSettings = default_settings('en');
+	settings: PluginSettings = default_settings('en');
 	journal = new Journal(this.app, () => this.settings);
 	readonly journal_index = new JournalIndex(this.app, this.journal);
 	readonly event_index = new EventIndex(this.app, () => this.settings);
@@ -36,6 +38,7 @@ export default class MainPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());
+		this.defaults = default_settings(getLanguage());
 		await this.load_settings();
 		this.addSettingTab(new SettingsTab(this.app, this));
 		this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this.journal, this.event_index));
@@ -162,9 +165,14 @@ export default class MainPlugin extends Plugin {
 		}
 	}
 
-	/** Load and validate settings from data.json. */
+	/**
+	 * Load and validate settings from data.json. On the first start the defaults of the current
+	 * language are saved at once, so a later language change keeps the section headings.
+	 */
 	async load_settings(): Promise<void> {
-		this.settings = parse_settings(await this.loadData());
+		const raw: unknown = await this.loadData();
+		this.settings = parse_settings(raw, this.defaults);
+		if (raw === null || raw === undefined) await this.saveData(this.settings);
 		set_date_format(this.settings.dateFormat);
 		set_prayer_title(this.settings.prayerTitle);
 	}

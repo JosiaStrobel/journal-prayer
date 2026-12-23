@@ -13,7 +13,7 @@ export function day_log_definitions(plugin: MainPlugin, redraw: () => void): Set
 	const update_list = async (change: (list: DayLogDef[]) => void): Promise<void> => {
 		const list = plugin.settings.linkedDayLogs.map((log) => ({ ...log }));
 		change(list);
-		plugin.settings = parse_settings({ ...plugin.settings, linkedDayLogs: list });
+		plugin.settings = parse_settings({ ...plugin.settings, linkedDayLogs: list }, plugin.defaults);
 		await plugin.save_settings();
 		redraw();
 	};
@@ -24,7 +24,7 @@ export function day_log_definitions(plugin: MainPlugin, redraw: () => void): Set
 		const log = list[index];
 		if (!log) return;
 		Object.assign(log, change);
-		const parsed = parse_settings({ ...plugin.settings, linkedDayLogs: list });
+		const parsed = parse_settings({ ...plugin.settings, linkedDayLogs: list }, plugin.defaults);
 		if (parsed.linkedDayLogs.length !== list.length) return;
 		plugin.settings = parsed;
 		await plugin.save_settings();

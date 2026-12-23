@@ -38,13 +38,13 @@ Alle Kopplungen sind optional: ohne das andere Plugin fehlt nur die jeweilige Fu
   Wochentag (moment.js-Format als Einstellung, Standard `dddd, D. MMMM YYYY`; ohne Inline title kein
   Titel); Dateiname und Tab-Titel bleiben.
 - Abschnitte als `##`-Überschriften in fester Reihenfolge. Die Abschnitte sind eine Einstellung
-  (Liste: interne ID, Überschrift, Hinweistext), Standard:
+  (Liste: interne ID, Überschrift, Hinweistext), Standard (deutsch; englisch siehe „Einstellungen“):
 
   | ID | Überschrift | Hinweistext (nur angezeigt) |
   |---|---|---|
   | `dream` | Traum | Was hast du geträumt? |
   | `thoughts` | Gedanken | Was beschäftigt dich? |
-  | `prayer` | Gebet | Erhörungen, was Gott dir gesagt hat |
+  | `prayer` | Gebet | Erhörungen, Eindrücke beim Beten |
   | `bible` | Bibel | Verse, die dich angesprochen haben |
   | `evening` | Tagesrückblick | Wie war dein Tag? Wofür bist du dankbar? |
 
@@ -764,6 +764,25 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
 | `aiFolder` | `.ai-context` |
 | `aiFormatFile` | aus |
 
+**Standardwerte nach Sprache (abgestimmt 2026-12-23):** Abschnitte (Überschrift, Hinweis),
+Gebets-Listen, `prayerTitle`, `titleFormat` und `dateFormat` richten sich nach der Sprache von
+Obsidian: Deutsch bei `de`, sonst Englisch (wie die UI-Texte). IDs und Ordner bleiben gleich.
+Beim ersten Start (keine `data.json`) werden die Standardwerte sofort gespeichert, damit ein
+späterer Sprachwechsel die Überschriften nicht ändert (sonst fände das Plugin die Abschnitte in
+vorhandenen Notizen nicht mehr); fehlt einzelnes Feld, gilt der Standard der aktuellen Sprache.
+
+| Einstellung | Deutsch | Englisch |
+|---|---|---|
+| `dream` | Traum – Was hast du geträumt? | Dream – What did you dream? |
+| `thoughts` | Gedanken – Was beschäftigt dich? | Thoughts – What is on your mind? |
+| `prayer` | Gebet – Erhörungen, Eindrücke beim Beten | Prayer – Answered prayers, impressions while praying |
+| `bible` | Bibel – Verse, die dich angesprochen haben | Bible – Verses that spoke to you |
+| `evening` | Tagesrückblick – Wie war dein Tag? Wofür bist du dankbar? | Review of the day – How was your day? What are you thankful for? |
+| Gebets-Listen | Familie, Freunde, Gemeinde, Mission | Family, Friends, Church, Mission |
+| `prayerTitle` | `Gebet: {name}` | `Prayer: {name}` |
+| `titleFormat` | `dddd, D. MMMM YYYY` | `dddd, MMMM D, YYYY` |
+| `dateFormat` | `dd DD.MM.YY` → „Mo 03.12.26“ | `dd YYYY-MM-DD` → „Mo 2026-12-03“ |
+
 ## Teilschritte
 
 1. Grundlage Tagebuch: Einstellungen, Pfad des Tages, Abschnitte lesen/schreiben (reine Funktionen
@@ -856,6 +875,11 @@ Diarium-Import: Trockenlauf mit Bericht, schreiben erst mit `--write`, Einstellu
       entprellt); 24c Anzeige in Tagebuch-Notiz und Tagesansicht; 24d Einträge in der Event-Notiz;
       24e Befehl `new-event` und „New event …“; 24f Calendar; 24g `format.md`, i18n; Test Desktop,
       Tablet, Handy.
+25. Standardwerte nach Sprache (siehe „Einstellungen“, abgestimmt 2026-12-23), vor 0.1.0.
+    - 25a reine Funktionen mit Tests: `default_settings(lang)`, `parse_settings(raw, lang)`
+      (`de` → Deutsch, sonst Englisch; gespeicherte Werte bleiben bei anderer Sprache).
+    - 25b `load_settings` speichert beim ersten Start; Einstellungsseite zeigt die Standardwerte der
+      Sprache; README, `format.md`. Test im leeren Vault mit Obsidian auf Englisch.
 
 ## Offen
 

@@ -3,7 +3,7 @@ import { t } from './i18n';
 import type MainPlugin from './main';
 import { load_device_name, save_device_name } from './prayer/device';
 import { day_log_definitions } from './settings_day_logs';
-import { clean_folder, DEFAULT_SETTINGS, new_section_id, NOTE_STYLES, parse_settings, type SectionDef } from './settings';
+import { clean_folder, new_section_id, NOTE_STYLES, parse_settings, type SectionDef } from './settings';
 
 /** Control key of the device name; stored on the device, not in data.json. */
 const DEVICE_KEY = 'deviceName';
@@ -41,8 +41,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'folder',
 							key: 'journalFolder',
-							defaultValue: DEFAULT_SETTINGS.journalFolder,
-							placeholder: DEFAULT_SETTINGS.journalFolder,
+							defaultValue: this.plugin.defaults.journalFolder,
+							placeholder: this.plugin.defaults.journalFolder,
 						},
 					},
 					{
@@ -51,8 +51,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'folder',
 							key: 'eventFolder',
-							defaultValue: DEFAULT_SETTINGS.eventFolder,
-							placeholder: DEFAULT_SETTINGS.eventFolder,
+							defaultValue: this.plugin.defaults.eventFolder,
+							placeholder: this.plugin.defaults.eventFolder,
 						},
 					},
 					{
@@ -65,7 +65,7 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'dropdown',
 							key: 'journalNoteStyle',
-							defaultValue: DEFAULT_SETTINGS.journalNoteStyle,
+							defaultValue: this.plugin.defaults.journalNoteStyle,
 							options: Object.fromEntries(NOTE_STYLES.map((style) => [style, t(`settings.note_style.${style}`)])),
 						},
 					},
@@ -130,11 +130,11 @@ export class SettingsTab extends PluginSettingTab {
 		setting.setDesc(desc);
 		setting.addMomentFormat((format) =>
 			format
-				.setDefaultFormat(DEFAULT_SETTINGS[key])
-				.setValue(this.plugin.settings[key] === DEFAULT_SETTINGS[key] ? '' : this.plugin.settings[key])
+				.setDefaultFormat(this.plugin.defaults[key])
+				.setValue(this.plugin.settings[key] === this.plugin.defaults[key] ? '' : this.plugin.settings[key])
 				.setSampleEl(sample)
 				.onChange(async (value) => {
-					this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
+					this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value }, this.plugin.defaults);
 					await this.plugin.save_settings();
 				}),
 		);
@@ -152,8 +152,8 @@ export class SettingsTab extends PluginSettingTab {
 					control: {
 						type: 'text',
 						key: 'aiFolder',
-						defaultValue: DEFAULT_SETTINGS.aiFolder,
-						placeholder: DEFAULT_SETTINGS.aiFolder,
+						defaultValue: this.plugin.defaults.aiFolder,
+						placeholder: this.plugin.defaults.aiFolder,
 						validate: (value) =>
 							clean_folder(value) === '' ? t('settings.ai_folder.invalid_empty') : undefined,
 					},
@@ -180,8 +180,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'folder',
 							key: 'prayerFolder',
-							defaultValue: DEFAULT_SETTINGS.prayerFolder,
-							placeholder: DEFAULT_SETTINGS.prayerFolder,
+							defaultValue: this.plugin.defaults.prayerFolder,
+							placeholder: this.plugin.defaults.prayerFolder,
 						},
 					},
 					{
@@ -190,8 +190,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'text',
 							key: 'prayerTitle',
-							defaultValue: DEFAULT_SETTINGS.prayerTitle,
-							placeholder: DEFAULT_SETTINGS.prayerTitle,
+							defaultValue: this.plugin.defaults.prayerTitle,
+							placeholder: this.plugin.defaults.prayerTitle,
 						},
 					},
 					{
@@ -200,8 +200,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'text',
 							key: 'personTag',
-							defaultValue: DEFAULT_SETTINGS.personTag,
-							placeholder: DEFAULT_SETTINGS.personTag,
+							defaultValue: this.plugin.defaults.personTag,
+							placeholder: this.plugin.defaults.personTag,
 						},
 					},
 					{
@@ -248,8 +248,8 @@ export class SettingsTab extends PluginSettingTab {
 						control: {
 							type: 'folder',
 							key: 'prayerLogFolder',
-							defaultValue: DEFAULT_SETTINGS.prayerLogFolder,
-							placeholder: DEFAULT_SETTINGS.prayerLogFolder,
+							defaultValue: this.plugin.defaults.prayerLogFolder,
+							placeholder: this.plugin.defaults.prayerLogFolder,
 						},
 					},
 					{
@@ -271,7 +271,7 @@ export class SettingsTab extends PluginSettingTab {
 				list[index] = value;
 				// A renamed list stays paused.
 				const paused = this.plugin.settings.pausedLists.map((l) => (l === old ? value : l));
-				const parsed = parse_settings({ ...this.plugin.settings, prayerLists: list, pausedLists: paused });
+				const parsed = parse_settings({ ...this.plugin.settings, prayerLists: list, pausedLists: paused }, this.plugin.defaults);
 				if (parsed.prayerLists.length !== list.length) return;
 				this.plugin.settings = parsed;
 				await this.plugin.save_settings();
@@ -295,7 +295,7 @@ export class SettingsTab extends PluginSettingTab {
 	private async update_lists(change: (list: string[]) => void): Promise<void> {
 		const list = [...this.plugin.settings.prayerLists];
 		change(list);
-		this.plugin.settings = parse_settings({ ...this.plugin.settings, prayerLists: list });
+		this.plugin.settings = parse_settings({ ...this.plugin.settings, prayerLists: list }, this.plugin.defaults);
 		await this.plugin.save_settings();
 		this.update();
 	}
@@ -316,7 +316,7 @@ export class SettingsTab extends PluginSettingTab {
 	/** Store a changed value through the settings parser, so invalid input never persists. */
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		if (key === DEVICE_KEY) return save_device_name(this.app, typeof value === 'string' ? value : '');
-		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
+		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value }, this.plugin.defaults);
 		await this.plugin.save_settings();
 	}
 
@@ -347,7 +347,7 @@ export class SettingsTab extends PluginSettingTab {
 		const section = list[index];
 		if (!section) return;
 		Object.assign(section, change);
-		const parsed = parse_settings({ ...this.plugin.settings, sections: list });
+		const parsed = parse_settings({ ...this.plugin.settings, sections: list }, this.plugin.defaults);
 		if (parsed.sections.length !== list.length) return;
 		this.plugin.settings = parsed;
 		await this.plugin.save_settings();
@@ -357,7 +357,7 @@ export class SettingsTab extends PluginSettingTab {
 	private async update_sections(change: (list: SectionDef[]) => void): Promise<void> {
 		const list = this.plugin.settings.sections.map((s) => ({ ...s }));
 		change(list);
-		this.plugin.settings = parse_settings({ ...this.plugin.settings, sections: list });
+		this.plugin.settings = parse_settings({ ...this.plugin.settings, sections: list }, this.plugin.defaults);
 		await this.plugin.save_settings();
 		this.update();
 	}

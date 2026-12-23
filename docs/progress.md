@@ -215,7 +215,14 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] `:has(` in `styles.css` (7×) durch Klassen ersetzt (Katalog-Warnung) – Desktop getestet 2026-12-23;
   Handy offen: schwebende Knöpfe ohne Streifen unten, ohne nächsten Eintrag, „Due“-Leiste beim Tippen
 - [ ] README auf Englisch mit Screenshots (`docs/images/`), „Network use and privacy“ (WhatsApp-Link,
-  Zwischenablage, optionale Kopplung an marked-transcript), Import-Werkzeuge in `tools/`
+  Zwischenablage, optionale Kopplung an marked-transcript), Import-Werkzeuge in `tools/` – Text
+  geschrieben 2026-12-23 (noch nicht committet); offen: Screenshots `journal-note.png`,
+  `prayer-phone.jpg` (erfundene Inhalte), Durchsicht durch den Nutzer
+- [x] Teilschritt 25 (Standardwerte nach Sprache, siehe Konzept „Einstellungen“): 25a
+  `default_settings(lang)`, `parse_settings(raw, defaults)` mit Tests; 25b `plugin.defaults`,
+  Speichern beim ersten Start, Einstellungsseite, README, `format.md` – PluginDev geprüft
+  (unverändert, 2026-12-23); offen: Test im leeren Vault mit Obsidian auf Englisch (`BratTest`:
+  `data.json` sofort mit englischen Werten, nach Sprachwechsel bleiben Abschnitte englisch)
 - [ ] Tag `0.1.0` von Hand (Repo schon public; bei Fehlschlag neuer Tag statt Rerun), Draft prüfen,
   Release-Notizen, „Publish release“
 - [ ] BRAT-Test im Vault `BratTest`

@@ -35,7 +35,7 @@ export interface PluginSettings {
 	pausedLists: string[];
 	/** Folder of the prayer logs (one file per device). */
 	prayerLogFolder: string;
-	/** Title template of new prayer notes, with `{name}`; note content, so not tied to the UI language. */
+	/** Title template of new prayer notes, with `{name}`; note content, default by language on first start. */
 	prayerTitle: string;
 	/** Optional MOC folder note that lists every new prayer note in `children`; empty = none. */
 	prayerMocNote: string;
@@ -59,16 +59,25 @@ export interface PluginSettings {
 	aiFormatFile: boolean;
 }
 
-/** Default sections; headings are note content and therefore German. */
+/** Default sections in German; headings are note content. */
 export const DEFAULT_SECTIONS: readonly Readonly<SectionDef>[] = [
 	{ id: 'dream', heading: 'Traum', hint: 'Was hast du geträumt?' },
 	{ id: 'thoughts', heading: 'Gedanken', hint: 'Was beschäftigt dich?' },
-	{ id: 'prayer', heading: 'Gebet', hint: 'Erhörungen, was Gott dir gesagt hat' },
+	{ id: 'prayer', heading: 'Gebet', hint: 'Erhörungen, Eindrücke beim Beten' },
 	{ id: 'bible', heading: 'Bibel', hint: 'Verse, die dich angesprochen haben' },
 	{ id: 'evening', heading: 'Tagesrückblick', hint: 'Wie war dein Tag? Wofür bist du dankbar?' },
 ];
 
-/** Defaults for missing or invalid settings. */
+/** Default sections in English (same ids as the German ones). */
+export const DEFAULT_SECTIONS_EN: readonly Readonly<SectionDef>[] = [
+	{ id: 'dream', heading: 'Dream', hint: 'What did you dream?' },
+	{ id: 'thoughts', heading: 'Thoughts', hint: 'What is on your mind?' },
+	{ id: 'prayer', heading: 'Prayer', hint: 'Answered prayers, impressions while praying' },
+	{ id: 'bible', heading: 'Bible', hint: 'Verses that spoke to you' },
+	{ id: 'evening', heading: 'Review of the day', hint: 'How was your day? What are you thankful for?' },
+];
+
+/** Defaults for missing or invalid settings (German; see `default_settings` for other languages). */
 export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	schemaVersion: SETTINGS_SCHEMA_VERSION,
 	journalFolder: 'Journal',
@@ -92,6 +101,36 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	aiFormatFile: false,
 };
 
+/** Default settings in English; only note content and date formats differ from German. */
+const DEFAULT_SETTINGS_EN: Readonly<PluginSettings> = {
+	...DEFAULT_SETTINGS,
+	sections: DEFAULT_SECTIONS_EN.map((s) => ({ ...s })),
+	prayerLists: ['Family', 'Friends', 'Church', 'Mission'],
+	prayerTitle: 'Prayer: {name}',
+	dateFormat: 'dd YYYY-MM-DD',
+	titleFormat: 'dddd, MMMM D, YYYY',
+};
+
+/**
+ * Defaults for an Obsidian language code (e.g. "de", "en", "pt-BR"): German for German, English
+ * otherwise. Returns a fresh copy, so callers may change it.
+ */
+export function default_settings(lang: string): PluginSettings {
+	const base = lang.split('-')[0] === 'de' ? DEFAULT_SETTINGS : DEFAULT_SETTINGS_EN;
+	return copy_settings(base);
+}
+
+/** Copy of settings without shared arrays or section objects. */
+function copy_settings(settings: Readonly<PluginSettings>): PluginSettings {
+	return {
+		...settings,
+		sections: settings.sections.map((s) => ({ ...s })),
+		prayerLists: [...settings.prayerLists],
+		pausedLists: [...settings.pausedLists],
+		linkedDayLogs: settings.linkedDayLogs.map((log) => ({ ...log })),
+	};
+}
+
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
 
 /** True for plain objects. */
@@ -110,8 +149,11 @@ export function clean_folder(value: string): string {
 }
 
 /** Validate a stored section list: drop invalid entries and duplicate ids or headings. */
-export function parse_sections(raw: unknown): SectionDef[] {
-	if (!Array.isArray(raw)) return DEFAULT_SETTINGS.sections.map((s) => ({ ...s }));
+export function parse_sections(
+	raw: unknown,
+	fallback: readonly Readonly<SectionDef>[] = DEFAULT_SETTINGS.sections,
+): SectionDef[] {
+	if (!Array.isArray(raw)) return fallback.map((s) => ({ ...s }));
 	const result: SectionDef[] = [];
 	for (const item of raw) {
 		if (!is_record(item) || typeof item.id !== 'string' || typeof item.heading !== 'string') continue;
@@ -149,15 +191,12 @@ export function parse_day_logs(raw: unknown): DayLogDef[] {
 	return result;
 }
 
-/** Validate raw stored data, migrate old schema versions and fill in defaults. */
-export function parse_settings(raw: unknown): PluginSettings {
-	const settings: PluginSettings = {
-		...DEFAULT_SETTINGS,
-		sections: parse_sections(undefined),
-		prayerLists: [...DEFAULT_SETTINGS.prayerLists],
-		pausedLists: [],
-		linkedDayLogs: [],
-	};
+/**
+ * Validate raw stored data, migrate old schema versions and fill in defaults. `defaults` comes from
+ * `default_settings` for the current language; stored values are kept whatever the language.
+ */
+export function parse_settings(raw: unknown, defaults: Readonly<PluginSettings> = DEFAULT_SETTINGS): PluginSettings {
+	const settings = copy_settings(defaults);
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
 	// v2: `prayerCycle` (default cycle) dropped; notes without `prayer-cycle` take part in rounds.
@@ -167,11 +206,11 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.eventFolder === 'string' && clean_folder(raw.eventFolder) !== '') {
 		settings.eventFolder = clean_folder(raw.eventFolder);
 	}
-	if (raw.sections !== undefined) settings.sections = parse_sections(raw.sections);
+	if (raw.sections !== undefined) settings.sections = parse_sections(raw.sections, defaults.sections);
 	if (typeof raw.prayerFolder === 'string' && clean_folder(raw.prayerFolder) !== '') {
 		settings.prayerFolder = clean_folder(raw.prayerFolder);
 	}
-	if (raw.prayerLists !== undefined) settings.prayerLists = parse_names(raw.prayerLists, DEFAULT_SETTINGS.prayerLists);
+	if (raw.prayerLists !== undefined) settings.prayerLists = parse_names(raw.prayerLists, defaults.prayerLists);
 	if (raw.pausedLists !== undefined) settings.pausedLists = parse_names(raw.pausedLists, []);
 	if (typeof raw.prayerLogFolder === 'string' && clean_folder(raw.prayerLogFolder) !== '') {
 		settings.prayerLogFolder = clean_folder(raw.prayerLogFolder);

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, new_section_id, parse_day_logs, parse_names, parse_sections, parse_settings } from './settings';
+import {
+	DEFAULT_SETTINGS,
+	default_settings,
+	new_section_id,
+	parse_day_logs,
+	parse_names,
+	parse_sections,
+	parse_settings,
+} from './settings';
 
 describe('parse_settings', () => {
 	it('returns defaults for missing data', () => {
@@ -128,5 +136,57 @@ describe('parse_day_logs', () => {
 	it('is empty for non-arrays and in the defaults', () => {
 		expect(parse_day_logs('x')).toEqual([]);
 		expect(parse_settings({}).linkedDayLogs).toEqual([]);
+	});
+});
+
+describe('default_settings', () => {
+	it('uses German defaults for German', () => {
+		expect(default_settings('de')).toEqual(DEFAULT_SETTINGS);
+		expect(default_settings('de-AT').prayerTitle).toBe('Gebet: {name}');
+	});
+
+	it('uses English defaults for every other language', () => {
+		for (const lang of ['en', 'fr', 'pt-BR', '']) {
+			const settings = default_settings(lang);
+			expect(settings.sections.map((s) => s.heading)).toEqual(['Dream', 'Thoughts', 'Prayer', 'Bible', 'Review of the day']);
+			expect(settings.prayerLists).toEqual(['Family', 'Friends', 'Church', 'Mission']);
+			expect(settings).toMatchObject({
+				prayerTitle: 'Prayer: {name}',
+				dateFormat: 'dd YYYY-MM-DD',
+				titleFormat: 'dddd, MMMM D, YYYY',
+			});
+		}
+	});
+
+	it('keeps ids and folders independent of the language', () => {
+		const de = default_settings('de');
+		const en = default_settings('en');
+		expect(en.sections.map((s) => s.id)).toEqual(de.sections.map((s) => s.id));
+		expect(en).toMatchObject({ journalFolder: de.journalFolder, prayerFolder: de.prayerFolder, prayerLogFolder: de.prayerLogFolder });
+	});
+
+	it('returns fresh copies', () => {
+		default_settings('en').sections[0]!.heading = 'X';
+		default_settings('en').prayerLists.push('X');
+		expect(default_settings('en').sections[0]!.heading).toBe('Dream');
+		expect(default_settings('en').prayerLists).toHaveLength(4);
+	});
+});
+
+describe('parse_settings with language defaults', () => {
+	const en = default_settings('en');
+
+	it('fills missing data from the given defaults', () => {
+		expect(parse_settings(null, en)).toEqual(en);
+		expect(parse_settings({ prayerLists: 'x', sections: 'x', dateFormat: ' ' }, en)).toMatchObject({
+			prayerLists: en.prayerLists,
+			sections: en.sections,
+			dateFormat: 'dd YYYY-MM-DD',
+		});
+	});
+
+	it('keeps stored values whatever the language', () => {
+		const stored = parse_settings(null);
+		expect(parse_settings(stored, en)).toEqual(stored);
 	});
 });
