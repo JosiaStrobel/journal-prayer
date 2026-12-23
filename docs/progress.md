@@ -214,7 +214,7 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] Echte Namen in Dateien durch Platzhalter ersetzt (`progress.md`, `konzept.md`, `tools/test_prayermate_import.py`)
 - [x] `:has(` in `styles.css` (7×) durch Klassen ersetzt (Katalog-Warnung) – Desktop getestet 2026-12-23;
   Handy offen: schwebende Knöpfe ohne Streifen unten, ohne nächsten Eintrag, „Due“-Leiste beim Tippen
-- [x] README auf Englisch mit Screenshots `docs/images/journal-note.png` (Desktop, dunkel) und
+- [x] README auf Englisch mit Screenshots `docs/images/journal-note.png`, `journal-calendar.png` (Desktop, dunkel; 2026 ganz, Rest von 2025 oben, Tooltip eines Event-Tags) und
   `prayer-phone.png` (Desktop mit `app.emulateMobile(true)`, Fenster ~400 px breit, vorher schmal
   ziehen, sonst Tablet-Oberfläche), „Network use and privacy“, Import-Werkzeuge in `tools/`.
   Screenshots aus dem Demo-Vault (`tools/make_demo_vault.py <vault> [--today] [--write]`,

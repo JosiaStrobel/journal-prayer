@@ -20,6 +20,8 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 - **Linked day logs:** logs written by other tools (for example a work log in `<folder>/<year>/<date>.md`) are linked under the title of the journal note of the same day, with navigation between them.
 - **Display:** long title with weekday instead of the file name, hidden properties, optional parchment style.
 
+![Year overview of the journal calendar: days with entries highlighted, events underlined with a tooltip, one box per year](docs/images/journal-calendar.png)
+
 ### Prayer
 
 - **One prayer note per person or topic** with requests as task lines (`- [ ] …`), optionally linked to the note of the person. Notes belong to prayer lists (for example family, friends, church).

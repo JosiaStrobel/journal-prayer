@@ -48,6 +48,8 @@ SETTINGS = {
     "linkedDayLogs": [{"label": "Run log", "folder": "runlog"}],
 }
 
+HEADINGS = [s["heading"] for s in SETTINGS["sections"]]
+
 #endregion
 
 #region ---journal---
@@ -103,6 +105,27 @@ JOURNAL: dict[int, dict[str, str]] = {
 EVENTS = [
     ("Week at the lake", -1, 5, "A week in a cabin by the lake with the whole family."),
     ("Youth retreat", -32, -30, "Weekend in the mountains with the youth group."),
+    ("Summer camp", -160, -153, "Kids camp at the river, helped in the kitchen team."),
+]
+
+# Short entries every 1–5 days before the hand-written ones (calendar, timeline, search).
+FILLER_DAYS = (40, 490)
+FILLER = [
+    ("Thoughts", "Quiet morning with a cup of tea and the Psalms."),
+    ("Thoughts", "Busy week at work, but good conversations in between."),
+    ("Thoughts", "Worked in the garden all afternoon. The tomatoes are finally red."),
+    ("Thoughts", "Read a chapter about prayer and patience, worth reading again."),
+    ("Dream", "A house with many rooms, and in every room someone was singing."),
+    ("Dream", "I missed a bus, and then the whole city started walking with me."),
+    ("Prayer", "Prayed for the families on our street during the evening walk."),
+    ("Prayer", "Thankful for an answered prayer: the car repair was cheaper than feared."),
+    ("Bible", "- Read: Psalm 46\n\n> Be still, and know that I am God. (Psalm 46:10, WEB)"),
+    ("Bible", "- Read: Romans 8"),
+    ("Bible", "- Read: Matthew 5, the sermon on the mount"),
+    ("Review of the day", "Bike ride with the kids, ice cream on the way home."),
+    ("Review of the day", "Dinner with friends from church, laughed a lot."),
+    ("Review of the day", "Tired after a long day. Thankful for a quiet evening."),
+    ("Review of the day", "Visited Grandma Rose, she showed us old photos."),
 ]
 
 RUN_DAYS = {0: 5.2, 2: 8.0, 4: 5.1, 7: 10.4, 9: 6.3, 12: 5.0}
@@ -169,6 +192,15 @@ def journal_files(today: date) -> dict[str, str]:
         day = today - timedelta(offset)
         body = "\n\n".join(f"## {h}\n\n{fill_dates(t, today)}" for h, t in sections.items())
         files[f"Journal/{day.year}/{day.isoformat()}.md"] = f"---\njournal-schema: 1\n---\n{body}\n"
+    rng = random.Random(SEED)
+    offset = FILLER_DAYS[0]
+    while offset < FILLER_DAYS[1]:
+        day = today - timedelta(offset)
+        picks = rng.sample(FILLER, rng.choice((1, 1, 2)))
+        picks.sort(key=lambda p: HEADINGS.index(p[0]))
+        body = "\n\n".join(f"## {h}\n\n{t}" for h, t in picks)
+        files[f"Journal/{day.year}/{day.isoformat()}.md"] = f"---\njournal-schema: 1\n---\n{body}\n"
+        offset += rng.randint(1, 5)
     for title, start, end, text in EVENTS:
         s, e = today + timedelta(start), today + timedelta(end)
         files[f"Journal/events/{title}.md"] = (
