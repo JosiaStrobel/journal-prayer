@@ -59,7 +59,7 @@ export class FormatWriter {
 		try {
 			await this.write();
 		} catch (error) {
-			console.error('Journal & Prayer: writing the AI format file failed', error);
+			console.error('Journal and Prayer: writing the AI format file failed', error);
 		}
 	}
 }

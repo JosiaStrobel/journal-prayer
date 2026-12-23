@@ -1,6 +1,6 @@
-# Journal & Prayer
+# Journal and Prayer
 
-Daily journal with dreams, thoughts and voice notes, plus a prayer list with cycles and answered prayers. Everything is stored as plain Markdown notes in your vault.
+Daily journal with sections, calendar and search, plus prayer lists with rounds and answered prayers. Everything is stored as plain Markdown notes in your vault.
 
 Works on desktop and mobile (Android tested; touch and pen friendly).
 
@@ -50,7 +50,7 @@ The plugin works offline. It reads and writes only notes in your vault: journal 
 ## Getting started
 
 1. Install and enable the plugin.
-2. Open **Settings → Journal & Prayer** and check the folders, the journal sections and the prayer lists. The defaults follow the language of Obsidian (German or English) and are saved on the first start; rename them as you like.
+2. Open **Settings → Journal and Prayer** and check the folders, the journal sections and the prayer lists. The defaults follow the language of Obsidian (German or English) and are saved on the first start; rename them as you like.
 3. Run **Today's journal entry** from the command palette (or open the journal overview from the ribbon and press "+"), pick a section in the bar and start writing.
 4. Run **New prayer note**, enter a name, optionally a person and a list, then add requests with **Add prayer request**.
 5. Open the **prayer overview** from the ribbon, tap a name tile and press "Prayed".

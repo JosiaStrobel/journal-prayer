@@ -222,12 +222,14 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] Teilschritt 25 (Standardwerte nach Sprache, siehe Konzept „Einstellungen“): 25a
   `default_settings(lang)`, `parse_settings(raw, defaults)` mit Tests; 25b `plugin.defaults`,
   Speichern beim ersten Start, Einstellungsseite, README, `format.md` – PluginDev geprüft
-  (unverändert, 2026-12-23); offen: Test im leeren Vault mit Obsidian auf Englisch (`BratTest`:
-  `data.json` sofort mit englischen Werten, nach Sprachwechsel bleiben Abschnitte englisch)
-- [ ] Tag `0.1.0` von Hand (Repo schon public; bei Fehlschlag neuer Tag statt Rerun), Draft prüfen,
-  Release-Notizen, „Publish release“
-- [ ] BRAT-Test im Vault `BratTest`
-- [ ] Einreichen auf community.obsidian.md, Listing (Categories, Short/Long description, Screenshots)
+  (unverändert, 2026-12-23); `BratTest` (Obsidian auf Englisch, per BRAT): `data.json` gleich bei
+  der Installation mit englischen Werten geschrieben, Tagesnotiz mit englischen Abschnitten –
+  nach Neustart auf Deutsch unverändert (`data.json` nicht neu geschrieben) – geprüft 2026-12-23
+- [x] Tag `0.1.0` von Hand (Version stand schon auf 0.1.0), Workflow ok, Release-Notizen, veröffentlicht 2026-12-23
+- [x] BRAT-Test im Vault `BratTest` – funktioniert (2026-12-23)
+- [x] Einreichen abgelehnt: „&“ im Namen nicht erlaubt (nur Bindestrich, Plus, Klammern). 0.1.1: Name
+  „Journal and Prayer“, neue Short description (Abschnitte, Calendar, Search, Runden)
+- [ ] Einreichen auf community.obsidian.md, Listing (Categories: Calendar, Dates, Search; Long description, Screenshots)
 
 ## Offen
 
@@ -246,5 +248,5 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 
 ## Nächster Schritt
 
-Veröffentlichen (siehe oben): README-Durchsicht durch den Nutzer, dann Tag `0.1.0`, BRAT-Test im leeren Vault `BratTest` mit Obsidian auf Englisch (zugleich Test 25b).
+Veröffentlichen (siehe oben): Einreichen auf community.obsidian.md mit Listing.
 Danach Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

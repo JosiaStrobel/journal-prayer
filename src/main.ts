@@ -160,7 +160,7 @@ export default class MainPlugin extends Plugin {
 		try {
 			new Notice(t('notice.ai_format_file_written', { path: await this.ai_format.write() }));
 		} catch (error) {
-			console.error('Journal & Prayer: writing the AI format file failed', error);
+			console.error('Journal and Prayer: writing the AI format file failed', error);
 			new Notice(t('notice.ai_format_file_failed'));
 		}
 	}

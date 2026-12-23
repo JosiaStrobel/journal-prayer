@@ -1,9 +1,9 @@
 {
 	"id": "journal-prayer",
-	"name": "Journal & Prayer",
+	"name": "Journal and Prayer",
 	"version": "0.1.0",
 	"minAppVersion": "1.13.0",
-	"description": "Daily journal with dreams, thoughts and voice notes, plus a prayer list with cycles and answered prayers.",
+	"description": "Daily journal with sections, calendar and search, plus prayer lists with rounds and answered prayers.",
 	"author": "Josias Strobel",
 	"isDesktopOnly": false
 }

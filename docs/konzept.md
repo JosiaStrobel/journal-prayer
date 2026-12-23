@@ -1,4 +1,4 @@
-# Konzept Journal & Prayer
+# Konzept Journal and Prayer
 
 _Einzige Stelle für Konzept und Entscheidungen._
 

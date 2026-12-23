@@ -1,6 +1,6 @@
-# Journal & Prayer – Obsidian-Plugin
+# Journal and Prayer – Obsidian-Plugin
 
-Daily journal with dreams, thoughts and voice notes, plus a prayer list with cycles and answered prayers.
+Daily journal with sections, calendar and search, plus prayer lists with rounds and answered prayers.
 
 Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample-Plugin).
 
