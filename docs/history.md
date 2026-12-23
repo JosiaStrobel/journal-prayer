@@ -10,11 +10,11 @@ _Archiv: abgeschlossene Schritte und ältere Notizen, wörtlich aus `progress.md
 
 - 2026-12-04: Teilschritt 6 abgestimmt (Konzept, Abschnitt „Anliegen und Erhörungen“) und umgesetzt; Build, Lint, 117 Tests ohne Meldungen. Desktop getestet.
 
-- 2026-12-05: Diarium-Import in `josias_notes` (Gesamtexport). Neue Notizen dort inzwischen committet.
+- 2026-12-05: Diarium-Import im echten Vault (Gesamtexport). Neue Notizen dort inzwischen committet.
 
 - 2026-12-04: Teilschritt 8 umgesetzt (Muster drum-notes); Build, Lint, 122 Tests ohne Meldungen. Desktop getestet.
 
-- 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt in `~/Downloads/Backup_05-12-26_00-17.json` (persönliche Daten, nicht ins Repo).
+- 2026-12-05: Prayer-Mate-Backup ausgewertet, Import abgestimmt und gebaut (63 pytest grün). Backup liegt nur lokal (persönliche Daten, nicht ins Repo).
 
 - 2026-12-06: Anliegen bearbeiten, Updates, mehrzeilige Anliegen abgestimmt und umgesetzt. Erkenntnis: Die eingerückten Zeilen des Prayer-Mate-Imports sind Anliegen-Text, keine Notizen; deshalb Notizen mit Emoji-Kennzeichen. Ältere Abschluss-Notizen ohne Emoji gelten jetzt als Text (bei Bedarf von Hand kennzeichnen). Build, Lint, 178 Tests ohne Meldungen. Desktop getestet.
 

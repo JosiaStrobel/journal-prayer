@@ -39,17 +39,17 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Teilschritt 7 (Diarium-Import, Python in `tools/`, venv `.venv` mit pytest; Tests: `cd tools && ../.venv/bin/python -m pytest`):
   - [x] 7a `tools/diarium_html.py`: HTML → Markdown, Vorlagen-Überschriften → Abschnitte (18 Tests); am echten Export geprüft: 28 Vorlagen-Einträge sauber aufgeteilt, kein HTML-Rest
   - [x] 7b `tools/diarium_entries.py`: Zeitstempel, 03:00-Regel, Anhänge (Ziel, Abschnitt), Zusammenführen pro Tag, Export laden; 03:00-Regel nur ohne Zusammentreffen, Anhänge nach `media/diary/`
-  - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev: 101 neue Notizen, 9 Anhänge
-  - [x] 7d Probelauf im Test-Vault: 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault `josias_notes` (2026-12-05): 101 Notizen, 9 Anhänge, zweiter Lauf ändert nichts; vorhandene `2026-12-04.md` unberührt. Danach Gesamtexport 2020–2026: 407 Notizen, 65 Anhänge; leere Vorlagen-Überschriften entfallen, Zuordnung um alte Varianten ergänzt (49 Tests).
-  - [x] 7e Nachtrag 2026-12-07: Vorlagen-Überschriften ohne Fettdruck mit Doppelpunkt („Traum:“, ab 2026-04), neu „Gott“ → Gebet, „Danke Gott“ → Tagesrückblick (66 Tests); in `josias_notes` 80 unveränderte importierte Notizen neu geschrieben, keine Vorlagen-Zeilen mehr übrig
-- [x] Abschnitt `evening` umbenannt: „Abend“ → „Tagesrückblick“, Hinweis „Wie war dein Tag? Wofür bist du dankbar?“ (Standard, `data.json` in beiden Vaults, 33 Notizen in `josias_notes`, Test-Vault) – in Obsidian geprüft; in `josias_notes` committet
+  - [x] 7c `tools/diarium_import.py <Export> <Vault> [--write]`: Einstellungen aus `data.json`, Trockenlauf mit Bericht, fremde Notizen übersprungen, Anhänge ohne Überschreiben (45 Tests); Trockenlauf PluginDev geprüft
+  - [x] 7d Probelauf im Test-Vault: zweiter Lauf ändert nichts; Desktop geprüft (2026-12-04). Echter Vault (2026-12-05): zweiter Lauf ändert nichts; vorhandene Tagesnotiz unberührt. Danach Gesamtexport importiert; leere Vorlagen-Überschriften entfallen, Zuordnung um alte Varianten ergänzt (49 Tests).
+  - [x] 7e Nachtrag 2026-12-07: Vorlagen-Überschriften ohne Fettdruck mit Doppelpunkt („Traum:“, ab 2026-04), neu „Gott“ → Gebet, „Danke Gott“ → Tagesrückblick (66 Tests); im echten Vault die unveränderten importierte Notizen neu geschrieben, keine Vorlagen-Zeilen mehr übrig
+- [x] Abschnitt `evening` umbenannt: „Abend“ → „Tagesrückblick“, Hinweis „Wie war dein Tag? Wofür bist du dankbar?“ (Standard, `data.json` in beiden Vaults, echter Vault und Test-Vault) – in Obsidian geprüft; im echten Vault committet
 - Teilschritt 8 (`format.md` für KI, abgestimmt 2026-12-04):
   - [x] 8a `src/ai/format.ts` (`render_format`), Beispiele gegen die Parser getestet
   - [x] 8b `src/ai/format_writer.ts`, Einstellungen `aiFolder`/`aiFormatFile`, Befehl `write-ai-format-file` – Desktop getestet
 - Teilschritt 10 (Prayer-Mate-Import, abgestimmt 2026-12-05):
   - [x] 10a `tools/prayermate_backup.py` (Backup lesen, Notiz-/Protokolltext), pytest
   - [x] 10b `tools/prayermate_import.py` (Trockenlauf, Suffixe, Bericht), pytest
-  - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import in `josias_notes` (39 Notizen + `prayer-log/prayer-mate.md`, dort committet)
+  - [x] 10c Probelauf in PluginDev, in Obsidian geprüft; Import im echten Vault (dort committet)
 - Teilschritt 11 (Person nachträglich verknüpfen, abgestimmt 2026-12-05):
   - [x] Menüeintrag der Karte (kein Befehl), Auswahlfenster (`src/prayer/subject_link.ts`); Suche als `find_notes`, Link mit `title` als Anzeigetext (auch beim Anlegen) – Desktop getestet
 - Teilschritt 12 (Tag für Personen, abgestimmt 2026-12-05):
