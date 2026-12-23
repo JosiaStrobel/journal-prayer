@@ -13,6 +13,8 @@ export function attach_list_editing(area: HTMLTextAreaElement): void {
 	area.addClass('journal-prayer-list-area');
 	const bar = createDiv({ cls: 'journal-prayer-list-bar' });
 	area.before(bar);
+	// Bar above the area instead of beside it (class instead of CSS :has).
+	area.parentElement?.addClass('journal-prayer-list-control');
 	const labels = new LongPressLabels(bar);
 	const apply = (next: TextState | null): boolean => {
 		if (next === null) return false;

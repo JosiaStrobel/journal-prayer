@@ -62,6 +62,9 @@ const RECENTER_WINDOW_MS = 2000;
 /** Delay of the second centering, after the editor has shrunk for the keyboard. */
 const RECENTER_DELAY_MS = 300;
 
+/** Class on CodeMirror's bottom panel container while it holds the floating buttons. */
+const FLOATING_PANELS_CLASS = 'journal-prayer-floating-panels';
+
 /** Panel with the buttons of the missing sections and the bible reading. */
 class SectionBar implements Panel {
 	// Phones: at the bottom, where the thumb reaches and the floating view header does not cover it;
@@ -92,7 +95,13 @@ class SectionBar implements Panel {
 		}
 	}
 
+	/** Mark the panel container of the floating buttons (class instead of CSS :has). */
+	mount(): void {
+		if (!this.top) this.dom.parentElement?.addClass(FLOATING_PANELS_CLASS);
+	}
+
 	destroy(): void {
+		if (!this.top) this.dom.parentElement?.removeClass(FLOATING_PANELS_CLASS);
 		this.keyboard_observer?.disconnect();
 		this.fit.disconnect();
 	}

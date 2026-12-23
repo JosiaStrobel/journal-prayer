@@ -212,7 +212,8 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] `LICENSE` (0-BSD, eigener Name), `version-bump.mjs` (Zeilenumbruch am Ende), `release.yml`
   (`checkout@v7`, `setup-node@v7`) aus dem Preset
 - [x] Echte Namen in Dateien durch Platzhalter ersetzt (`progress.md`, `konzept.md`, `tools/test_prayermate_import.py`)
-- [ ] `:has(` in `styles.css` (7×) durch Klassen ersetzen (Katalog-Warnung)
+- [x] `:has(` in `styles.css` (7×) durch Klassen ersetzt (Katalog-Warnung) – Desktop getestet 2026-12-23;
+  Handy offen: schwebende Knöpfe ohne Streifen unten, ohne nächsten Eintrag, „Due“-Leiste beim Tippen
 - [ ] README auf Englisch mit Screenshots (`docs/images/`), „Network use and privacy“ (WhatsApp-Link,
   Zwischenablage, optionale Kopplung an marked-transcript), Import-Werkzeuge in `tools/`
 - [ ] Tag `0.1.0` von Hand (Repo schon public; bei Fehlschlag neuer Tag statt Rerun), Draft prüfen,
@@ -237,5 +238,5 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 
 ## Nächster Schritt
 
-Veröffentlichen (siehe oben): als Nächstes `:has(` ersetzen, dann README.
+Veröffentlichen (siehe oben): als Nächstes README (Englisch, Screenshots).
 Danach Teilschritt 23d: Suche am Handy testen (siehe oben). Teilschritt 19e: Listen-Menü und Kartenmenü auf Tablet/Handy testen (Gedrückthalten in „Pray“). Teilschritt 18d: Runden in Obsidian testen (Desktop, Tablet, Handy), danach committen. Weitere Ideen: Feinschliff des Pergament-Stils (Symbole auf dem Leder, noch nicht committete Änderung in `styles.css`; Überschriften-Schrift, Initiale), Filter „mit Anhängen“/„mit Sprachnotiz“ in der Search.

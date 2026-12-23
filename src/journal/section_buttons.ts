@@ -91,6 +91,7 @@ export function render_section_buttons(
 	nav: BarNav | null = null,
 ): void {
 	el.empty();
+	el.toggleClass('is-without-next', !nav?.next && !nav?.create);
 	const labels = nav?.labels ?? null;
 	if (nav?.prev) add_nav_button(el, nav.prev, false, nav);
 	const middle = el.createDiv({ cls: 'journal-prayer-bar-middle' });

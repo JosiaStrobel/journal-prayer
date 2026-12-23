@@ -185,6 +185,7 @@ export class JournalView extends ItemView {
 			el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.loading') });
 			return;
 		}
+		this.head.toggleClass('is-before-search', this.tab === 'search');
 		if (this.tab === 'search') this.search.render(el, this.entries, keep);
 		else if (this.tab === 'calendar') this.calendar.render(el, this.entries, keep);
 		else if (this.entries.length === 0) el.createDiv({ cls: 'journal-prayer-empty', text: t('journal.view.no_entries') });
