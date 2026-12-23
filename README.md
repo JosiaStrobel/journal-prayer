@@ -4,7 +4,7 @@ Daily journal with dreams, thoughts and voice notes, plus a prayer list with cyc
 
 Works on desktop and mobile (Android tested; touch and pen friendly).
 
-![Journal note with the section bar, linked events and a bible reading](docs/images/journal-note.png)
+![Journal note with the section bar, its event and a linked day log under the title, a hint under an empty section and an answered prayer](docs/images/journal-note.png)
 
 <img src="docs/images/prayer-phone.png" height="400" alt="Prayer overview on a phone: name tiles grouped by list, prayed ones glowing yellow">
 <img src="docs/images/prayer-detail.png" height="400" alt="Details of a prayer note on a phone: requests with prayer fire, Prayed button, encouragements and impressions">

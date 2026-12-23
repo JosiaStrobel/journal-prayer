@@ -25,6 +25,8 @@ PLUGIN_ID = "journal-prayer"
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
 PLUGIN_FILES = ("main.js", "manifest.json", "styles.css")
 MARKER = ".demo-vault"
+# Rewritten by Obsidian in its own format: only created when missing.
+CREATE_ONLY = {".obsidian/community-plugins.json"}
 SEED = 7
 
 SETTINGS = {
@@ -56,16 +58,12 @@ HEADINGS = [s["heading"] for s in SETTINGS["sections"]]
 
 # Day offset (0 = today) -> sections; "{d:-3}" in a text becomes the date three days before today.
 JOURNAL: dict[int, dict[str, str]] = {
+    # Kept short for the README screenshot; the empty "Dream" shows its hint.
     0: {
-        "Dream": "I was on a train through the mountains, and every station had the name of a friend.",
-        "Thoughts": "First full day at the lake. The kids were in the water before breakfast.\n\n"
-                    "I want to keep the mornings slow this week: coffee on the jetty, no phone.",
+        "Dream": "",
+        "Thoughts": "I want to keep the mornings slow this week: coffee on the jetty, no phone.",
         "Prayer": "- ✅ Answered: [[prayer_maya|Prayer: Maya]] – New job\n"
-                  "\t- She signed the contract today and starts in January.\n"
-                  "- 💡 [[prayer_jonas|Prayer: Jonas]] – Isaiah 41:10 came to mind",
-        "Bible": "- Read: Psalm 23, John 15\n\n"
-                 "> I am the vine. You are the branches. He who remains in me and I in him bears "
-                 "much fruit, for apart from me you can do nothing. (John 15:5, WEB)",
+                  "\t- She signed the contract today and starts in January.",
         "Review of the day": "Long walk around the lake, pancakes for dinner. Thankful for "
                              "unhurried time together.",
     },
@@ -190,7 +188,8 @@ def journal_files(today: date) -> dict[str, str]:
     files: dict[str, str] = {}
     for offset, sections in JOURNAL.items():
         day = today - timedelta(offset)
-        body = "\n\n".join(f"## {h}\n\n{fill_dates(t, today)}" for h, t in sections.items())
+        body = "\n\n".join(f"## {h}\n\n{fill_dates(t, today)}" if t else f"## {h}\n"
+                           for h, t in sections.items())
         files[f"Journal/{day.year}/{day.isoformat()}.md"] = f"---\njournal-schema: 1\n---\n{body}\n"
     rng = random.Random(SEED)
     offset = FILLER_DAYS[0]
@@ -299,7 +298,8 @@ def main() -> int:
               file=sys.stderr)
         return 1
     changed = [(p, c) for p, c in sorted(demo_files(args.today).items())
-               if not (vault / p).is_file() or (vault / p).read_bytes() != c]
+               if not (vault / p).is_file()
+               or (p not in CREATE_ONLY and (vault / p).read_bytes() != c)]
     for path, content in changed:
         state = "update" if (vault / path).exists() else "create"
         print(f"{state}: {path}")
