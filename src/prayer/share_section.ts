@@ -1,6 +1,6 @@
-import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import type { Impression } from './impressions';
 import { add_share_items } from './impression_share';
@@ -54,7 +54,7 @@ export class ShareCards {
 		});
 		card.createDiv({ cls: 'journal-prayer-card-subject', text: subject.title });
 		const show_menu = (at: PressPoint): void => {
-			const menu = new Menu();
+			const menu = dom_menu();
 			add_menu_item(menu, t('prayer.view.passed_on'), 'check-circle-2', 'green', () => void this.actions.impression_passed_on(subject.file, impression));
 			add_menu_item(menu, t('prayer.view.dont_pass_on'), 'circle-slash', null, () => void this.actions.impression_unmark(subject.file, impression));
 			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, impression.line));

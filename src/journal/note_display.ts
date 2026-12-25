@@ -1,9 +1,9 @@
-import { type App, type Component, Keymap, MarkdownView, Menu, TFile, Vault } from 'obsidian';
+import { type App, type Component, Keymap, MarkdownView, TFile, Vault } from 'obsidian';
 import { t } from '../i18n';
 import { NOTE_STYLES, type NoteStyle, type PluginSettings } from '../settings';
 import { format_date_as, short_date_no_year } from '../views/date_text';
 import { event_icon, journal_icon } from '../views/icons';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { day_log_links, day_log_of, in_day_log_folder, log_dates, type DayLogFile } from './day_logs';
 import { EVENT_ENTRIES_CLASS, fill_event_entries } from './event_entries';
@@ -141,7 +141,7 @@ export class JournalNoteDisplay {
 		const file = view.file;
 		const date = file ? this.journal.date_of(file.path) : null;
 		if (!file || !date) return;
-		const menu = new Menu();
+		const menu = dom_menu();
 		add_journal_link_items(menu, this.journal, file, date);
 		menu.addSeparator();
 		add_menu_item(menu, t('new_entry.new_event'), event_icon(), 'purple', () =>

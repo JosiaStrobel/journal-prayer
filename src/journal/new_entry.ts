@@ -1,13 +1,13 @@
 /** Quickly open or start the entry of today, yesterday or a chosen day. */
 
-import { type App, Menu, type WorkspaceLeaf } from 'obsidian';
+import type { App, WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import { add_days, format_date } from '../shared/dates';
 import { ChoiceModal } from '../views/choice_modal';
 import { DateModal } from '../views/date_modal';
 import { short_date } from '../views/date_text';
 import { event_icon, first_icon } from '../views/icons';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import type { Journal } from './journal';
 import { night_yesterday } from './night';
 import { ask_new_event } from './new_event';
@@ -53,7 +53,7 @@ export function choose_day(app: App, journal: Journal, leaf: () => WorkspaceLeaf
 export function show_new_entry_menu(app: App, journal: Journal, at: { x: number; y: number }): void {
 	const leaf = (): WorkspaceLeaf => app.workspace.getLeaf('tab');
 	const today = format_date(new Date());
-	const menu = new Menu();
+	const menu = dom_menu();
 	add_menu_item(menu, t('new_entry.today'), first_icon('calendar-check', 'calendar'), 'blue', () => open_today(app, journal, leaf));
 	add_menu_item(menu, t('new_entry.yesterday'), first_icon('calendar-minus', 'calendar'), null, () => {
 		void journal.open_day(add_days(today, -1), leaf());

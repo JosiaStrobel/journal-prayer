@@ -1,11 +1,11 @@
-import { type App, debounce, getIcon, ItemView, Menu, Platform, SearchComponent, setIcon, setTooltip, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { type App, debounce, getIcon, ItemView, Platform, SearchComponent, setIcon, setTooltip, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { days_between, format_date } from '../shared/dates';
 import { audio_link, type MarkedTranscriptApi, marked_transcript_api } from '../shared/marked_transcript';
 import { ask_icon, first_icon } from '../views/icons';
 import { LongPressLabels } from '../views/long_press_labels';
-import { type IconColor, item_color } from '../views/menu_tooltips';
+import { dom_menu, type IconColor, item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { AllTab } from './all_tab';
 import { AnsweredTab } from './answered_tab';
@@ -453,7 +453,7 @@ export class PrayerView extends ItemView {
 	 * cards ("all", not while searching) or the tile layout ("due").
 	 */
 	private open_more_menu(at: PressPoint): void {
-		const menu = new Menu();
+		const menu = dom_menu();
 		const add = (title: string, icon: string, color: IconColor, run: () => void): void => {
 			menu.addItem((item) => {
 				item.setTitle(title).setIcon(icon).onClick(run);

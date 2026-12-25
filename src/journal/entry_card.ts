@@ -1,10 +1,10 @@
 /** Cards of journal entries for the journal overview: date, section icons, preview or snippet. */
 
-import { type App, Menu, Platform, setIcon, setTooltip } from 'obsidian';
+import { type App, Platform, setIcon, setTooltip } from 'obsidian';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
 import { section_icon } from '../views/icons';
-import { item_color } from '../views/menu_tooltips';
+import { dom_menu, item_color } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { type AttachmentKind, attachment_kinds, entry_preview, type JournalEntry, section_ids } from './entry';
 import type { Journal } from './journal';
@@ -113,7 +113,7 @@ export async function open_entry(ctx: CardContext, date: string, split = false, 
 
 /** Menu of an entry: open, open to the right (not on phones), copy links; opening goes to the hit. */
 function show_entry_menu(ctx: CardContext, date: string, at: PressPoint, snippet: Snippet | null): void {
-	const menu = new Menu();
+	const menu = dom_menu();
 	menu.addItem((item) => {
 		item.setTitle(t('journal.view.open')).setIcon('file-text').onClick(() => void open_entry(ctx, date, false, snippet));
 		item_color(item, 'blue');

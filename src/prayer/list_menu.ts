@@ -1,10 +1,10 @@
 /** Menu of a prayer list heading and adding lists: rename, order, pause, delete. */
 
-import { type App, Menu, Notice, type TFile } from 'obsidian';
+import { type App, Notice, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { ConfirmModal } from '../views/confirm_modal';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import type { PressPoint } from '../views/press';
 import { add_list, can_move_list, clean_list_name, type ListSettings, move_list, remove_list, rename_list } from './list_settings';
 import { edit_prayer_note } from './note_edit';
@@ -24,7 +24,7 @@ export class ListMenu {
 		const settings = this.settings();
 		const configured = settings.prayerLists.includes(list);
 		const paused = settings.pausedLists.includes(list);
-		const menu = new Menu();
+		const menu = dom_menu();
 		if (!configured) {
 			add_menu_item(menu, t('prayer.list.add_unlisted'), 'list-plus', 'cyan', () => {
 				const lists = add_list(settings.prayerLists, list);

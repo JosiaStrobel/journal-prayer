@@ -1,10 +1,10 @@
-import { type App, Menu, Notice } from 'obsidian';
+import { type App, type Menu, Notice } from 'obsidian';
 import { t } from '../i18n';
 import type { PluginSettings } from '../settings';
 import { copy_note_link, copy_note_name } from '../shared/clipboard';
 import { ConfirmModal } from '../views/confirm_modal';
 import { first_icon } from '../views/icons';
-import { item_color } from '../views/menu_tooltips';
+import { dom_menu, item_color } from '../views/menu_tooltips';
 import type { PressPoint } from '../views/press';
 import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { type RequestActions, short_text } from './request_actions';
@@ -29,7 +29,7 @@ export class SubjectMenu {
 	 * requests are listed unless `requests` is false (e.g. in the detail, where they are visible).
 	 */
 	show(subject: Subject, at: PressPoint, pray?: () => void, requests = true): Menu {
-		const menu = new Menu();
+		const menu = dom_menu();
 		if (pray)
 			menu.addItem((item) =>
 				item

@@ -1,8 +1,8 @@
 /** Menu of an impression in the prayer detail: pass on, edit, delete, open the note. */
 
-import { type App, Menu, Notice, type TFile } from 'obsidian';
+import { type App, Notice, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import type { PressPoint } from '../views/press';
 import { ConfirmModal } from '../views/confirm_modal';
 import { delete_impression, edit_impression, type Impression, mark_share } from './impressions';
@@ -14,7 +14,7 @@ import { TextModal } from './text_modal';
 
 /** Show the menu of an impression at `at`. */
 export function show_impression_menu(app: App, actions: RequestActions, file: TFile, impression: Impression, at: PressPoint): void {
-	const menu = new Menu();
+	const menu = dom_menu();
 	if (impression.share === 'open') {
 		add_menu_item(menu, t('prayer.view.passed_on'), 'check-circle-2', 'green', () => void actions.impression_passed_on(file, impression));
 		add_menu_item(menu, t('prayer.view.dont_pass_on'), 'circle-slash', null, () => void actions.impression_unmark(file, impression));

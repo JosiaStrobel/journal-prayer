@@ -1,10 +1,19 @@
-import { type Menu, type MenuItem, Platform, setTooltip } from 'obsidian';
+import { Menu, type MenuItem, Platform, setTooltip } from 'obsidian';
 import { LongPressLabels } from './long_press_labels';
 
 /** Undocumented element of a menu or menu item (`dom`); null if Obsidian no longer has it. */
 function dom_of(part: Menu | MenuItem): HTMLElement | null {
 	const dom = (part as unknown as { dom?: unknown }).dom;
 	return dom instanceof HTMLElement ? dom : null;
+}
+
+/**
+ * New menu drawn by Obsidian's own DOM, never by the system. Android phones and iPhones (Obsidian 1.16,
+ * "Native interface") and macOS otherwise show a native menu, which ignores item elements: no
+ * tooltips, no icon colors, no menus on top of each other.
+ */
+export function dom_menu(): Menu {
+	return new Menu().setUseNativeMenu(false);
 }
 
 /** Tooltip of a menu item: shown on hover, and on mobile on long press (see `menu_tooltips`). */

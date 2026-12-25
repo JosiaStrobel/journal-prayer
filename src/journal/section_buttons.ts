@@ -1,6 +1,6 @@
-import { Menu, setIcon } from 'obsidian';
+import { setIcon } from 'obsidian';
 import { journal_icon, section_color, section_icon } from '../views/icons';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import type { LongPressLabels } from '../views/long_press_labels';
 import { t } from '../i18n';
 import type { SectionDef } from '../settings';
@@ -139,7 +139,7 @@ function add_insert_menu_button(
 	const label = t('day.insert_menu');
 	// Without blurring, the menu hands the focus back to the editor when it closes (keyboard opens).
 	const button = add_button(box, 'journal-prayer-insert-menu-button', 'plus', label, '', () => leave(box, () => {
-		const menu = new Menu();
+		const menu = dom_menu();
 		for (const section of sections) {
 			add_menu_item(menu, section.heading, section_icon(section.id), section_color(section.id), () => on_pick(section.id));
 		}

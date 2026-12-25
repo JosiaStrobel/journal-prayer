@@ -1,7 +1,7 @@
-import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { ask_icon } from '../views/icons';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import { matches_query, sort_answered } from './overview';
 import type { ClosedState } from './request_edit';
@@ -108,7 +108,7 @@ export class AnsweredTab {
 			for (const note of notes) box.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
 		}
 		const show_menu = (at: PressPoint): void => {
-			const menu = new Menu();
+			const menu = dom_menu();
 			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, request.line));
 			add_menu_item(menu, t('prayer.view.add_closing_note'), 'message-square-plus', 'purple', () =>
 				this.actions.ask_closing_note(subject.file, request),

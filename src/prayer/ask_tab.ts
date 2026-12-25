@@ -1,7 +1,7 @@
-import { type App, Menu, Platform, setIcon, type TFile } from 'obsidian';
+import { type App, Platform, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { ask_icon } from '../views/icons';
-import { add_menu_item } from '../views/menu_tooltips';
+import { add_menu_item, dom_menu } from '../views/menu_tooltips';
 import { on_press, type PressPoint } from '../views/press';
 import type { RequestActions } from './request_actions';
 import { ask_since, first_line, type PrayerRequest } from './requests';
@@ -123,7 +123,7 @@ export class AskTab {
 			for (const note of notes) box.createDiv({ text: note.replace(/^[-*+][ \t]+/, '') });
 		}
 		const show_menu = (at: PressPoint): void => {
-			const menu = new Menu();
+			const menu = dom_menu();
 			add_menu_item(menu, t('prayer.view.open_note'), 'file-text', null, () => void this.open_at(subject.file, request.line));
 			add_menu_item(menu, t('prayer.view.edit_request'), 'pencil', 'blue', () => this.actions.ask_edit(subject.file, request));
 			add_menu_item(menu, t('prayer.view.add_update'), 'message-square-plus', 'purple', () => this.actions.ask_update(subject.file, request));

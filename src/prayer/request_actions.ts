@@ -1,9 +1,9 @@
-import { type App, Menu, Notice, type TFile } from 'obsidian';
+import { type App, type Menu, Notice, type TFile } from 'obsidian';
 import { type MessageKey, t } from '../i18n';
 import { type Journal, PRAYER_SECTION } from '../journal/journal';
 import { format_date } from '../shared/dates';
 import { ask_icon } from '../views/icons';
-import { type IconColor, item_color, keep_menus_below } from '../views/menu_tooltips';
+import { dom_menu, type IconColor, item_color, keep_menus_below } from '../views/menu_tooltips';
 import { note_title, prayer_name } from './note_suggest';
 import { EditRequestModal } from './edit_request_modal';
 import {
@@ -63,7 +63,7 @@ export class RequestActions {
 	 * (open only). `after` runs when it closes, with false if an item was chosen.
 	 */
 	show_request_menu(file: TFile, request: PrayerRequest, at: { x: number; y: number }, after: (keep: boolean) => void): Menu {
-		const menu = new Menu();
+		const menu = dom_menu();
 		let keep = true;
 		menu.onHide(() => after(keep));
 		const add = (title: string, icon: string, color: IconColor, run: () => void): void => {
