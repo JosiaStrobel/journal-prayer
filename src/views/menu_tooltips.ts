@@ -8,12 +8,22 @@ function dom_of(part: Menu | MenuItem): HTMLElement | null {
 }
 
 /**
- * New menu drawn by Obsidian's own DOM, never by the system. Android phones and iPhones (Obsidian 1.16,
- * "Native interface") and macOS otherwise show a native menu, which ignores item elements: no
- * tooltips, no icon colors, no menus on top of each other.
+ * True while the active window is a phone sidebar with "Native interface" on (Obsidian 1.16): it
+ * is a web view of its own (undocumented body class). A DOM menu there makes Obsidian close the
+ * sidebar and show the menu over the note.
+ */
+export function in_sidebar_web_view(): boolean {
+	return activeDocument.body.hasClass('is-sidebar-web-view');
+}
+
+/**
+ * New menu drawn by Obsidian's own DOM where possible. A native menu (macOS, phones) ignores item
+ * elements: no tooltips, no icon colors, no menus on top of each other. Phone sidebars with
+ * "Native interface" have to use it nevertheless, see `in_sidebar_web_view`.
  */
 export function dom_menu(): Menu {
-	return new Menu().setUseNativeMenu(false);
+	const menu = new Menu();
+	return in_sidebar_web_view() ? menu : menu.setUseNativeMenu(false);
 }
 
 /** Tooltip of a menu item: shown on hover, and on mobile on long press (see `menu_tooltips`). */

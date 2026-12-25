@@ -4,7 +4,7 @@ import type { PluginSettings } from '../settings';
 import { copy_note_link, copy_note_name } from '../shared/clipboard';
 import { ConfirmModal } from '../views/confirm_modal';
 import { first_icon } from '../views/icons';
-import { dom_menu, item_color } from '../views/menu_tooltips';
+import { dom_menu, in_sidebar_web_view, item_color } from '../views/menu_tooltips';
 import type { PressPoint } from '../views/press';
 import { ask_edit_prayer_note, write_prayer_note_changes } from './edit_prayer_modal';
 import { type RequestActions, short_text } from './request_actions';
@@ -147,14 +147,15 @@ export class SubjectMenu {
 			previous.menu?.hide();
 		}
 		const pos = evt instanceof MouseEvent && (evt.clientX || evt.clientY) ? { x: evt.clientX, y: evt.clientY } : at;
-		const behind = this.show(subject, at, pray);
+		// Native menus do not stack: there the card menu is not shown behind.
+		const behind = in_sidebar_web_view() ? null : this.show(subject, at, pray);
 		// Opened after the card menu, so it lies on top.
 		window.setTimeout(() => {
 			const handle: { menu: Menu | null; silent: boolean } = { menu: null, silent: false };
 			handle.menu = this.actions.show_request_menu(subject.file, request, pos, (keep) => {
 				if (handle.silent) return;
 				if (this.request_menu === handle) this.request_menu = null;
-				if (!keep) behind.hide();
+				if (!keep) behind?.hide();
 			});
 			this.request_menu = handle;
 		}, 0);
