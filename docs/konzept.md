@@ -242,7 +242,7 @@ Befehl `open-journal-overview` und Ribbon-Knopf. Kompakte Tab-Leiste wie in der 
   Ähnliche Einträge stehen zeitlich zwischen den Treffern (keine eigene Überschrift), markiert mit
   gestricheltem lila Rahmen, Funkel-Symbol und lila Hervorhebung (exakte Treffer gelb). Treffer-Karten:
   erst der Ausschnitt, darunter rechts Datum und Symbole in gleicher Schriftgröße.
-  Suche verbessert (abgestimmt 2026-12-22, wie moc-tree, CLAUDE.md „Erprobte Muster → Textsuche“):
+  Suche verbessert (abgestimmt 2026-12-22, wie moc-tree, `docs/patterns.md`, „Textsuche“):
   Satzzeichen zählen als Wortgrenze (`"herr mein gott"` findet „Herr, mein Gott“, auch über
   Zeilenumbrüche); Suchwörter bis 3 Buchstaben nur als ganzes Wort. Nähe-Regel: Anfänge der
   Suchwörter höchstens 12 Wörter auseinander, **innerhalb eines Abschnitts** (aneinandergehängte
