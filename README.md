@@ -2,7 +2,7 @@
 
 Daily journal with sections, calendar and search, plus prayer lists with rounds and answered prayers. Everything is stored as plain Markdown notes in your vault.
 
-Works on desktop and mobile (Android tested; touch and pen friendly).
+Works on desktop and mobile, touch and pen friendly. Tested on Linux and Android; iOS, iPadOS, macOS and Windows should work but are untested. Bug reports and feature requests are always welcome: please open an [issue](https://github.com/JosiaStrobel/journal-prayer/issues).
 
 ![Journal note with the section bar, its event and a linked day log under the title, a hint under an empty section and an answered prayer](docs/images/journal-note.png)
 
