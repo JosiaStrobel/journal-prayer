@@ -240,6 +240,9 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 
 ## Offen
 
+- iOS (ungetestet; Android-Handy getestet 2026-12-25): Sperre gegen das zweite `contextmenu` beim Gedrückthalten auf 2000 ms erhöht
+  (`src/views/press.ts`), weil Obsidian es dort erst nach 0,8–1,2 s sendet. Auf einem iPhone prüfen: langes
+  Halten öffnet das Menü nur einmal.
 - `src/journal/calendar_tab.ts` hat ~360 Zeilen: bei Gelegenheit aufteilen (z. B. Monatsansicht mit Leiste und Event-Zeile in ein eigenes Modul).
 - `src/prayer/prayer_view.ts` hat ~490 Zeilen (Richtwert 200–300): bei Gelegenheit aufteilen (z. B. Tab-Leiste und „Open“/„Prayed“ in eigene Module).
 

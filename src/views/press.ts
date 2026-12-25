@@ -2,8 +2,8 @@
 const HOLD_MS = 450;
 /** Movement that cancels a press, in px. */
 const MOVE_TOLERANCE_PX = 10;
-/** After a touch or pen press, the browser's own long-press `contextmenu` is ignored this long. */
-const TOUCH_CONTEXT_MS = 1000;
+/** After a touch or pen press, the long-press `contextmenu` (Obsidian on iOS: after 0.8-1.2 s) is ignored this long. */
+const TOUCH_CONTEXT_MS = 2000;
 
 /** Screen position of a hold, for menus. */
 export interface PressPoint {
