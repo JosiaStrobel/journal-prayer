@@ -171,7 +171,9 @@
 
 /* Phone: no bar, floating round buttons over the text; arrows in the bottom corners, overview and "+"
    stacked above "next" (no next entry: in its place) */
-.is-phone .cm-panels-bottom.journal-prayer-floating-panels {
+/* Long selector: has to outrank Obsidian's `.markdown-source-view.mod-cm6 .cm-panels.cm-panels-bottom`
+   (as of 1.16.2) */
+.is-phone .markdown-source-view.mod-cm6 .cm-panels.cm-panels-bottom.journal-prayer-floating-panels {
 	height: 0;
 	/* Obsidian's margin of var(--safe-area-inset-bottom): on Android it includes the open keyboard, so
 	   the editor would shrink by the keyboard twice and scroll the cursor away */
