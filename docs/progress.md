@@ -233,9 +233,9 @@ ersetzen). Offene Tests auf Tablet/Handy kein Hindernis für 0.1.0; `tools/` ble
 - [x] Eingereicht auf community.obsidian.md (2026-12-23, Version 0.1.1), Listing: Categories Calendar,
   Dates, Search; Long description; Screenshots aus `docs/images/`; Symbol `book-heart`
 - [x] Obsidian Check 0.1.1 (2026-12-23): bestanden; Hinweise Vault Enumeration und Clipboard gewollt
-- [x] 0.1.2 (2026-12-25): Schreiben am Handy mit Obsidian 1.16.2, Fallback für das Native interface
   (README ergänzt), zwei CSS-Lint-Warnungen (`text-decoration`, `column-gap`) in `74fc25a` behoben,
-  wirksam ab dem nächsten Release
+  wirksam ab 0.1.2
+- [x] 0.1.2 (2026-12-25): Schreiben am Handy mit Obsidian 1.16.2, Fallback für das Native interface; veröffentlicht
 - [ ] Ergebnis der Prüfung abwarten, Rückmeldungen per neuem Release beheben
 
 ## Offen
